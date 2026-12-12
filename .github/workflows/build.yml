@@ -24,14 +24,6 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Install openidea-plugin (optional)
-        continue-on-error: true
-        run: >-
-          cargo install --locked
-          --git https://github.com/l0ng-ai/openidea
-          --tag v0.1.59
-          ide-host --bin openidea-plugin
-
       - name: Generate documentation table
         run: make data
 
@@ -44,20 +36,13 @@ jobs:
       - name: Build and pack
         shell: bash
         run: |
-          if command -v openidea-plugin >/dev/null 2>&1 \
-             && openidea-plugin build \
-             && openidea-plugin pack; then
-            echo "packed with openidea-plugin"
-          else
-            echo "falling back to cargo + zip"
-            cargo build --release --target wasm32-wasip2
-            mkdir -p dist
-            cp target/wasm32-wasip2/release/go_chinese_document.wasm dist/plugin.wasm
-            rm -f *.oiplugin
-            version=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -1)
-            zip -q "dev.go-chinese-document-${version}.oiplugin" \
-              plugin.toml dist/plugin.wasm icon.svg LICENSE NOTICE.md README.md
-          fi
+          cargo build --release --target wasm32-wasip2
+          mkdir -p dist
+          cp target/wasm32-wasip2/release/go_chinese_document.wasm dist/plugin.wasm
+          rm -f *.oiplugin
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -1)
+          zip -q "dev.go-chinese-document-${version}.oiplugin" \
+            plugin.toml dist/plugin.wasm icon.svg LICENSE NOTICE.md README.md
 
       - name: Checksums
         run: sha256sum *.oiplugin > SHA256SUMS
