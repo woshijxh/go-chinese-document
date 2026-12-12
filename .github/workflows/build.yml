@@ -54,7 +54,8 @@ jobs:
             mkdir -p dist
             cp target/wasm32-wasip2/release/go_chinese_document.wasm dist/plugin.wasm
             rm -f *.oiplugin
-            zip -q dev.go-chinese-document-0.1.0.oiplugin \
+            version=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -1)
+            zip -q "dev.go-chinese-document-${version}.oiplugin" \
               plugin.toml dist/plugin.wasm icon.svg LICENSE NOTICE.md README.md
           fi
 
@@ -71,9 +72,9 @@ jobs:
 
       - name: Create release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            *.oiplugin
-            SHA256SUMS
-          generate_release_notes: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" *.oiplugin SHA256SUMS --clobber
