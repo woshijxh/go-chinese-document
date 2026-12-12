@@ -40,8 +40,9 @@ jobs:
           mkdir -p dist
           cp target/wasm32-wasip2/release/go_chinese_document.wasm dist/plugin.wasm
           rm -f *.oiplugin
+          id=$(sed -n 's/^id = "\(.*\)"/\1/p' plugin.toml | head -1)
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -1)
-          zip -q "dev.go-chinese-document-${version}.oiplugin" \
+          zip -q "${id}-${version}.oiplugin" \
             plugin.toml dist/plugin.wasm icon.svg LICENSE NOTICE.md README.md
 
       - name: Checksums
