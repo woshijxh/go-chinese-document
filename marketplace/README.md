@@ -9,8 +9,8 @@
 | 发布者 id | `woshijxh`（插件 id 前缀：`woshijxh.*`） |
 | 公钥 | `voWe2wG3cUGPw+voQGJnoXe5WCfONQJFqCvFqZIzP2c=` |
 | 私钥 | 项目根目录 `woshijxh.key`（已被 `.gitignore` 的 `*.key` 排除，**绝不提交**） |
-| 当前版本 | `0.1.2` |
-| 签名包 SHA-256 | `63cc7a93125fd030b27bb63ad303a154994181b2a1af8f1ab8981015b00f6819` |
+| 当前版本 | `0.1.3` |
+| 签名包 SHA-256 | `832f1f191be0eda66f6a3e8a5c21787388d33587371d152b36e074c9409c55cf` |
 
 私钥务必异地备份；泄露或丢失时在登记仓库开 issue 申请吊销/换钥。
 

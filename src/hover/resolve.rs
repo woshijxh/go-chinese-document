@@ -203,6 +203,12 @@ fn parse_ident_receiver(
     None
 }
 
+enum Decl {
+    Type(TypeRefOwned),
+    Unknown,
+    NotDecl,
+}
+
 fn infer_var_type(
     tokens: &[Token<'_>],
     import_list: &[Import],
@@ -213,44 +219,138 @@ fn infer_var_type(
     if depth > 4 {
         return None;
     }
-    for i in (0..before).rev() {
-        if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
-            continue;
-        }
-        if let Some(op) = assignment_op_after(tokens, i) {
-            let index = lhs_index(tokens, i);
-            if let Some(reference) = infer_rhs(tokens, import_list, op + 1, index, before, depth) {
-                return Some(reference);
+    let func_index = enclosing_function(tokens, before);
+    let body_open = func_index.and_then(|index| find_func_body(tokens, index));
+
+    // Locals declared in the current function body.
+    if let Some(body_open) = body_open {
+        let scope_start = body_open + 1;
+        for i in (scope_start..before).rev() {
+            match declaration_at(tokens, import_list, name, i, scope_start, before, depth, None) {
+                Decl::Type(reference) => return Some(reference),
+                Decl::Unknown => return None,
+                Decl::NotDecl => {}
             }
-            if tokens[op].kind == TokenKind::Define {
-                return None;
-            }
-            continue;
-        }
-        if i >= 1 && tokens[i - 1].kind == TokenKind::Ident && tokens[i - 1].text == "var" {
-            let type_start = i + 1;
-            if type_start < tokens.len() && tokens[type_start].kind == TokenKind::Assign {
-                return infer_rhs(tokens, import_list, type_start + 1, 0, before, depth);
-            }
-            return infer_type_expr(tokens, import_list, type_start, before)
-                .map(|(reference, _)| reference);
         }
     }
-    param_type(tokens, import_list, name, before, depth)
+
+    // Parameters of the current function.
+    if let Some(func_index) = func_index {
+        if let Some(reference) = param_type(tokens, import_list, name, func_index, depth) {
+            return Some(reference);
+        }
+    }
+
+    // Package-level declarations, outside every function body.
+    let limit = func_index.unwrap_or(before);
+    let depths = brace_depths(tokens, limit);
+    for i in (0..limit).rev() {
+        if depths[i] != 0 {
+            continue;
+        }
+        match declaration_at(tokens, import_list, name, i, 0, before, depth, Some(&depths)) {
+            Decl::Type(reference) => return Some(reference),
+            Decl::Unknown => return None,
+            Decl::NotDecl => {}
+        }
+    }
+    None
+}
+
+fn declaration_at(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    name: &str,
+    index: usize,
+    scope_start: usize,
+    before: usize,
+    depth: usize,
+    depths: Option<&[i32]>,
+) -> Decl {
+    if tokens[index].kind != TokenKind::Ident || tokens[index].text != name {
+        return Decl::NotDecl;
+    }
+    if let Some(op) = assignment_op_after(tokens, index) {
+        let lhs = lhs_index(tokens, index);
+        if let Some(reference) = infer_rhs(tokens, import_list, op + 1, lhs, before, depth) {
+            return Decl::Type(reference);
+        }
+        if tokens[op].kind == TokenKind::Define {
+            return Decl::Unknown;
+        }
+        return Decl::NotDecl;
+    }
+    if index >= 1
+        && tokens[index - 1].kind == TokenKind::Ident
+        && matches!(tokens[index - 1].text, "var" | "const")
+    {
+        return declaration_type(tokens, import_list, index, before, depth);
+    }
+    if in_var_group(tokens, index, scope_start, before, depths) {
+        return declaration_type(tokens, import_list, index, before, depth);
+    }
+    Decl::NotDecl
+}
+
+fn declaration_type(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    index: usize,
+    before: usize,
+    depth: usize,
+) -> Decl {
+    let type_start = index + 1;
+    if type_start < tokens.len() && tokens[type_start].kind == TokenKind::Assign {
+        return infer_rhs(tokens, import_list, type_start + 1, 0, before, depth)
+            .map_or(Decl::Unknown, Decl::Type);
+    }
+    infer_type_expr(tokens, import_list, type_start, before)
+        .map_or(Decl::Unknown, |(reference, _)| Decl::Type(reference))
+}
+
+fn enclosing_function(tokens: &[Token<'_>], before: usize) -> Option<usize> {
+    for i in (0..before).rev() {
+        if tokens[i].kind != TokenKind::Ident || tokens[i].text != "func" {
+            continue;
+        }
+        let Some(body_open) = find_func_body(tokens, i) else {
+            continue;
+        };
+        let Some(body_close) = matching_close(tokens, body_open, TokenKind::LBrace, TokenKind::RBrace) else {
+            continue;
+        };
+        if before > body_open && before < body_close {
+            return Some(i);
+        }
+    }
+    None
+}
+
+fn brace_depths(tokens: &[Token<'_>], limit: usize) -> Vec<i32> {
+    let limit = limit.min(tokens.len());
+    let mut depths = Vec::with_capacity(limit);
+    let mut depth = 0i32;
+    for token in &tokens[..limit] {
+        depths.push(depth);
+        match token.kind {
+            TokenKind::LBrace => depth += 1,
+            TokenKind::RBrace => depth -= 1,
+            _ => {}
+        }
+    }
+    depths
 }
 
 fn param_type(
     tokens: &[Token<'_>],
     import_list: &[Import],
     name: &str,
-    before: usize,
+    func_index: usize,
     depth: usize,
 ) -> Option<TypeRefOwned> {
-    let func_index = (0..before)
-        .rev()
-        .find(|&i| tokens[i].kind == TokenKind::Ident && tokens[i].text == "func")?;
+    let body_open = find_func_body(tokens, func_index)?;
     let mut i = func_index + 1;
-    while i < before {
+    while i < body_open {
         if tokens[i].kind == TokenKind::LParen {
             let close = matching_close(tokens, i, TokenKind::LParen, TokenKind::RParen)?;
             if let Some(reference) = parse_params(tokens, import_list, i + 1, close, name, depth) {
@@ -573,49 +673,77 @@ fn assignment_op_after(tokens: &[Token<'_>], index: usize) -> Option<usize> {
     }
 }
 
-fn is_declared_before(tokens: &[Token<'_>], name: &str, before: usize) -> bool {
-    tokens[..before]
-        .iter()
-        .enumerate()
-        .any(|(i, token)| {
-            token.kind == TokenKind::Ident
-                && token.text == name
-                && assignment_op_after(tokens, i).is_some()
-        })
-}
-
 fn is_locally_declared(tokens: &[Token<'_>], name: &str, before: usize) -> bool {
-    if is_declared_before(tokens, name, before) {
-        return true;
-    }
-    if is_param_name(tokens, name, before) {
-        return true;
-    }
-    for i in 0..before {
-        if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
-            continue;
+    let func_index = enclosing_function(tokens, before);
+    let body_open = func_index.and_then(|index| find_func_body(tokens, index));
+
+    if let Some(body_open) = body_open {
+        let scope_start = body_open + 1;
+        for i in (scope_start..before).rev() {
+            if is_declaration(tokens, name, i, scope_start, before, None) {
+                return true;
+            }
         }
-        if i >= 1
-            && tokens[i - 1].kind == TokenKind::Ident
-            && matches!(tokens[i - 1].text, "var" | "const")
-        {
+    }
+
+    if let Some(func_index) = func_index {
+        if is_param_name_at(tokens, name, func_index) {
             return true;
         }
-        if in_var_group(tokens, i, before) {
+    }
+
+    let limit = func_index.unwrap_or(before);
+    let depths = brace_depths(tokens, limit);
+    for i in (0..limit).rev() {
+        if depths[i] == 0 && is_declaration(tokens, name, i, 0, before, Some(&depths)) {
             return true;
         }
     }
     false
 }
 
-fn in_var_group(tokens: &[Token<'_>], index: usize, before: usize) -> bool {
-    for i in 0..index {
+fn is_declaration(
+    tokens: &[Token<'_>],
+    name: &str,
+    index: usize,
+    scope_start: usize,
+    before: usize,
+    depths: Option<&[i32]>,
+) -> bool {
+    if tokens[index].kind != TokenKind::Ident || tokens[index].text != name {
+        return false;
+    }
+    if assignment_op_after(tokens, index).is_some() {
+        return true;
+    }
+    if index >= 1
+        && tokens[index - 1].kind == TokenKind::Ident
+        && matches!(tokens[index - 1].text, "var" | "const")
+    {
+        return true;
+    }
+    in_var_group(tokens, index, scope_start, before, depths)
+}
+
+fn in_var_group(
+    tokens: &[Token<'_>],
+    index: usize,
+    scope_start: usize,
+    before: usize,
+    depths: Option<&[i32]>,
+) -> bool {
+    for i in scope_start..index.min(tokens.len()) {
         if tokens[i].kind != TokenKind::Ident
             || !matches!(tokens[i].text, "var" | "const")
             || i + 1 >= tokens.len()
             || tokens[i + 1].kind != TokenKind::LParen
         {
             continue;
+        }
+        if let Some(depths) = depths {
+            if depths.get(i).copied().unwrap_or(-1) != 0 {
+                continue;
+            }
         }
         if let Some(close) = matching_close(tokens, i + 1, TokenKind::LParen, TokenKind::RParen) {
             if index > i + 1 && index < close && close <= before {
@@ -626,22 +754,10 @@ fn in_var_group(tokens: &[Token<'_>], index: usize, before: usize) -> bool {
     false
 }
 
-fn is_param_name(tokens: &[Token<'_>], name: &str, before: usize) -> bool {
-    let Some(func_index) = (0..before)
-        .rev()
-        .find(|&i| tokens[i].kind == TokenKind::Ident && tokens[i].text == "func")
-    else {
-        return false;
-    };
+fn is_param_name_at(tokens: &[Token<'_>], name: &str, func_index: usize) -> bool {
     let Some(body_open) = find_func_body(tokens, func_index) else {
         return false;
     };
-    let Some(body_close) = matching_close(tokens, body_open, TokenKind::LBrace, TokenKind::RBrace) else {
-        return false;
-    };
-    if before <= body_open || before >= body_close {
-        return false;
-    }
     let mut i = func_index + 1;
     while i < body_open {
         if tokens[i].kind == TokenKind::LParen {
@@ -986,6 +1102,12 @@ mod tests {
         }
         source.push_str("data, err := os.ReadFile(\"x\")\n_ = data\n_ = err.Error()\n}\n");
         assert_eq!(key(&source, "Error"), Some("builtin|error|Error"));
+    }
+
+    #[test]
+    fn receiver_inference_stays_in_the_current_function() {
+        let source = "import (\"strings\"; \"io\")\nfunc first() { r := strings.NewReader(\"x\"); _, _ = r.Read(nil) }\nfunc second(r io.Reader) { _, _ = r.Read(nil) }";
+        assert_eq!(key(source, "Read"), Some("io|Reader|Read"));
     }
 
     #[test]
