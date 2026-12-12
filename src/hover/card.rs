@@ -1,0 +1,114 @@
+use crate::data::{Entry, Kind, GO_VERSION, SOURCE_COMMIT};
+
+const MAX_CARD: usize = 16 * 1024;
+const MAX_SIG: usize = 4 * 1024;
+
+pub fn render(entry: &Entry) -> String {
+    let version = GO_VERSION.strip_prefix("go").unwrap_or(GO_VERSION);
+    let header = if entry.pkg == "builtin" {
+        let name = if entry.recv.is_empty() {
+            entry.name.to_string()
+        } else {
+            format!("{}.{}", entry.recv, entry.name)
+        };
+        format!("### 中文文档 · Go {version} · 内置 · {name}")
+    } else {
+        format!("### 中文文档 · Go {version} 标准库 · {} · {}", entry.pkg, kind_label(entry.kind))
+    };
+
+    let sig = truncate_utf8(entry.sig.trim(), MAX_SIG);
+    let prefix = format!("{header}\n\n```go\n{sig}\n```\n\n---\n\n");
+    let translation = format!(
+        "https://github.com/SMILEWYH/go-docs-zh/blob/{SOURCE_COMMIT}/_content/pkg/{}/index.html",
+        entry.pkg
+    );
+    let footer = format!(
+        "[完整文档]({}) · 开源来源：[SMILEWYH/go-docs-zh](https://github.com/SMILEWYH/go-docs-zh)（BSD-3） · [本页译文]({translation})",
+        entry.url
+    );
+    let suffix = format!("\n\n---\n\n{footer}");
+
+    let mut doc = entry.doc.trim().to_string();
+    let max_doc = MAX_CARD.saturating_sub(prefix.len() + suffix.len() + "…".len());
+    if doc.len() > max_doc {
+        doc = format!("{}…", truncate_utf8(&doc, max_doc));
+    }
+
+    if doc.is_empty() {
+        format!("{prefix}{footer}")
+    } else {
+        format!("{prefix}{doc}{suffix}")
+    }
+}
+
+fn kind_label(kind: Kind) -> &'static str {
+    match kind {
+        Kind::Func => "函数",
+        Kind::Method => "方法",
+        Kind::Type => "类型",
+        Kind::Const => "常量",
+        Kind::Var => "变量",
+        Kind::Builtin => "内置",
+    }
+}
+
+fn truncate_utf8(text: &str, max: usize) -> String {
+    if text.len() <= max {
+        return text.to_string();
+    }
+    let mut cut = max;
+    while cut > 0 && !text.is_char_boundary(cut) {
+        cut -= 1;
+    }
+    text[..cut].to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::{builtin, find, Entry, Kind};
+
+    #[test]
+    fn renders_package_entry() {
+        let entry = find("fmt", "", "Println").expect("missing fmt.Println");
+        let md = render(entry);
+        for want in [
+            "### 中文文档 · Go 1.27.1 标准库 · fmt · 函数",
+            "```go",
+            "func Println",
+            "写入标准输出",
+            "https://pkg.go.dev/fmt#Println",
+            "开源来源",
+            "SMILEWYH/go-docs-zh",
+        ] {
+            assert!(md.contains(want), "missing {want:?} in:\n{md}");
+        }
+    }
+
+    #[test]
+    fn renders_builtin_header() {
+        let entry = builtin("append").expect("missing append");
+        let md = render(entry);
+        assert!(md.contains("### 中文文档 · Go 1.27.1 · 内置 · append"), "card:\n{md}");
+    }
+
+    #[test]
+    fn truncates_long_documents_but_keeps_the_link() {
+        let doc: &'static str = Box::leak("中".repeat(20000).into_boxed_str());
+        let entry = Entry {
+            key: "x||Y",
+            kind: Kind::Type,
+            sig: "type Y struct{}",
+            doc,
+            pkg: "x",
+            recv: "",
+            name: "Y",
+            results: &[],
+            var_type: None,
+            url: "https://pkg.go.dev/x#Y",
+        };
+        let md = render(&entry);
+        assert!(md.len() <= 16 * 1024, "card is {} bytes", md.len());
+        assert!(md.contains("完整文档"), "card lost its footer:\n{md}");
+    }
+}

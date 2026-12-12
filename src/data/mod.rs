@@ -1,0 +1,73 @@
+mod docs;
+
+pub use docs::{ENTRIES, GO_VERSION, SOURCE_COMMIT};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Func,
+    Method,
+    Type,
+    Const,
+    Var,
+    Builtin,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TypeRef {
+    pub pkg: &'static str,
+    pub name: &'static str,
+    pub ptr: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Entry {
+    pub key: &'static str,
+    pub kind: Kind,
+    pub sig: &'static str,
+    pub doc: &'static str,
+    pub pkg: &'static str,
+    pub recv: &'static str,
+    pub name: &'static str,
+    pub results: &'static [TypeRef],
+    pub var_type: Option<TypeRef>,
+    pub url: &'static str,
+}
+
+pub fn find(pkg: &str, recv: &str, name: &str) -> Option<&'static Entry> {
+    let key = format!("{pkg}|{recv}|{name}");
+    ENTRIES
+        .binary_search_by(|entry| entry.key.cmp(key.as_str()))
+        .ok()
+        .map(|index| &ENTRIES[index])
+}
+
+pub fn builtin(name: &str) -> Option<&'static Entry> {
+    find("builtin", "", name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_package_symbols() {
+        let value = find("fmt", "", "Println").expect("missing fmt.Println");
+        assert_eq!(value.kind, Kind::Func);
+        assert!(value.doc.contains("写入标准输出"), "doc: {}", value.doc);
+        assert!(find("net/http", "Client", "Get").is_some());
+        assert!(find("net/http", "", "MethodGet").is_some());
+        assert!(find("sync/atomic", "Pointer", "Load").is_some());
+    }
+
+    #[test]
+    fn finds_builtins_and_interface_methods() {
+        assert!(builtin("append").is_some());
+        assert!(find("builtin", "error", "Error").is_some());
+    }
+
+    #[test]
+    fn unknown_symbols_return_none() {
+        assert!(find("fmt", "", "NoSuchSymbol").is_none());
+        assert!(builtin("no-such-builtin").is_none());
+    }
+}

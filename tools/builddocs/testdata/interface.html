@@ -1,0 +1,34 @@
+<html><body>
+<h2 id="Handler">type Handler</h2>
+<p>Handler 响应请求。</p>
+<pre>type Handler interface {
+	// ServeHTTP 处理请求。
+	ServeHTTP(ResponseWriter, *Request)
+}</pre>
+<h2 id="Reader">type Reader</h2>
+<p>Reader 读取数据。</p>
+<pre>type Reader interface {
+	// Read 读取数据。
+	Read(p []byte) (n int, err error)
+}</pre>
+<h2 id="Writer">type Writer</h2>
+<p>Writer 写入数据。</p>
+<pre>type Writer interface {
+	// Write 写入数据。
+	Write(p []byte) (n int, err error)
+}</pre>
+<h2 id="ReadWriter">type ReadWriter</h2>
+<p>ReadWriter 组合读写。</p>
+<pre>type ReadWriter interface {
+	Reader
+	Writer
+}</pre>
+<h2 id="A">type A</h2>
+<pre>type A interface {
+	B
+}</pre>
+<h2 id="B">type B</h2>
+<pre>type B interface {
+	A
+}</pre>
+</body></html>

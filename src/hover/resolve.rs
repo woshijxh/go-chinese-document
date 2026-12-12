@@ -1,0 +1,1005 @@
+use crate::data::{self, Entry, Kind};
+use crate::hover::imports::{self, Import};
+use crate::hover::lexer::{Lexed, Token, TokenKind};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct TypeRefOwned {
+    pkg: String,
+    name: String,
+    ptr: bool,
+}
+
+enum Receiver {
+    Package(String),
+    Type(TypeRefOwned),
+}
+
+pub fn resolve(
+    lexed: &Lexed<'_>,
+    import_list: &[Import],
+    at: usize,
+) -> Option<&'static Entry> {
+    if lexed.in_skipped(at) {
+        return None;
+    }
+    let index = lexed.identifier_at(at)?;
+    let token = lexed.tokens[index];
+
+    if index > 0 && lexed.tokens[index - 1].kind == TokenKind::Dot {
+        let receiver = parse_receiver(lexed, import_list, index - 1, 0)?;
+        return match receiver {
+            Receiver::Package(pkg) => data::find(&pkg, "", token.text),
+            Receiver::Type(reference) => data::find(&reference.pkg, &reference.name, token.text),
+        };
+    }
+
+    if is_locally_declared(&lexed.tokens, token.text, index) {
+        return None;
+    }
+    if let Some(entry) = data::builtin(token.text) {
+        return Some(entry);
+    }
+    let mut found = None;
+    for import in import_list.iter().filter(|import| import.alias == ".") {
+        if let Some(entry) = data::find(&import.path, "", token.text) {
+            if found.is_some() {
+                return None;
+            }
+            found = Some(entry);
+        }
+    }
+    found
+}
+
+fn parse_receiver(
+    lexed: &Lexed<'_>,
+    import_list: &[Import],
+    dot: usize,
+    depth: usize,
+) -> Option<Receiver> {
+    if depth > 4 || dot == 0 {
+        return None;
+    }
+    let tokens = &lexed.tokens;
+    let last = tokens[dot - 1];
+    match last.kind {
+        TokenKind::Ident => {
+            if dot >= 3 && tokens[dot - 2].kind == TokenKind::Dot && tokens[dot - 3].kind == TokenKind::Ident {
+                let first = tokens[dot - 3];
+                let second = last;
+                if let Some(path) = imports::package_path(import_list, first.text) {
+                    if is_locally_declared(tokens, first.text, dot - 3) {
+                        return None;
+                    }
+                    if let Some(entry) = data::find(path, "", second.text) {
+                        return match entry.kind {
+                            Kind::Type | Kind::Builtin => Some(Receiver::Type(TypeRefOwned {
+                                pkg: path.to_string(),
+                                name: second.text.to_string(),
+                                ptr: false,
+                            })),
+                            Kind::Var => entry.var_type.map(|reference| {
+                                Receiver::Type(TypeRefOwned {
+                                    pkg: reference.pkg.to_string(),
+                                    name: reference.name.to_string(),
+                                    ptr: reference.ptr,
+                                })
+                            }),
+                            _ => None,
+                        };
+                    }
+                }
+                return None;
+            }
+            parse_ident_receiver(lexed, import_list, dot - 1, depth)
+        }
+        TokenKind::RParen => {
+            let close = dot - 1;
+            let open = matching_open(tokens, close, TokenKind::LParen, TokenKind::RParen)?;
+            if open > 0 && tokens[open - 1].kind == TokenKind::Dot {
+                let (reference, _) = infer_type_expr(tokens, import_list, open + 1, close)?;
+                return Some(Receiver::Type(reference));
+            }
+            if open >= 3
+                && tokens[open - 1].kind == TokenKind::Ident
+                && tokens[open - 2].kind == TokenKind::Dot
+                && tokens[open - 3].kind == TokenKind::Ident
+            {
+                let first = tokens[open - 3];
+                let second = tokens[open - 1];
+                if let Some(path) = imports::package_path(import_list, first.text) {
+                    if is_locally_declared(tokens, first.text, open - 3) {
+                        return None;
+                    }
+                    if let Some(entry) = data::find(path, "", second.text) {
+                        return match entry.kind {
+                            Kind::Func | Kind::Method => {
+                                entry.results.first().and_then(result_type).map(Receiver::Type)
+                            }
+                            Kind::Type | Kind::Builtin => Some(Receiver::Type(TypeRefOwned {
+                                pkg: path.to_string(),
+                                name: second.text.to_string(),
+                                ptr: false,
+                            })),
+                            _ => None,
+                        };
+                    }
+                }
+                return None;
+            }
+            if open >= 1 && tokens[open - 1].kind == TokenKind::Ident && tokens[open - 1].text == "new" {
+                let (mut reference, _) = infer_type_expr(tokens, import_list, open + 1, close)?;
+                reference.ptr = true;
+                return Some(Receiver::Type(reference));
+            }
+            None
+        }
+        TokenKind::RBrace => {
+            let close = dot - 1;
+            let open = matching_open(tokens, close, TokenKind::LBrace, TokenKind::RBrace)?;
+            let mut start = open;
+            if start > 0 && tokens[start - 1].kind == TokenKind::RBracket {
+                let bracket = matching_open(tokens, start - 1, TokenKind::LBracket, TokenKind::RBracket)?;
+                start = bracket;
+            }
+            if start > 0 && tokens[start - 1].kind == TokenKind::Ident {
+                start -= 1;
+                if start >= 2 && tokens[start - 1].kind == TokenKind::Dot && tokens[start - 2].kind == TokenKind::Ident {
+                    start -= 2;
+                }
+                if start > 0 && matches!(tokens[start - 1].kind, TokenKind::Amp | TokenKind::Star) {
+                    start -= 1;
+                }
+                let (reference, _) = infer_type_expr(tokens, import_list, start, open)?;
+                return Some(Receiver::Type(reference));
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
+fn parse_ident_receiver(
+    lexed: &Lexed<'_>,
+    import_list: &[Import],
+    name_index: usize,
+    depth: usize,
+) -> Option<Receiver> {
+    let tokens = &lexed.tokens;
+    let name = tokens[name_index].text;
+    if let Some(path) = imports::package_path(import_list, name) {
+        if let Some(reference) = infer_var_type(tokens, import_list, name, name_index, depth) {
+            return Some(Receiver::Type(reference));
+        }
+        if is_locally_declared(tokens, name, name_index) {
+            return None;
+        }
+        return Some(Receiver::Package(path.to_string()));
+    }
+    if let Some(reference) = infer_var_type(tokens, import_list, name, name_index, depth) {
+        return Some(Receiver::Type(reference));
+    }
+    if is_locally_declared(tokens, name, name_index) {
+        return None;
+    }
+    if is_builtin_type(name) {
+        return Some(Receiver::Type(TypeRefOwned {
+            pkg: "builtin".to_string(),
+            name: name.to_string(),
+            ptr: false,
+        }));
+    }
+    for import in import_list.iter().filter(|import| import.alias == ".") {
+        if let Some(entry) = data::find(&import.path, "", name) {
+            if entry.kind == Kind::Type {
+                return Some(Receiver::Type(TypeRefOwned {
+                    pkg: import.path.clone(),
+                    name: name.to_string(),
+                    ptr: false,
+                }));
+            }
+        }
+    }
+    None
+}
+
+fn infer_var_type(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    name: &str,
+    before: usize,
+    depth: usize,
+) -> Option<TypeRefOwned> {
+    if depth > 4 {
+        return None;
+    }
+    for i in (0..before).rev() {
+        if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
+            continue;
+        }
+        if let Some(op) = assignment_op_after(tokens, i) {
+            let index = lhs_index(tokens, i);
+            if let Some(reference) = infer_rhs(tokens, import_list, op + 1, index, before, depth) {
+                return Some(reference);
+            }
+            if tokens[op].kind == TokenKind::Define {
+                return None;
+            }
+            continue;
+        }
+        if i >= 1 && tokens[i - 1].kind == TokenKind::Ident && tokens[i - 1].text == "var" {
+            let type_start = i + 1;
+            if type_start < tokens.len() && tokens[type_start].kind == TokenKind::Assign {
+                return infer_rhs(tokens, import_list, type_start + 1, 0, before, depth);
+            }
+            return infer_type_expr(tokens, import_list, type_start, before)
+                .map(|(reference, _)| reference);
+        }
+    }
+    param_type(tokens, import_list, name, before, depth)
+}
+
+fn param_type(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    name: &str,
+    before: usize,
+    depth: usize,
+) -> Option<TypeRefOwned> {
+    let func_index = (0..before)
+        .rev()
+        .find(|&i| tokens[i].kind == TokenKind::Ident && tokens[i].text == "func")?;
+    let mut i = func_index + 1;
+    while i < before {
+        if tokens[i].kind == TokenKind::LParen {
+            let close = matching_close(tokens, i, TokenKind::LParen, TokenKind::RParen)?;
+            if let Some(reference) = parse_params(tokens, import_list, i + 1, close, name, depth) {
+                return Some(reference);
+            }
+            i = close + 1;
+        } else {
+            i += 1;
+        }
+    }
+    None
+}
+
+fn parse_params(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    start: usize,
+    end: usize,
+    name: &str,
+    depth: usize,
+) -> Option<TypeRefOwned> {
+    let mut pending: Vec<&str> = Vec::new();
+    let mut segment = start;
+    let mut i = start;
+    while i <= end {
+        let at_end = i == end;
+        let comma = !at_end && tokens[i].kind == TokenKind::Comma && depth_at(tokens, start, i) == 0;
+        if at_end || comma {
+            if let Some(reference) = parse_param_segment(tokens, import_list, segment, i, name, &mut pending, depth) {
+                return Some(reference);
+            }
+            segment = i + 1;
+        }
+        i += 1;
+    }
+    None
+}
+
+fn parse_param_segment<'a>(
+    tokens: &[Token<'a>],
+    import_list: &[Import],
+    start: usize,
+    end: usize,
+    name: &str,
+    pending: &mut Vec<&'a str>,
+    depth: usize,
+) -> Option<TypeRefOwned> {
+    let mut j = start;
+    let mut names = Vec::new();
+    while j < end && tokens[j].kind == TokenKind::Ident {
+        names.push(tokens[j].text);
+        j += 1;
+    }
+    let type_start;
+    if names.len() >= 2 {
+        // `name pkg.Type`: the first identifier is the name, the type starts at
+        // the second identifier.
+        let first = names[0];
+        names = vec![first];
+        type_start = start + 1;
+    } else if names.len() == 1 {
+        if j < end && tokens[j].kind == TokenKind::Dot {
+            // Unnamed qualified type, e.g. `(io.Writer)`.
+            names.clear();
+            type_start = start;
+        } else if j < end {
+            type_start = j;
+        } else {
+            pending.extend(names);
+            return None;
+        }
+    } else {
+        type_start = start;
+    }
+    let (reference, _) = infer_type_expr(tokens, import_list, type_start, end)?;
+    let matches_pending = pending.iter().any(|pending_name| *pending_name == name);
+    let matches_names = names.iter().any(|candidate| *candidate == name);
+    pending.clear();
+    if matches_pending || matches_names {
+        return Some(reference);
+    }
+    let _ = depth;
+    None
+}
+
+fn infer_rhs(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    start: usize,
+    lhs_index: usize,
+    limit: usize,
+    depth: usize,
+) -> Option<TypeRefOwned> {
+    if start >= tokens.len() {
+        return None;
+    }
+
+    if is_type_assertion(tokens, start) {
+        if lhs_index != 0 {
+            return None;
+        }
+        let close = matching_close(tokens, start + 2, TokenKind::LParen, TokenKind::RParen)?;
+        if start + 3 < close && tokens[start + 3].kind == TokenKind::Ident && tokens[start + 3].text == "type" {
+            return None;
+        }
+        let (reference, _) = infer_type_expr(tokens, import_list, start + 3, close)?;
+        return Some(reference);
+    }
+
+    if is_new_call(tokens, start) {
+        let close = matching_close(tokens, start + 1, TokenKind::LParen, TokenKind::RParen)?;
+        let (mut reference, _) = infer_type_expr(tokens, import_list, start + 2, close)?;
+        reference.ptr = true;
+        return Some(reference);
+    }
+
+    if let Some(path) = package_call_path(tokens, import_list, start) {
+        let function = tokens[start + 2].text;
+        if is_locally_declared(tokens, tokens[start].text, start) {
+            return None;
+        }
+        if let Some(entry) = data::find(&path, "", function) {
+            return match entry.kind {
+                Kind::Func | Kind::Method => entry.results.get(lhs_index).and_then(result_type),
+                Kind::Type | Kind::Builtin if lhs_index == 0 => Some(TypeRefOwned {
+                    pkg: path,
+                    name: function.to_string(),
+                    ptr: false,
+                }),
+                _ => None,
+            };
+        }
+        return None;
+    }
+
+    if is_composite_literal(tokens, start) {
+        let (reference, _) = infer_type_expr(tokens, import_list, start, limit)?;
+        return Some(reference);
+    }
+
+    if start + 2 < tokens.len()
+        && tokens[start].kind == TokenKind::Ident
+        && tokens[start + 1].kind == TokenKind::Dot
+        && tokens[start + 2].kind == TokenKind::Ident
+        && (start + 3 >= tokens.len() || tokens[start + 3].kind != TokenKind::LParen)
+    {
+        if let Some(path) = imports::package_path(import_list, tokens[start].text) {
+            if is_locally_declared(tokens, tokens[start].text, start) {
+                return None;
+            }
+            if let Some(entry) = data::find(&path, "", tokens[start + 2].text) {
+                if entry.kind == Kind::Var {
+                    return entry.var_type.map(|reference| TypeRefOwned {
+                        pkg: reference.pkg.to_string(),
+                        name: reference.name.to_string(),
+                        ptr: reference.ptr,
+                    });
+                }
+            }
+        }
+        return None;
+    }
+
+    let start = segment_start(tokens, start, lhs_index, limit)?;
+    let mut value = start;
+    while value < limit && matches!(tokens[value].kind, TokenKind::Star | TokenKind::Amp) {
+        value += 1;
+    }
+    if value < limit && tokens[value].kind == TokenKind::Ident {
+        if let Some(reference) = infer_var_type(tokens, import_list, tokens[value].text, value, depth + 1) {
+            return Some(reference);
+        }
+    }
+    None
+}
+
+fn segment_start(
+    tokens: &[Token<'_>],
+    start: usize,
+    lhs_index: usize,
+    limit: usize,
+) -> Option<usize> {
+    let mut depth = 0i32;
+    let mut segment = 0usize;
+    let mut segment_start = start;
+    for i in start..limit.min(tokens.len()) {
+        if depth == 0
+            && (tokens[i].kind == TokenKind::RBrace
+                || (tokens[i].kind == TokenKind::Else && tokens[i].text == ";"))
+        {
+            break;
+        }
+        match tokens[i].kind {
+            TokenKind::LParen | TokenKind::LBrace | TokenKind::LBracket => depth += 1,
+            TokenKind::RParen | TokenKind::RBrace | TokenKind::RBracket => depth -= 1,
+            TokenKind::Comma if depth == 0 => {
+                if segment == lhs_index {
+                    return Some(segment_start);
+                }
+                segment += 1;
+                segment_start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    if segment == lhs_index {
+        Some(segment_start)
+    } else {
+        Some(start)
+    }
+}
+
+fn is_type_assertion(tokens: &[Token<'_>], start: usize) -> bool {
+    start + 2 < tokens.len()
+        && tokens[start].kind == TokenKind::Ident
+        && tokens[start + 1].kind == TokenKind::Dot
+        && tokens[start + 2].kind == TokenKind::LParen
+}
+
+fn is_new_call(tokens: &[Token<'_>], start: usize) -> bool {
+    start + 1 < tokens.len()
+        && tokens[start].kind == TokenKind::Ident
+        && tokens[start].text == "new"
+        && tokens[start + 1].kind == TokenKind::LParen
+}
+
+fn package_call_path(tokens: &[Token<'_>], import_list: &[Import], start: usize) -> Option<String> {
+    if start + 3 >= tokens.len()
+        || tokens[start].kind != TokenKind::Ident
+        || tokens[start + 1].kind != TokenKind::Dot
+        || tokens[start + 2].kind != TokenKind::Ident
+        || tokens[start + 3].kind != TokenKind::LParen
+    {
+        return None;
+    }
+    imports::package_path(import_list, tokens[start].text).map(str::to_string)
+}
+
+fn is_composite_literal(tokens: &[Token<'_>], start: usize) -> bool {
+    let mut i = start;
+    while i < tokens.len() && matches!(tokens[i].kind, TokenKind::Star | TokenKind::Amp) {
+        i += 1;
+    }
+    if i + 1 < tokens.len() && tokens[i].kind == TokenKind::Ident && tokens[i + 1].kind == TokenKind::LBrace {
+        return true;
+    }
+    i + 3 < tokens.len()
+        && tokens[i].kind == TokenKind::Ident
+        && tokens[i + 1].kind == TokenKind::Dot
+        && tokens[i + 2].kind == TokenKind::Ident
+        && tokens[i + 3].kind == TokenKind::LBrace
+}
+
+fn infer_type_expr(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    start: usize,
+    limit: usize,
+) -> Option<(TypeRefOwned, usize)> {
+    let mut i = start;
+    let mut ptr = false;
+    while i < limit {
+        match tokens[i].kind {
+            TokenKind::Star => {
+                ptr = true;
+                i += 1;
+            }
+            TokenKind::Amp | TokenKind::LParen => i += 1,
+            _ => break,
+        }
+    }
+    if i >= limit || tokens[i].kind != TokenKind::Ident {
+        return None;
+    }
+    let first = tokens[i].text;
+    if i + 2 < limit && tokens[i + 1].kind == TokenKind::Dot && tokens[i + 2].kind == TokenKind::Ident {
+        let second = tokens[i + 2].text;
+        let path = imports::package_path(import_list, first)?;
+        let mut end = i + 3;
+        if end < limit && tokens[end].kind == TokenKind::LBracket {
+            end = matching_close(tokens, end, TokenKind::LBracket, TokenKind::RBracket)?;
+        }
+        return Some((
+            TypeRefOwned { pkg: path.to_string(), name: second.to_string(), ptr },
+            end,
+        ));
+    }
+    if is_builtin_type(first) {
+        return Some((
+            TypeRefOwned { pkg: "builtin".to_string(), name: first.to_string(), ptr },
+            i + 1,
+        ));
+    }
+    for import in import_list.iter().filter(|import| import.alias == ".") {
+        if let Some(entry) = data::find(&import.path, "", first) {
+            if entry.kind == Kind::Type {
+                return Some((
+                    TypeRefOwned { pkg: import.path.clone(), name: first.to_string(), ptr },
+                    i + 1,
+                ));
+            }
+        }
+    }
+    None
+}
+
+fn assignment_op_after(tokens: &[Token<'_>], index: usize) -> Option<usize> {
+    let mut j = index;
+    loop {
+        match tokens.get(j + 1)?.kind {
+            TokenKind::Define | TokenKind::Assign => return Some(j + 1),
+            TokenKind::Comma => {
+                if tokens.get(j + 2)?.kind != TokenKind::Ident {
+                    return None;
+                }
+                j += 2;
+            }
+            _ => return None,
+        }
+    }
+}
+
+fn is_declared_before(tokens: &[Token<'_>], name: &str, before: usize) -> bool {
+    tokens[..before]
+        .iter()
+        .enumerate()
+        .any(|(i, token)| {
+            token.kind == TokenKind::Ident
+                && token.text == name
+                && assignment_op_after(tokens, i).is_some()
+        })
+}
+
+fn is_locally_declared(tokens: &[Token<'_>], name: &str, before: usize) -> bool {
+    if is_declared_before(tokens, name, before) {
+        return true;
+    }
+    if is_param_name(tokens, name, before) {
+        return true;
+    }
+    for i in 0..before {
+        if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
+            continue;
+        }
+        if i >= 1
+            && tokens[i - 1].kind == TokenKind::Ident
+            && matches!(tokens[i - 1].text, "var" | "const")
+        {
+            return true;
+        }
+        if in_var_group(tokens, i, before) {
+            return true;
+        }
+    }
+    false
+}
+
+fn in_var_group(tokens: &[Token<'_>], index: usize, before: usize) -> bool {
+    for i in 0..index {
+        if tokens[i].kind != TokenKind::Ident
+            || !matches!(tokens[i].text, "var" | "const")
+            || i + 1 >= tokens.len()
+            || tokens[i + 1].kind != TokenKind::LParen
+        {
+            continue;
+        }
+        if let Some(close) = matching_close(tokens, i + 1, TokenKind::LParen, TokenKind::RParen) {
+            if index > i + 1 && index < close && close <= before {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn is_param_name(tokens: &[Token<'_>], name: &str, before: usize) -> bool {
+    let Some(func_index) = (0..before)
+        .rev()
+        .find(|&i| tokens[i].kind == TokenKind::Ident && tokens[i].text == "func")
+    else {
+        return false;
+    };
+    let Some(body_open) = find_func_body(tokens, func_index) else {
+        return false;
+    };
+    let Some(body_close) = matching_close(tokens, body_open, TokenKind::LBrace, TokenKind::RBrace) else {
+        return false;
+    };
+    if before <= body_open || before >= body_close {
+        return false;
+    }
+    let mut i = func_index + 1;
+    while i < body_open {
+        if tokens[i].kind == TokenKind::LParen {
+            let Some(close) = matching_close(tokens, i, TokenKind::LParen, TokenKind::RParen) else {
+                return false;
+            };
+            if param_names_contain(tokens, i + 1, close, name) {
+                return true;
+            }
+            i = close + 1;
+        } else {
+            i += 1;
+        }
+    }
+    false
+}
+
+fn param_names_contain(tokens: &[Token<'_>], start: usize, end: usize, name: &str) -> bool {
+    let mut segment = start;
+    let mut i = start;
+    while i <= end {
+        let at_end = i == end;
+        let comma = !at_end
+            && tokens[i].kind == TokenKind::Comma
+            && depth_at(tokens, start, i) == 0;
+        if at_end || comma {
+            let mut j = segment;
+            while j < i && tokens[j].kind == TokenKind::Ident {
+                if tokens[j].text == name {
+                    return true;
+                }
+                j += 1;
+            }
+            segment = i + 1;
+        }
+        i += 1;
+    }
+    false
+}
+
+fn find_func_body(tokens: &[Token<'_>], func_index: usize) -> Option<usize> {
+    let mut i = func_index + 1;
+    while i < tokens.len() {
+        match tokens[i].kind {
+            TokenKind::LParen => {
+                i = matching_close(tokens, i, TokenKind::LParen, TokenKind::RParen)? + 1;
+            }
+            TokenKind::LBracket => {
+                i = matching_close(tokens, i, TokenKind::LBracket, TokenKind::RBracket)? + 1;
+            }
+            TokenKind::LBrace => return Some(i),
+            _ => i += 1,
+        }
+    }
+    None
+}
+
+fn lhs_index(tokens: &[Token<'_>], index: usize) -> usize {
+    let mut start = index;
+    while start >= 2 && tokens[start - 1].kind == TokenKind::Comma && tokens[start - 2].kind == TokenKind::Ident {
+        start -= 2;
+    }
+    tokens[start..index]
+        .iter()
+        .filter(|token| token.kind == TokenKind::Ident)
+        .count()
+}
+
+fn depth_at(tokens: &[Token<'_>], start: usize, end: usize) -> i32 {
+    let mut depth = 0i32;
+    for token in &tokens[start..end] {
+        match token.kind {
+            TokenKind::LParen | TokenKind::LBrace | TokenKind::LBracket => depth += 1,
+            TokenKind::RParen | TokenKind::RBrace | TokenKind::RBracket => depth -= 1,
+            _ => {}
+        }
+    }
+    depth
+}
+
+fn matching_open(tokens: &[Token<'_>], close: usize, open_kind: TokenKind, close_kind: TokenKind) -> Option<usize> {
+    let mut depth = 0i32;
+    for i in (0..=close).rev() {
+        if tokens[i].kind == close_kind {
+            depth += 1;
+        } else if tokens[i].kind == open_kind {
+            depth -= 1;
+            if depth == 0 {
+                return Some(i);
+            }
+        }
+    }
+    None
+}
+
+fn matching_close(tokens: &[Token<'_>], open: usize, open_kind: TokenKind, close_kind: TokenKind) -> Option<usize> {
+    let mut depth = 0i32;
+    for i in open..tokens.len() {
+        if tokens[i].kind == open_kind {
+            depth += 1;
+        } else if tokens[i].kind == close_kind {
+            depth -= 1;
+            if depth == 0 {
+                return Some(i);
+            }
+        }
+    }
+    None
+}
+
+fn result_type(reference: &data::TypeRef) -> Option<TypeRefOwned> {
+    if reference.pkg.is_empty() && reference.name.is_empty() {
+        return None;
+    }
+    Some(TypeRefOwned {
+        pkg: reference.pkg.to_string(),
+        name: reference.name.to_string(),
+        ptr: reference.ptr,
+    })
+}
+
+fn is_builtin_type(name: &str) -> bool {
+    matches!(
+        name,
+        "bool" | "byte" | "comparable" | "complex64" | "complex128" | "error" | "float32"
+            | "float64" | "int" | "int8" | "int16" | "int32" | "int64" | "rune" | "string"
+            | "uint" | "uint8" | "uint16" | "uint32" | "uint64" | "uintptr" | "any"
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hover::lexer::lex;
+
+    fn hit(source: &str, needle: &str) -> Option<&'static Entry> {
+        let at = source.rfind(needle).expect(needle) + needle.len() / 2;
+        let lexed = lex(source);
+        let imports = imports::parse(&lexed);
+        resolve(&lexed, &imports, at)
+    }
+
+    fn key(source: &str, needle: &str) -> Option<&'static str> {
+        hit(source, needle).map(|entry| entry.key)
+    }
+
+    #[test]
+    fn resolves_package_qualified_symbols() {
+        assert_eq!(key("import \"fmt\"\nfunc f() { fmt.Println(\"x\") }", "Println"), Some("fmt||Println"));
+        assert_eq!(
+            key("import \"net/http\"\nvar _ = http.MethodGet", "MethodGet"),
+            Some("net/http||MethodGet")
+        );
+    }
+
+    #[test]
+    fn resolves_aliased_and_dot_imports() {
+        assert_eq!(key("import f \"fmt\"\nvar _ = f.Println", "Println"), Some("fmt||Println"));
+        assert_eq!(key("import . \"fmt\"\nvar _ = Println", "Println"), Some("fmt||Println"));
+    }
+
+    #[test]
+    fn ambiguous_dot_imports_return_none() {
+        assert_eq!(key("import (. \"fmt\"; . \"log\")\nvar _ = Println", "Println"), None);
+    }
+
+    #[test]
+    fn shadowed_import_aliases_return_none() {
+        let source = "import \"fmt\"\nfunc f() { fmt := struct{ Println func() }{}; fmt.Println() }";
+        assert_eq!(key(source, "Println"), None);
+    }
+
+    #[test]
+    fn resolves_builtins() {
+        assert_eq!(key("var _ = append([]int{}, 1)", "append"), Some("builtin||append"));
+    }
+
+    #[test]
+    fn unknown_qualifiers_return_none() {
+        assert_eq!(key("var _ = foo.Bar", "Bar"), None);
+    }
+
+    #[test]
+    fn strings_and_comments_do_not_resolve() {
+        assert_eq!(key("// fmt.Println\nvar s = \"fmt.Println\"", "Println"), None);
+    }
+
+    #[test]
+    fn resolves_methods_on_declared_variables() {
+        assert_eq!(
+            key("import \"strings\"\nfunc f() { var b strings.Builder; b.WriteString(\"x\") }", "WriteString"),
+            Some("strings|Builder|WriteString")
+        );
+        assert_eq!(
+            key("import \"strings\"\nfunc f() { b := &strings.Builder{}; b.WriteString(\"x\") }", "WriteString"),
+            Some("strings|Builder|WriteString")
+        );
+        assert_eq!(
+            key("import \"strings\"\nfunc f() { b := new(strings.Builder); b.WriteString(\"x\") }", "WriteString"),
+            Some("strings|Builder|WriteString")
+        );
+    }
+
+    #[test]
+    fn resolves_methods_on_parameters() {
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(c *http.Client) { c.Get(\"x\") }", "Get"),
+            Some("net/http|Client|Get")
+        );
+    }
+
+    #[test]
+    fn resolves_package_vars_and_function_results() {
+        assert_eq!(
+            key("import \"net/http\"\nvar _ = http.DefaultClient.Get", "Get"),
+            Some("net/http|Client|Get")
+        );
+        assert_eq!(
+            key(
+                "import (\"context\")\nfunc f() { ctx, cancel := context.WithCancel(context.Background()); defer cancel(); <-ctx.Done() }",
+                "Done"
+            ),
+            Some("context|Context|Done")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f() { resp, err := http.Get(\"x\"); _ = resp; err.Error() }", "Error"),
+            Some("builtin|error|Error")
+        );
+    }
+
+    #[test]
+    fn resolves_interface_vars_and_embeds() {
+        assert_eq!(
+            key("import \"io\"\nvar w io.Writer\nvar _ = w.Write(nil)", "Write"),
+            Some("io|Writer|Write")
+        );
+        assert_eq!(
+            key("import \"io\"\nvar rw io.ReadWriter\nvar _ = rw.Read(nil)", "Read"),
+            Some("io|ReadWriter|Read")
+        );
+    }
+
+    #[test]
+    fn resolves_type_assertions_and_generics() {
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f(x any) { v, ok := x.(*http.Client); _, _ = v, ok; v.Get(\"x\") }",
+                "Get"
+            ),
+            Some("net/http|Client|Get")
+        );
+        assert_eq!(
+            key("import \"sync/atomic\"\nvar p atomic.Pointer[int]\nvar _ = p.Load()", "Load"),
+            Some("sync/atomic|Pointer|Load")
+        );
+    }
+
+    #[test]
+    fn resolves_second_result_after_a_composite_result() {
+        assert_eq!(
+            key(
+                "import \"os\"\nfunc f() { data, err := os.ReadFile(\"x\"); _ = data; err.Error() }",
+                "Error"
+            ),
+            Some("builtin|error|Error")
+        );
+    }
+
+    #[test]
+    fn resolves_second_result_before_a_later_multi_assignment() {
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f() { resp, err := http.Get(\"x\"); a, b := 1, 2; _, _ = a, b; _, _ = resp; err.Error() }",
+                "Error"
+            ),
+            Some("builtin|error|Error")
+        );
+    }
+
+    #[test]
+    fn local_declarations_shadow_imports_and_builtins() {
+        assert_eq!(
+            key(
+                "import \"fmt\"\nfunc f() { var fmt struct{ Println func() }; fmt.Println() }",
+                "Println"
+            ),
+            None
+        );
+        assert_eq!(
+            key("import \"fmt\"\nfunc f(fmt MyLocalType) { fmt.Println() }", "Println"),
+            None
+        );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f() { http := struct{ Client struct{ Get func() } }{}; http.Client.Get() }",
+                "Get"
+            ),
+            None
+        );
+        assert_eq!(
+            key("import . \"fmt\"\nfunc f() { Println := func(){}; Println() }", "Println"),
+            None
+        );
+        assert_eq!(
+            key("func f() { append := func(...int){}; append(1) }", "append"),
+            None
+        );
+    }
+
+    #[test]
+    fn resolves_package_vars_as_values() {
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f() { c := http.DefaultClient; c.Get(\"x\") }",
+                "Get"
+            ),
+            Some("net/http|Client|Get")
+        );
+        assert_eq!(
+            key("import \"os\"\nfunc f() { os.Stdin.Read(nil) }", "Read"),
+            Some("os|File|Read")
+        );
+    }
+
+    #[test]
+    fn resolves_interface_aliases_and_cross_package_embeds() {
+        assert_eq!(
+            key("import \"os\"\nfunc f(fi os.FileInfo) { fi.Name() }", "Name"),
+            Some("os|FileInfo|Name")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(file http.File) { file.Read(nil) }", "Read"),
+            Some("net/http|File|Read")
+        );
+    }
+
+    #[test]
+    fn resolves_in_a_large_document() {
+        let mut source = String::from("import \"os\"\nfunc f() {\n");
+        for i in 0..20000 {
+            source.push_str(&format!("v{i} := {i}\n"));
+        }
+        source.push_str("data, err := os.ReadFile(\"x\")\n_ = data\n_ = err.Error()\n}\n");
+        assert_eq!(key(&source, "Error"), Some("builtin|error|Error"));
+    }
+
+    #[test]
+    fn fields_and_type_switches_return_none() {
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(resp *http.Response) { resp.Body.Close() }", "Close"),
+            None
+        );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Client: v.Get(\"x\") } }",
+                "Get"
+            ),
+            None
+        );
+    }
+}
