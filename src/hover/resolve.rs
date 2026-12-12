@@ -231,7 +231,7 @@ fn infer_var_type(
             if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
                 continue;
             }
-            if !declaration_visible(tokens, i, &open) {
+            if !declaration_visible(tokens, i, before, &open) {
                 continue;
             }
             match declaration_at(tokens, import_list, name, i, scope_start, before, depth, None) {
@@ -259,7 +259,7 @@ fn infer_var_type(
         if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
             continue;
         }
-        if !declaration_visible(tokens, i, &open) {
+        if !declaration_visible(tokens, i, before, &open) {
             continue;
         }
         match declaration_at(tokens, import_list, name, i, 0, before, depth, Some(&depths)) {
@@ -371,11 +371,66 @@ fn enclosing_brace(tokens: &[Token<'_>], index: usize) -> Option<usize> {
     None
 }
 
-fn declaration_visible(tokens: &[Token<'_>], index: usize, open: &[usize]) -> bool {
+fn declaration_visible(tokens: &[Token<'_>], index: usize, before: usize, open: &[usize]) -> bool {
+    if let Some(end) = control_statement_end(tokens, index) {
+        if before >= end {
+            return false;
+        }
+    }
     match enclosing_brace(tokens, index) {
         None => true,
         Some(brace) => open.contains(&brace),
     }
+}
+
+/// End of the `if`/`for`/`switch` statement whose header holds `index`, when
+/// the declaration is in that header (an initializer). Such declarations are
+/// scoped to the whole statement, including its branches, and end with it.
+fn control_statement_end(tokens: &[Token<'_>], index: usize) -> Option<usize> {
+    let mut header = None;
+    for i in (0..index).rev() {
+        if tokens[i].kind != TokenKind::Ident || !matches!(tokens[i].text, "if" | "for" | "switch") {
+            continue;
+        }
+        let body = find_func_body(tokens, i)?;
+        if body > index {
+            header = Some((i, body));
+            break;
+        }
+        return None;
+    }
+    let (keyword, body) = header?;
+    let close = matching_close(tokens, body, TokenKind::LBrace, TokenKind::RBrace)?;
+    let mut end = close + 1;
+    if tokens[keyword].text == "if" {
+        loop {
+            let is_else = tokens.get(end).map(|t| t.kind == TokenKind::Ident && t.text == "else") == Some(true);
+            if !is_else {
+                break;
+            }
+            let Some(next) = tokens.get(end + 1) else {
+                break;
+            };
+            if next.kind == TokenKind::Ident && next.text == "if" {
+                let Some(inner_body) = find_func_body(tokens, end + 1) else {
+                    break;
+                };
+                let Some(inner_close) = matching_close(tokens, inner_body, TokenKind::LBrace, TokenKind::RBrace) else {
+                    break;
+                };
+                end = inner_close + 1;
+            } else if next.kind == TokenKind::LBrace {
+                let Some(inner_close) = matching_close(tokens, end + 1, TokenKind::LBrace, TokenKind::RBrace) else {
+                    break;
+                };
+                end = inner_close + 1;
+                break;
+            } else {
+                break;
+            }
+        }
+    }
+    Some(end)
 }
 
 fn brace_depths(tokens: &[Token<'_>], limit: usize) -> Vec<i32> {
@@ -736,7 +791,7 @@ fn is_locally_declared(tokens: &[Token<'_>], name: &str, before: usize) -> bool 
             if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
                 continue;
             }
-            if declaration_visible(tokens, i, &open) && is_declaration(tokens, name, i, scope_start, before, None) {
+            if declaration_visible(tokens, i, before, &open) && is_declaration(tokens, name, i, scope_start, before, None) {
                 return true;
             }
         }
@@ -757,7 +812,7 @@ fn is_locally_declared(tokens: &[Token<'_>], name: &str, before: usize) -> bool 
         if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
             continue;
         }
-        if declaration_visible(tokens, i, &open) && is_declaration(tokens, name, i, 0, before, Some(&depths)) {
+        if declaration_visible(tokens, i, before, &open) && is_declaration(tokens, name, i, 0, before, Some(&depths)) {
             return true;
         }
     }
@@ -1175,6 +1230,12 @@ mod tests {
     #[test]
     fn receiver_inference_respects_closed_blocks() {
         let source = "import (\"strings\"; \"io\")\nfunc read(r io.Reader) {\n\tif true {\n\t\tr := strings.NewReader(\"x\")\n\t\t_, _ = r.Read(nil)\n\t}\n\t_, _ = r.Read(nil)\n}";
+        assert_eq!(key(source, "Read"), Some("io|Reader|Read"));
+    }
+
+    #[test]
+    fn receiver_inference_respects_if_initializers() {
+        let source = "import (\"strings\"; \"io\")\nfunc read(r io.Reader) {\n\tif r := strings.NewReader(\"x\"); r != nil {\n\t\t_, _ = r.Read(nil)\n\t}\n\t_, _ = r.Read(nil)\n}";
         assert_eq!(key(source, "Read"), Some("io|Reader|Read"));
     }
 
