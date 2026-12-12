@@ -221,11 +221,19 @@ fn infer_var_type(
     }
     let func_index = enclosing_function(tokens, before);
     let body_open = func_index.and_then(|index| find_func_body(tokens, index));
+    let open = open_braces(tokens, before);
 
-    // Locals declared in the current function body.
+    // Locals declared in the current function body and still in scope at the
+    // hover: closed inner blocks are skipped.
     if let Some(body_open) = body_open {
         let scope_start = body_open + 1;
         for i in (scope_start..before).rev() {
+            if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
+                continue;
+            }
+            if !declaration_visible(tokens, i, &open) {
+                continue;
+            }
             match declaration_at(tokens, import_list, name, i, scope_start, before, depth, None) {
                 Decl::Type(reference) => return Some(reference),
                 Decl::Unknown => return None,
@@ -246,6 +254,12 @@ fn infer_var_type(
     let depths = brace_depths(tokens, limit);
     for i in (0..limit).rev() {
         if depths[i] != 0 {
+            continue;
+        }
+        if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
+            continue;
+        }
+        if !declaration_visible(tokens, i, &open) {
             continue;
         }
         match declaration_at(tokens, import_list, name, i, 0, before, depth, Some(&depths)) {
@@ -324,6 +338,44 @@ fn enclosing_function(tokens: &[Token<'_>], before: usize) -> Option<usize> {
         }
     }
     None
+}
+
+fn open_braces(tokens: &[Token<'_>], before: usize) -> Vec<usize> {
+    let mut stack = Vec::new();
+    for (i, token) in tokens[..before.min(tokens.len())].iter().enumerate() {
+        match token.kind {
+            TokenKind::LBrace => stack.push(i),
+            TokenKind::RBrace => {
+                stack.pop();
+            }
+            _ => {}
+        }
+    }
+    stack
+}
+
+fn enclosing_brace(tokens: &[Token<'_>], index: usize) -> Option<usize> {
+    let mut depth = 0i32;
+    for i in (0..index).rev() {
+        match tokens[i].kind {
+            TokenKind::RBrace => depth += 1,
+            TokenKind::LBrace => {
+                if depth == 0 {
+                    return Some(i);
+                }
+                depth -= 1;
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn declaration_visible(tokens: &[Token<'_>], index: usize, open: &[usize]) -> bool {
+    match enclosing_brace(tokens, index) {
+        None => true,
+        Some(brace) => open.contains(&brace),
+    }
 }
 
 fn brace_depths(tokens: &[Token<'_>], limit: usize) -> Vec<i32> {
@@ -676,11 +728,15 @@ fn assignment_op_after(tokens: &[Token<'_>], index: usize) -> Option<usize> {
 fn is_locally_declared(tokens: &[Token<'_>], name: &str, before: usize) -> bool {
     let func_index = enclosing_function(tokens, before);
     let body_open = func_index.and_then(|index| find_func_body(tokens, index));
+    let open = open_braces(tokens, before);
 
     if let Some(body_open) = body_open {
         let scope_start = body_open + 1;
         for i in (scope_start..before).rev() {
-            if is_declaration(tokens, name, i, scope_start, before, None) {
+            if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
+                continue;
+            }
+            if declaration_visible(tokens, i, &open) && is_declaration(tokens, name, i, scope_start, before, None) {
                 return true;
             }
         }
@@ -695,7 +751,13 @@ fn is_locally_declared(tokens: &[Token<'_>], name: &str, before: usize) -> bool 
     let limit = func_index.unwrap_or(before);
     let depths = brace_depths(tokens, limit);
     for i in (0..limit).rev() {
-        if depths[i] == 0 && is_declaration(tokens, name, i, 0, before, Some(&depths)) {
+        if depths[i] != 0 {
+            continue;
+        }
+        if tokens[i].kind != TokenKind::Ident || tokens[i].text != name {
+            continue;
+        }
+        if declaration_visible(tokens, i, &open) && is_declaration(tokens, name, i, 0, before, Some(&depths)) {
             return true;
         }
     }
@@ -1107,6 +1169,12 @@ mod tests {
     #[test]
     fn receiver_inference_stays_in_the_current_function() {
         let source = "import (\"strings\"; \"io\")\nfunc first() { r := strings.NewReader(\"x\"); _, _ = r.Read(nil) }\nfunc second(r io.Reader) { _, _ = r.Read(nil) }";
+        assert_eq!(key(source, "Read"), Some("io|Reader|Read"));
+    }
+
+    #[test]
+    fn receiver_inference_respects_closed_blocks() {
+        let source = "import (\"strings\"; \"io\")\nfunc read(r io.Reader) {\n\tif true {\n\t\tr := strings.NewReader(\"x\")\n\t\t_, _ = r.Read(nil)\n\t}\n\t_, _ = r.Read(nil)\n}";
         assert_eq!(key(source, "Read"), Some("io|Reader|Read"));
     }
 

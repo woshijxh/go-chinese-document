@@ -13,7 +13,7 @@
 ## 安装
 
 从 `.oiplugin` 安装：**设置 › 插件 › 从插件包文件安装…**，选择
-`woshijxh.go-chinese-document-0.1.3.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
+`woshijxh.go-chinese-document-0.1.4.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
 
 ## 开发
 
