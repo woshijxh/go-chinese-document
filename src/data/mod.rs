@@ -10,6 +10,8 @@ pub enum Kind {
     Const,
     Var,
     Builtin,
+    Package,
+    Field,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -45,6 +47,10 @@ pub fn builtin(name: &str) -> Option<&'static Entry> {
     find("builtin", "", name)
 }
 
+pub fn package(pkg: &str) -> Option<&'static Entry> {
+    find(pkg, "", "")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -63,6 +69,15 @@ mod tests {
     fn finds_builtins_and_interface_methods() {
         assert!(builtin("append").is_some());
         assert!(find("builtin", "error", "Error").is_some());
+    }
+
+    #[test]
+    fn finds_packages_and_fields() {
+        let package = package("fmt").expect("missing fmt package");
+        assert_eq!(package.kind, Kind::Package);
+        let field = find("net/http", "Response", "StatusCode").expect("missing Response.StatusCode");
+        assert_eq!(field.kind, Kind::Field);
+        assert!(field.doc.contains("例如 200"), "doc: {}", field.doc);
     }
 
     #[test]

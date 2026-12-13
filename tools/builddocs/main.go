@@ -50,6 +50,7 @@ func loadAll(source string) ([]Entry, int, error) {
 		return nil, 0, err
 	}
 	entries = expandGlobalInterfaces(entries)
+	entries = expandGlobalStructFields(entries)
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Key < entries[j].Key })
 	return entries, packages, nil
 }

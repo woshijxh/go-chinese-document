@@ -33,8 +33,22 @@ pub fn resolve(
         };
     }
 
+    if lexed.tokens.get(index + 1).is_some_and(|next| next.kind == TokenKind::Colon) {
+        if let Some(brace) = enclosing_open_brace(&lexed.tokens, index) {
+            if let Some(start) = type_start_before(&lexed.tokens, brace) {
+                return infer_type_expr(&lexed.tokens, import_list, start, brace)
+                    .and_then(|(reference, _)| data::find(&reference.pkg, &reference.name, token.text));
+            }
+        }
+    }
+
     if is_locally_declared(&lexed.tokens, token.text, index) {
         return None;
+    }
+    if lexed.tokens.get(index + 1).is_some_and(|next| next.kind == TokenKind::Dot) {
+        if let Some(path) = imports::package_path(import_list, token.text) {
+            return data::package(path);
+        }
     }
     if let Some(entry) = data::builtin(token.text) {
         return Some(entry);
@@ -88,6 +102,9 @@ fn parse_receiver(
                             _ => None,
                         };
                     }
+                }
+                if let Some(reference) = infer_field_chain(lexed, import_list, dot - 1, depth) {
+                    return Some(Receiver::Type(reference));
                 }
                 return None;
             }
@@ -157,6 +174,50 @@ fn parse_receiver(
         }
         _ => None,
     }
+}
+
+/// Infers the type of a simple selector chain `a.b.c` whose last identifier is
+/// at `end`. Only fields carry the chain: every step after the first must be a
+/// documented field with a resolvable type.
+fn infer_field_chain(
+    lexed: &Lexed<'_>,
+    import_list: &[Import],
+    end: usize,
+    depth: usize,
+) -> Option<TypeRefOwned> {
+    let tokens = &lexed.tokens;
+    let mut names = Vec::new();
+    let mut i = end;
+    loop {
+        if tokens[i].kind != TokenKind::Ident {
+            return None;
+        }
+        names.push(i);
+        if i >= 2 && tokens[i - 1].kind == TokenKind::Dot && tokens[i - 2].kind == TokenKind::Ident {
+            i -= 2;
+        } else {
+            break;
+        }
+    }
+    names.reverse();
+    let first = *names.first()?;
+    let mut reference = match parse_ident_receiver(lexed, import_list, first, depth)? {
+        Receiver::Type(reference) => reference,
+        Receiver::Package(_) => return None,
+    };
+    for &index in &names[1..] {
+        let entry = data::find(&reference.pkg, &reference.name, tokens[index].text)?;
+        if entry.kind != Kind::Field {
+            return None;
+        }
+        let target = entry.var_type?;
+        reference = TypeRefOwned {
+            pkg: target.pkg.to_string(),
+            name: target.name.to_string(),
+            ptr: target.ptr,
+        };
+    }
+    Some(reference)
 }
 
 fn parse_ident_receiver(
@@ -290,6 +351,11 @@ fn declaration_at(
             return Decl::Type(reference);
         }
         if tokens[op].kind == TokenKind::Define {
+            if is_type_switch_guard(tokens, op + 1) {
+                if let Some(reference) = type_switch_case_type(tokens, import_list, index, before) {
+                    return Decl::Type(reference);
+                }
+            }
             return Decl::Unknown;
         }
         return Decl::NotDecl;
@@ -320,6 +386,101 @@ fn declaration_type(
     }
     infer_type_expr(tokens, import_list, type_start, before)
         .map_or(Decl::Unknown, |(reference, _)| Decl::Type(reference))
+}
+
+fn is_type_switch_guard(tokens: &[Token<'_>], start: usize) -> bool {
+    start + 4 < tokens.len()
+        && tokens[start].kind == TokenKind::Ident
+        && tokens[start + 1].kind == TokenKind::Dot
+        && tokens[start + 2].kind == TokenKind::LParen
+        && tokens[start + 3].kind == TokenKind::Ident
+        && tokens[start + 3].text == "type"
+        && tokens[start + 4].kind == TokenKind::RParen
+}
+
+/// The type of the type-switch variable in the case clause containing `before`.
+/// Only a single-type `case T:` gives a precise type; `default`, `case nil` and
+/// multi-type cases fall back to `None`.
+fn type_switch_case_type(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    declare_index: usize,
+    before: usize,
+) -> Option<TypeRefOwned> {
+    let (body, close) = (0..declare_index).rev().find_map(|i| {
+        if tokens[i].kind != TokenKind::Ident || tokens[i].text != "switch" {
+            return None;
+        }
+        let body = find_func_body(tokens, i)?;
+        if body <= declare_index {
+            return None;
+        }
+        let close = matching_close(tokens, body, TokenKind::LBrace, TokenKind::RBrace)?;
+        (before > body && before < close).then_some((body, close))
+    })?;
+
+    let mut clause = None;
+    let mut nesting = 0i32;
+    for i in body + 1..close {
+        match tokens[i].kind {
+            TokenKind::LParen | TokenKind::LBrace | TokenKind::LBracket => nesting += 1,
+            TokenKind::RParen | TokenKind::RBrace | TokenKind::RBracket => nesting -= 1,
+            _ => {}
+        }
+        if nesting == 0 && tokens[i].kind == TokenKind::Ident && matches!(tokens[i].text, "case" | "default") {
+            if let Some(start) = clause {
+                if before > start && before < i {
+                    return case_type(tokens, import_list, start, i, before);
+                }
+            }
+            clause = Some(i);
+        }
+    }
+    if let Some(start) = clause {
+        if before > start && before < close {
+            return case_type(tokens, import_list, start, close, before);
+        }
+    }
+    None
+}
+
+fn case_type(
+    tokens: &[Token<'_>],
+    import_list: &[Import],
+    start: usize,
+    end: usize,
+    before: usize,
+) -> Option<TypeRefOwned> {
+    if tokens[start].text == "default" {
+        return None;
+    }
+    let mut nesting = 0i32;
+    let mut colon = None;
+    for i in start + 1..end {
+        match tokens[i].kind {
+            TokenKind::LParen | TokenKind::LBrace | TokenKind::LBracket => nesting += 1,
+            TokenKind::RParen | TokenKind::RBrace | TokenKind::RBracket => nesting -= 1,
+            TokenKind::Colon if nesting == 0 => {
+                colon = Some(i);
+                break;
+            }
+            _ => {}
+        }
+    }
+    let colon = colon?;
+    if before <= colon {
+        return None;
+    }
+    let mut nesting = 0i32;
+    for i in start + 1..colon {
+        match tokens[i].kind {
+            TokenKind::LParen | TokenKind::LBrace | TokenKind::LBracket => nesting += 1,
+            TokenKind::RParen | TokenKind::RBrace | TokenKind::RBracket => nesting -= 1,
+            TokenKind::Comma if nesting == 0 => return None,
+            _ => {}
+        }
+    }
+    infer_type_expr(tokens, import_list, start + 1, colon).map(|(reference, _)| reference)
 }
 
 fn enclosing_function(tokens: &[Token<'_>], before: usize) -> Option<usize> {
@@ -955,6 +1116,43 @@ fn depth_at(tokens: &[Token<'_>], start: usize, end: usize) -> i32 {
     depth
 }
 
+fn enclosing_open_brace(tokens: &[Token<'_>], index: usize) -> Option<usize> {
+    let mut depth = 0i32;
+    for i in (0..index).rev() {
+        match tokens[i].kind {
+            TokenKind::RBrace => depth += 1,
+            TokenKind::LBrace => {
+                if depth == 0 {
+                    return Some(i);
+                }
+                depth -= 1;
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The start of the type expression before a composite literal's `{`, including
+/// a qualifier, type arguments, and `&`/`*`.
+fn type_start_before(tokens: &[Token<'_>], brace: usize) -> Option<usize> {
+    let mut start = brace;
+    if start > 0 && tokens[start - 1].kind == TokenKind::RBracket {
+        start = matching_open(tokens, start - 1, TokenKind::LBracket, TokenKind::RBracket)?;
+    }
+    if start == 0 || tokens[start - 1].kind != TokenKind::Ident {
+        return None;
+    }
+    start -= 1;
+    if start >= 2 && tokens[start - 1].kind == TokenKind::Dot && tokens[start - 2].kind == TokenKind::Ident {
+        start -= 2;
+    }
+    while start > 0 && matches!(tokens[start - 1].kind, TokenKind::Amp | TokenKind::Star) {
+        start -= 1;
+    }
+    Some(start)
+}
+
 fn matching_open(tokens: &[Token<'_>], close: usize, open_kind: TokenKind, close_kind: TokenKind) -> Option<usize> {
     let mut depth = 0i32;
     for i in (0..=close).rev() {
@@ -1027,6 +1225,52 @@ mod tests {
         assert_eq!(
             key("import \"net/http\"\nvar _ = http.MethodGet", "MethodGet"),
             Some("net/http||MethodGet")
+        );
+    }
+
+    #[test]
+    fn resolves_package_aliases_as_qualifiers() {
+        assert_eq!(key("import \"fmt\"\nfunc f() { _ = fmt.Println(\"x\") }", "fmt."), Some("fmt||"));
+        assert_eq!(key("import fm \"fmt\"\nfunc f() { _ = fm.Println(\"x\") }", "fm."), Some("fmt||"));
+        assert_eq!(
+            key("import \"math/rand/v2\"\nvar _ = rand.Uint64", "rand."),
+            Some("math/rand/v2||")
+        );
+        assert_eq!(
+            key("import \"math/rand/v2\"\nvar _ = rand.Uint64", "Uint64"),
+            Some("math/rand/v2||Uint64")
+        );
+    }
+
+    #[test]
+    fn package_alias_hover_respects_local_shadowing_and_declarations() {
+        assert_eq!(
+            key(
+                "import \"fmt\"\nfunc f() { fmt := struct{ Println func() }{}; _ = fmt.Println }",
+                "fmt."
+            ),
+            None
+        );
+        assert_eq!(key("import \"fmt\"\ntype S struct { fmt int }", "fmt"), None);
+    }
+
+    #[test]
+    fn resolves_direct_struct_fields() {
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(resp *http.Response) { _ = resp.StatusCode }", "StatusCode"),
+            Some("net/http|Response|StatusCode")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(resp *http.Response) { _ = resp.Body }", "Body"),
+            Some("net/http|Response|Body")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f() { _ = http.DefaultClient.Timeout }", "Timeout"),
+            Some("net/http|Client|Timeout")
+        );
+        assert_eq!(
+            key("import \"net/url\"\nvar u url.URL\nvar _ = u.Scheme", "Scheme"),
+            Some("net/url|URL|Scheme")
         );
     }
 
@@ -1240,17 +1484,93 @@ mod tests {
     }
 
     #[test]
-    fn fields_and_type_switches_return_none() {
+    fn unsupported_chains_and_type_switches_return_none() {
         assert_eq!(
-            key("import \"net/http\"\nfunc f(resp *http.Response) { resp.Body.Close() }", "Close"),
+            key("import \"net/http\"\nfunc f() { http.Get(\"x\").Body.Close() }", "Close"),
             None
         );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Client, *http.Server: v.Get(\"x\") } }",
+                "Get"
+            ),
+            None
+        );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Client: v.Get(\"x\"); default: _ = v } }",
+                "v"
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn resolves_chained_fields() {
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(resp *http.Response) { _ = resp.Body.Close }", "Close"),
+            Some("io|ReadCloser|Close")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(req *http.Request) { _ = req.URL.Path }", "Path"),
+            Some("net/url|URL|Path")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(req *http.Request) { _ = req.URL.Scheme }", "Scheme"),
+            Some("net/url|URL|Scheme")
+        );
+    }
+
+    #[test]
+    fn resolves_composite_literal_field_names() {
+        assert_eq!(
+            key("import \"net/http\"\nvar _ = http.Response{StatusCode: 200}", "StatusCode"),
+            Some("net/http|Response|StatusCode")
+        );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nvar _ = http.Response{StatusCode: 200, Status: \"OK\"}",
+                "Status:"
+            ),
+            Some("net/http|Response|Status")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nvar _ = http.Request{Header: http.Header{}, Method: \"GET\"}", "Method"),
+            Some("net/http|Request|Method")
+        );
+        assert_eq!(key("type S struct { append int }\nvar _ = S{append: 1}", "append"), None);
+    }
+
+    #[test]
+    fn resolves_promoted_embedded_fields() {
+        assert_eq!(
+            key("import \"archive/zip\"\nfunc f(file *zip.File) { _ = file.Name }", "Name"),
+            Some("archive/zip|File|Name")
+        );
+    }
+
+    #[test]
+    fn resolves_type_switch_cases() {
         assert_eq!(
             key(
                 "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Client: v.Get(\"x\") } }",
                 "Get"
             ),
-            None
+            Some("net/http|Client|Get")
+        );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Server: v.ListenAndServe() } }",
+                "ListenAndServe"
+            ),
+            Some("net/http|Server|ListenAndServe")
+        );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Client: if true { v.Get(\"x\") } } }",
+                "Get"
+            ),
+            Some("net/http|Client|Get")
         );
     }
 }

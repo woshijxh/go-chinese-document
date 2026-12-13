@@ -30,6 +30,19 @@ func TestGenerateRust(t *testing.T) {
 			Pkg: "builtin", Name: "append",
 			URL: "https://pkg.go.dev/builtin#append",
 		},
+		{
+			Key: "fmt||", Kind: KindPackage,
+			Doc: `<p>fmt 包格式化输出。</p>`,
+			Pkg: "fmt",
+			URL: "https://pkg.go.dev/fmt",
+		},
+		{
+			Key: "net/http|Response|StatusCode", Kind: KindField,
+			Sig: `StatusCode int`,
+			Doc: `<p>例如 200。</p>`,
+			Pkg: "net/http", Recv: "Response", Name: "StatusCode",
+			URL: "https://pkg.go.dev/net/http#Response.StatusCode",
+		},
 	}
 	out := GenerateRust(entries, "go1.27.1", "abc123")
 
@@ -44,6 +57,8 @@ func TestGenerateRust(t *testing.T) {
 		`kind: Kind::Func`,
 		`kind: Kind::Method`,
 		`kind: Kind::Builtin`,
+		`kind: Kind::Package`,
+		`kind: Kind::Field`,
 		`results: &[TypeRef { pkg: "net/http", name: "Response", ptr: true }`,
 		`var_type: None`,
 	} {

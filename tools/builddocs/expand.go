@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"sort"
 	"strings"
 )
 
@@ -106,6 +107,86 @@ func expandGlobalInterfaces(entries []Entry) []Entry {
 			copied.Name = name
 			extra = append(extra, copied)
 			byKey[methodKey] = copied
+		}
+	}
+	return append(entries, extra...)
+}
+
+// expandGlobalStructFields promotes direct fields of embedded struct types onto
+// the embedding type, breadth-first by depth. Direct fields win; a name first
+// reached at a shallower depth wins over deeper ones. Methods are not promoted.
+func expandGlobalStructFields(entries []Entry) []Entry {
+	byKey := make(map[string]Entry, len(entries))
+	direct := map[string]map[string]Entry{}
+	embeds := map[string][]TypeRef{}
+	for _, entry := range entries {
+		byKey[entry.Key] = entry
+		if entry.Kind != KindField || entry.Recv == "" {
+			continue
+		}
+		typeKey := entryKey(entry.Pkg, "", entry.Recv)
+		if direct[typeKey] == nil {
+			direct[typeKey] = map[string]Entry{}
+		}
+		direct[typeKey][entry.Name] = entry
+		if entry.Embedded && entry.VarType != nil {
+			embeds[typeKey] = append(embeds[typeKey], *entry.VarType)
+		}
+	}
+
+	type queued struct {
+		key   string
+		depth int
+	}
+	var extra []Entry
+	for typeKey, fields := range direct {
+		parts := strings.SplitN(typeKey, "|", 3)
+		if len(parts) != 3 || parts[2] == "" {
+			continue
+		}
+		pkg, typeName := parts[0], parts[2]
+		known := make(map[string]bool, len(fields))
+		for name := range fields {
+			known[name] = true
+		}
+		seen := map[string]bool{typeKey: true}
+		queue := []queued{{key: typeKey}}
+		for len(queue) > 0 {
+			item := queue[0]
+			queue = queue[1:]
+			if item.depth > 16 {
+				continue
+			}
+			for _, ref := range embeds[item.key] {
+				targetKey := entryKey(ref.Pkg, "", ref.Name)
+				if seen[targetKey] {
+					continue
+				}
+				seen[targetKey] = true
+				names := make([]string, 0, len(direct[targetKey]))
+				for name := range direct[targetKey] {
+					names = append(names, name)
+				}
+				sort.Strings(names)
+				for _, name := range names {
+					field := direct[targetKey][name]
+					if known[name] {
+						continue
+					}
+					promoted := field
+					promoted.Key = entryKey(pkg, typeName, name)
+					promoted.Pkg = pkg
+					promoted.Recv = typeName
+					promoted.Embedded = false
+					if _, exists := byKey[promoted.Key]; exists {
+						continue
+					}
+					known[name] = true
+					byKey[promoted.Key] = promoted
+					extra = append(extra, promoted)
+				}
+				queue = append(queue, queued{key: targetKey, depth: item.depth + 1})
+			}
 		}
 	}
 	return append(entries, extra...)

@@ -3,11 +3,11 @@ package main
 import (
 	"bytes"
 	"fmt"
-	stdhtml "html"
 	"go/ast"
 	"go/parser"
 	"go/printer"
 	"go/token"
+	stdhtml "html"
 	"sort"
 	"strings"
 
@@ -23,6 +23,8 @@ const (
 	KindConst   Kind = "const"
 	KindVar     Kind = "var"
 	KindBuiltin Kind = "builtin"
+	KindPackage Kind = "package"
+	KindField   Kind = "field"
 )
 
 type TypeRef struct {
@@ -32,16 +34,17 @@ type TypeRef struct {
 }
 
 type Entry struct {
-	Key     string
-	Kind    Kind
-	Sig     string
-	Doc     string
-	Pkg     string
-	Recv    string
-	Name    string
-	URL     string
-	Results []TypeRef
-	VarType *TypeRef
+	Key      string
+	Kind     Kind
+	Sig      string
+	Doc      string
+	Pkg      string
+	Recv     string
+	Name     string
+	URL      string
+	Results  []TypeRef
+	VarType  *TypeRef
+	Embedded bool
 }
 
 var builtinAllow = map[string]bool{
@@ -103,6 +106,12 @@ func ParsePackage(pkg string, data []byte) ([]Entry, error) {
 		}
 	}
 
+	if pkg != "builtin" {
+		if entry, ok := parsePackageOverview(pkg, root); ok {
+			entries = append(entries, entry)
+		}
+	}
+
 	resolveVarCalls(entries)
 	entries = expandInterfaceEmbeds(entries, st.embeds)
 
@@ -118,6 +127,38 @@ func ParsePackage(pkg string, data []byte) ([]Entry, error) {
 
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Key < entries[j].Key })
 	return entries, nil
+}
+
+func parsePackageOverview(pkg string, root *xhtml.Node) (Entry, bool) {
+	overview := findElementByID(root, "pkg-overview")
+	if overview == nil {
+		return Entry{}, false
+	}
+	expanded := findElementByClass(overview, "expanded")
+	if expanded == nil {
+		return Entry{}, false
+	}
+	var nodes []*xhtml.Node
+	for c := expanded.FirstChild; c != nil; c = c.NextSibling {
+		if c.Type == xhtml.ElementNode && hasClass(c, "toggleButton") {
+			continue
+		}
+		nodes = append(nodes, c)
+	}
+	var text strings.Builder
+	for _, n := range nodes {
+		text.WriteString(nodeText(n))
+	}
+	if strings.TrimSpace(text.String()) == "" {
+		return Entry{}, false
+	}
+	return Entry{
+		Key:  entryKey(pkg, "", ""),
+		Kind: KindPackage,
+		Doc:  serializeNodes(nodes, nil),
+		Pkg:  pkg,
+		URL:  entryURL(pkg, "", ""),
+	}, true
 }
 
 func collectHeadings(n *xhtml.Node, out *[]heading) {
@@ -227,6 +268,7 @@ func parseType(pkg string, h heading, headings []heading, i int, st *parseState)
 		URL:  entryURL(pkg, "", name),
 	}}
 	out = append(out, nested...)
+	out = append(out, extractStructFields(pkg, name, sig, qualifiersFromNode(pre))...)
 	methods, embeds, err := extractInterfaceMethods(pkg, name, pre)
 	if err == nil {
 		out = append(out, methods...)
@@ -235,6 +277,120 @@ func parseType(pkg string, h heading, headings []heading, i int, st *parseState)
 		}
 	}
 	return out, true
+}
+
+func extractStructFields(pkg, typeName, sig string, quals map[string]string) []Entry {
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, "type.go", "package p\n"+sig, parser.ParseComments)
+	if err != nil || len(file.Decls) == 0 {
+		return nil
+	}
+	decl, ok := file.Decls[0].(*ast.GenDecl)
+	if !ok {
+		return nil
+	}
+	var ts *ast.TypeSpec
+	for _, spec := range decl.Specs {
+		if candidate, ok := spec.(*ast.TypeSpec); ok && candidate.Name.Name == typeName {
+			ts = candidate
+			break
+		}
+	}
+	if ts == nil {
+		return nil
+	}
+	st, ok := ts.Type.(*ast.StructType)
+	if !ok {
+		return nil
+	}
+
+	var out []Entry
+	for _, field := range st.Fields.List {
+		typeText := strings.TrimSpace(exprString(fset, field.Type))
+		doc := commentHTML(field.Doc)
+		if doc == "" {
+			doc = commentHTML(field.Comment)
+		}
+		if len(field.Names) == 0 {
+			name := embeddedFieldName(field.Type)
+			if name == "" || !ast.IsExported(name) {
+				continue
+			}
+			entry := fieldEntry(pkg, typeName, name, typeText, doc, typeRefFromExpr(pkg, field.Type, quals))
+			entry.Embedded = true
+			out = append(out, entry)
+			continue
+		}
+		var names []string
+		for _, name := range field.Names {
+			if ast.IsExported(name.Name) {
+				names = append(names, name.Name)
+			}
+		}
+		if len(names) == 0 {
+			continue
+		}
+		fieldSig := strings.Join(names, ", ") + " " + typeText
+		varType := typeRefFromExpr(pkg, field.Type, quals)
+		for _, name := range names {
+			out = append(out, fieldEntry(pkg, typeName, name, fieldSig, doc, varType))
+		}
+	}
+	return out
+}
+
+func fieldEntry(pkg, recv, name, sig, doc string, varType *TypeRef) Entry {
+	return Entry{
+		Key:     entryKey(pkg, recv, name),
+		Kind:    KindField,
+		Sig:     sig,
+		Doc:     doc,
+		Pkg:     pkg,
+		Recv:    recv,
+		Name:    name,
+		URL:     entryURL(pkg, recv, name),
+		VarType: varType,
+	}
+}
+
+func embeddedFieldName(expr ast.Expr) string {
+	switch e := expr.(type) {
+	case *ast.Ident:
+		return e.Name
+	case *ast.StarExpr:
+		return embeddedFieldName(e.X)
+	case *ast.SelectorExpr:
+		return e.Sel.Name
+	case *ast.IndexExpr:
+		return embeddedFieldName(e.X)
+	case *ast.IndexListExpr:
+		return embeddedFieldName(e.X)
+	}
+	return ""
+}
+
+// commentHTML turns a field's doc comment into paragraph HTML, preserving
+// blank-line paragraph breaks. It escapes HTML so comment text is rendered as
+// text, never as markup.
+func commentHTML(cg *ast.CommentGroup) string {
+	if cg == nil {
+		return ""
+	}
+	text := strings.TrimSpace(strings.ReplaceAll(cg.Text(), "\r\n", "\n"))
+	if text == "" {
+		return ""
+	}
+	var b strings.Builder
+	for _, paragraph := range strings.Split(text, "\n\n") {
+		paragraph = strings.Join(strings.Fields(paragraph), " ")
+		if paragraph == "" {
+			continue
+		}
+		b.WriteString("<p>")
+		b.WriteString(stdhtml.EscapeString(paragraph))
+		b.WriteString("</p>")
+	}
+	return b.String()
 }
 
 func parseValueSection(pkg string, h heading, headings []heading, i int, kind Kind) []Entry {
@@ -713,6 +869,9 @@ func entryURL(pkg, recv, name string) string {
 	if recv != "" {
 		name = recv + "." + name
 	}
+	if name == "" {
+		return fmt.Sprintf("https://pkg.go.dev/%s", pkg)
+	}
 	return fmt.Sprintf("https://pkg.go.dev/%s#%s", pkg, name)
 }
 
@@ -725,6 +884,30 @@ func nodeText(n *xhtml.Node) string {
 		buf.WriteString(nodeText(c))
 	}
 	return buf.String()
+}
+
+func findElementByID(n *xhtml.Node, id string) *xhtml.Node {
+	if n.Type == xhtml.ElementNode && attr(n, "id") == id {
+		return n
+	}
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		if found := findElementByID(c, id); found != nil {
+			return found
+		}
+	}
+	return nil
+}
+
+func findElementByClass(n *xhtml.Node, class string) *xhtml.Node {
+	if n.Type == xhtml.ElementNode && hasClass(n, class) {
+		return n
+	}
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		if found := findElementByClass(c, class); found != nil {
+			return found
+		}
+	}
+	return nil
 }
 
 func attr(n *xhtml.Node, key string) string {

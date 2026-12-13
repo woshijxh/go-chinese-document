@@ -17,7 +17,12 @@ pub fn render(entry: &Entry) -> String {
     };
 
     let sig = truncate_utf8(entry.sig.trim(), MAX_SIG);
-    let prefix = format!("{header}\n\n```go\n{sig}\n```\n\n---\n\n");
+    let code = if sig.is_empty() {
+        String::new()
+    } else {
+        format!("```go\n{sig}\n```\n\n")
+    };
+    let prefix = format!("{header}\n\n{code}---\n\n");
     let translation = format!(
         "https://github.com/SMILEWYH/go-docs-zh/blob/{SOURCE_COMMIT}/_content/pkg/{}/index.html",
         entry.pkg
@@ -29,9 +34,14 @@ pub fn render(entry: &Entry) -> String {
     let suffix = format!("\n\n---\n\n{footer}");
 
     let mut doc = entry.doc.trim().to_string();
-    let max_doc = MAX_CARD.saturating_sub(prefix.len() + suffix.len() + "…".len());
+    let max_doc = MAX_CARD.saturating_sub(prefix.len() + suffix.len() + "…".len() + 8);
     if doc.len() > max_doc {
         doc = format!("{}…", truncate_utf8(&doc, max_doc));
+    }
+    if let Some(fence) = open_fence(&doc) {
+        doc.push('\n');
+        doc.push_str(&fence);
+        doc.push('\n');
     }
 
     if doc.is_empty() {
@@ -49,7 +59,37 @@ fn kind_label(kind: Kind) -> &'static str {
         Kind::Const => "常量",
         Kind::Var => "变量",
         Kind::Builtin => "内置",
+        Kind::Package => "包",
+        Kind::Field => "字段",
     }
+}
+
+/// The fence that is still open at the end of `doc`, if any, so a truncated
+/// document cannot swallow the footer into a code block.
+fn open_fence(doc: &str) -> Option<String> {
+    let mut open: Option<(char, usize)> = None;
+    for line in doc.lines() {
+        let trimmed = line.trim_start();
+        let Some(first) = trimmed.chars().next() else {
+            continue;
+        };
+        if first != '`' && first != '~' {
+            continue;
+        }
+        let count = trimmed.chars().take_while(|&c| c == first).count();
+        if count < 3 {
+            continue;
+        }
+        match open {
+            None => open = Some((first, count)),
+            Some((open_char, open_count)) => {
+                if open_char == first && count >= open_count {
+                    open = None;
+                }
+            }
+        }
+    }
+    open.map(|(ch, count)| std::iter::repeat(ch).take(count).collect())
 }
 
 fn truncate_utf8(text: &str, max: usize) -> String {
@@ -90,6 +130,51 @@ mod tests {
         let entry = builtin("append").expect("missing append");
         let md = render(entry);
         assert!(md.contains("### 中文文档 · Go 1.27.1 · 内置 · append"), "card:\n{md}");
+    }
+
+    #[test]
+    fn renders_package_without_a_signature() {
+        let entry = crate::data::package("fmt").expect("missing fmt package");
+        let md = render(entry);
+        assert!(md.contains("### 中文文档 · Go 1.27.1 标准库 · fmt · 包"), "card:\n{md}");
+        assert!(!md.contains("```go"), "package card has a code block:\n{md}");
+        assert!(md.contains("fmt 包"), "card:\n{md}");
+    }
+
+    #[test]
+    fn renders_a_struct_field() {
+        let entry = find("net/http", "Response", "StatusCode").expect("missing Response.StatusCode");
+        let md = render(entry);
+        assert!(md.contains("### 中文文档 · Go 1.27.1 标准库 · net/http · 字段"), "card:\n{md}");
+        assert!(md.contains("StatusCode int"), "card:\n{md}");
+        assert!(md.contains("例如 200"), "card:\n{md}");
+    }
+
+    #[test]
+    fn closes_a_truncated_code_fence_before_the_footer() {
+        let entry = Entry {
+            key: "x||Y",
+            kind: Kind::Type,
+            sig: "type Y string",
+            doc: "正文\n\n```go\nfunc x()",
+            pkg: "x",
+            recv: "",
+            name: "Y",
+            results: &[],
+            var_type: None,
+            url: "https://pkg.go.dev/x#Y",
+        };
+        let md = render(&entry);
+        assert_eq!(md.matches("```").count() % 2, 0, "card:\n{md}");
+    }
+
+    #[test]
+    fn package_cards_close_truncated_fences() {
+        for pkg in ["runtime/metrics", "text/template"] {
+            let entry = crate::data::package(pkg).expect(pkg);
+            let md = render(entry);
+            assert_eq!(md.matches("```").count() % 2, 0, "{pkg} card:\n{md}");
+        }
     }
 
     #[test]

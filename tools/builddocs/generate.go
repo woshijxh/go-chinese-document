@@ -49,6 +49,10 @@ func rustKind(k Kind) string {
 		return "Kind::Var"
 	case KindBuiltin:
 		return "Kind::Builtin"
+	case KindPackage:
+		return "Kind::Package"
+	case KindField:
+		return "Kind::Field"
 	default:
 		return "Kind::Func"
 	}

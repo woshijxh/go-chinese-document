@@ -25,6 +25,20 @@ struct Manifest {
     icon: Option<String>,
     #[serde(default, rename = "icon-dark")]
     icon_dark: Option<String>,
+    #[serde(default)]
+    contributes: Option<Contributes>,
+}
+
+#[derive(Deserialize)]
+struct Contributes {
+    #[serde(default)]
+    settings: Option<Settings>,
+}
+
+#[derive(Deserialize)]
+struct Settings {
+    #[serde(default)]
+    schema: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -115,6 +129,14 @@ fn pack(args: &[String]) -> Result<(), String> {
         .flatten()
     {
         referenced.push(PathBuf::from(path));
+    }
+    if let Some(schema) = manifest
+        .contributes
+        .as_ref()
+        .and_then(|contributes| contributes.settings.as_ref())
+        .and_then(|settings| settings.schema.as_ref())
+    {
+        referenced.push(PathBuf::from(schema));
     }
     let digest = package_hash(&dir, &referenced).map_err(|e| e.to_string())?;
 

@@ -15,13 +15,13 @@ func TestFullSnapshot(t *testing.T) {
 	if packages != 181 {
 		t.Fatalf("packages = %d, want 181", packages)
 	}
-	if len(entries) < 11000 {
-		t.Fatalf("entries = %d, want >= 11000", len(entries))
+	if len(entries) < 14000 {
+		t.Fatalf("entries = %d, want >= 14000", len(entries))
 	}
 
 	byKey := make(map[string]Entry, len(entries))
 	for _, e := range entries {
-		if e.Key == "" || strings.TrimSpace(e.Sig) == "" {
+		if e.Key == "" || (strings.TrimSpace(e.Sig) == "" && e.Kind != KindPackage) {
 			t.Fatalf("entry with empty key/sig: %#v", e)
 		}
 		if !strings.HasPrefix(e.URL, "https://pkg.go.dev/") {
@@ -37,7 +37,17 @@ func TestFullSnapshot(t *testing.T) {
 	}
 
 	for _, key := range []string{
+		"fmt||",
 		"fmt||Println",
+		"net/http||",
+		"math/rand/v2||",
+		"net/http|Response|StatusCode",
+		"net/http|Response|Body",
+		"net/http|Client|Timeout",
+		"net/http|Request|Method",
+		"net/url|URL|Scheme",
+		"archive/zip|File|Name",
+		"archive/zip|File|Method",
 		"os||ReadFile",
 		"strings|Builder|WriteString",
 		"net/http|Client|Get",
@@ -91,6 +101,22 @@ func TestFullSnapshot(t *testing.T) {
 		t.Errorf("missing entry: os||Stdin")
 	} else if want := (TypeRef{"os", "File", true}); entry.VarType == nil || *entry.VarType != want {
 		t.Errorf("os.Stdin var type = %#v, want %#v", entry.VarType, want)
+	}
+
+	if entry, ok := byKey["fmt||"]; !ok {
+		t.Errorf("missing entry: fmt||")
+	} else if entry.Kind != KindPackage || entry.URL != "https://pkg.go.dev/fmt" {
+		t.Errorf("fmt package entry = kind %q url %q", entry.Kind, entry.URL)
+	}
+	if entry, ok := byKey["net/http|Response|StatusCode"]; !ok {
+		t.Errorf("missing entry: net/http|Response|StatusCode")
+	} else if entry.Kind != KindField || !strings.Contains(entry.Doc, "例如 200") {
+		t.Errorf("Response.StatusCode field = kind %q doc %q", entry.Kind, entry.Doc)
+	}
+	if entry, ok := byKey["net/http|Response|Body"]; !ok {
+		t.Errorf("missing entry: net/http|Response|Body")
+	} else if !strings.Contains(entry.Doc, "Body 表示响应体") {
+		t.Errorf("Response.Body doc = %q", entry.Doc)
 	}
 
 	if doc := byKey["io||Writer"].Doc; strings.Contains(doc, "var Discard") {

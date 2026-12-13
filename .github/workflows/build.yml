@@ -43,7 +43,7 @@ jobs:
           id=$(sed -n 's/^id = "\(.*\)"/\1/p' plugin.toml | head -1)
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -1)
           zip -q "${id}-${version}.oiplugin" \
-            plugin.toml dist/plugin.wasm icon.svg LICENSE NOTICE.md README.md
+            plugin.toml dist/plugin.wasm icon.svg settings.schema.json LICENSE NOTICE.md README.md
 
       - name: Checksums
         run: sha256sum *.oiplugin > SHA256SUMS

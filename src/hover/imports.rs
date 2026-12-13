@@ -41,6 +41,41 @@ pub fn package_path<'a>(imports: &'a [Import], alias: &str) -> Option<&'a str> {
     imports.iter().find(|import| import.alias == alias).map(|import| import.path.as_str())
 }
 
+/// The import path whose string literal contains `at`, with its byte span.
+pub fn path_at(lexed: &Lexed<'_>, at: usize) -> Option<(String, usize, usize)> {
+    let tokens = &lexed.tokens;
+    let mut i = 0;
+    while i < tokens.len() {
+        if tokens[i].kind == TokenKind::Ident && tokens[i].text == "import" {
+            i += 1;
+            if i < tokens.len() && tokens[i].kind == TokenKind::LParen {
+                i += 1;
+                while i < tokens.len() && tokens[i].kind != TokenKind::RParen {
+                    if let Some(found) = path_token_at(tokens, i, at) {
+                        return Some(found);
+                    }
+                    i += 1;
+                }
+                i += 1;
+                continue;
+            }
+            if let Some(found) = path_token_at(tokens, i, at) {
+                return Some(found);
+            }
+        }
+        i += 1;
+    }
+    None
+}
+
+fn path_token_at(tokens: &[Token<'_>], i: usize, at: usize) -> Option<(String, usize, usize)> {
+    let token = tokens.get(i)?;
+    if token.kind != TokenKind::Str || at < token.start || at > token.end {
+        return None;
+    }
+    Some((unquote(token.text)?, token.start, token.end))
+}
+
 fn parse_spec(tokens: &[Token<'_>], i: usize) -> Option<(Import, usize)> {
     let mut j = i;
     let mut alias = None;
@@ -61,10 +96,26 @@ fn parse_spec(tokens: &[Token<'_>], i: usize) -> Option<(Import, usize)> {
         return None;
     }
     let path = unquote(token.text)?;
-    let alias = alias.unwrap_or_else(|| {
-        path.rsplit('/').next().unwrap_or(path.as_str()).to_string()
-    });
+    let alias = alias.unwrap_or_else(|| default_alias(&path));
     Some((Import { alias, path }, j + 1))
+}
+
+fn default_alias(path: &str) -> String {
+    let mut segments = path.rsplit('/');
+    let last = segments.next().unwrap_or(path);
+    if is_version_segment(last) {
+        if let Some(previous) = segments.next() {
+            return previous.to_string();
+        }
+    }
+    last.to_string()
+}
+
+fn is_version_segment(segment: &str) -> bool {
+    let Some(rest) = segment.strip_prefix('v') else {
+        return false;
+    };
+    !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit())
 }
 
 fn unquote(text: &str) -> Option<String> {
@@ -121,6 +172,25 @@ mod tests {
         let imports = parse(&lex("import (\n\t\"net/http\"\n\t\"go/types\"\n)"));
         assert_eq!(imports[0].alias, "http");
         assert_eq!(imports[1].alias, "types");
+    }
+
+    #[test]
+    fn default_alias_skips_a_version_segment() {
+        let imports = parse(&lex("import \"math/rand/v2\""));
+        assert_eq!(imports[0].alias, "rand");
+        assert_eq!(imports[0].path, "math/rand/v2");
+    }
+
+    #[test]
+    fn finds_import_paths_by_offset() {
+        let source = "import (\n\t\"fmt\"\n\th \"net/http\"\n)";
+        let lexed = lex(source);
+        let at = source.rfind("\"net/http\"").expect("path") + 1;
+        let (path, start, end) = path_at(&lexed, at).expect("no import path");
+        assert_eq!(path, "net/http");
+        assert!(start < at && at < end);
+        let at = source.find("\"fmt\"").expect("fmt") + 1;
+        assert_eq!(path_at(&lexed, at).map(|found| found.0).as_deref(), Some("fmt"));
     }
 
     #[test]

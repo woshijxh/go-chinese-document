@@ -5,15 +5,28 @@
 ## 功能
 
 - 覆盖 Go 1.27.1 快照的 180 个公开标准库包 + builtin。
-- 函数、类型、方法、常量、变量、内置函数/类型/常量。
+- 函数、类型、方法、常量、变量、结构体字段、内置函数/类型/常量。
 - 支持包级符号、方法、接口方法与内嵌接口、类型断言、泛型类型。
+- 悬停包名（如 `http.Get` 的 `http`）或 import 路径字符串显示包级中文概览。
+- 悬停结构体字段（如 `resp.StatusCode`、`http.DefaultClient.Timeout`）显示字段中文说明。
+- 支持链式字段方法（`resp.Body.Close`、`req.URL.Path`）、复合字面量字段名（`http.Response{StatusCode: ...}`）、内嵌 struct 字段提升和单类型 type switch。
 - 卡片包含签名、中文正文、示例、pkg.go.dev 原文链接和社区译本署名。
 - 字符串、注释、raw string 内不触发；超过 2 MiB 的文档不处理。
+
+## 新功能（0.1.7）
+
+- 包名/import 路径悬浮、结构体字段悬浮
+- 链式字段方法、复合字面量字段名、内嵌字段提升、单类型 type switch
+- “隐藏无中文说明的卡片”设置（默认关闭）
+
+## 设置
+
+**设置 › 插件 › Go 中文文档** 提供 **隐藏无中文说明的卡片** 开关（默认关闭）。开启后，只有签名和链接、没有中文正文的符号不再显示中文卡片。
 
 ## 安装
 
 从 `.oiplugin` 安装：**设置 › 插件 › 从插件包文件安装…**，选择
-`woshijxh.go-chinese-document-0.1.5.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
+`woshijxh.go-chinese-document-0.1.7.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
 
 ## 开发
 
@@ -51,6 +64,12 @@ openidea-plugin link
 - `fmt.Println`、`os.ReadFile`、`strings.Builder.WriteString`、`http.Client.Get`
 - `slices.Sort`、`append`、`http.MethodGet`
 - `ctx.Done()`、`err.Error()`、`io.ReadWriter.Read`
+- `http.Client` 的 `http`（包概览）、`import "net/http"` 的路径字符串
+- `resp.StatusCode`、`resp.Body`、`resp.Body.Close`、`req.URL.Path`、`http.DefaultClient.Timeout`
+- `http.Response{StatusCode: 200}` 的 `StatusCode`
+- `archive/zip` 的 `file.Name`（内嵌 `FileHeader` 提升）
+- type switch：`case *http.Client: v.Get`、`case *http.Server: v.ListenAndServe`
+- `math/rand/v2` 的 `rand.Uint64`（默认别名取 `rand`）
 - 字符串/注释内不出现卡片
 - gopls 英文悬浮保留，中文卡片在下方
 - 断网后重复以上检查仍可用
@@ -64,7 +83,7 @@ openidea-plugin link
 ## 已知限制
 
 - 不覆盖第三方库、项目自有代码和 `go` 命令文档。
-- 字段悬浮（`resp.StatusCode`）、链式字段方法（`resp.Body.Close`）、类型 switch 逐 case 推断不保证。
+- 索引/map 结果上的字段、函数调用结果上的字段、内嵌 struct 的方法提升、多类型 `case` 和 `default` 的 type switch 不保证。
 - 快照之后新增的 API 没有中文；gopls 英文仍正常显示。
 - 接收者推断是启发式；解析不出时返回空，不猜测。
 

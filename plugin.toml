@@ -1,7 +1,30 @@
 id = "woshijxh.go-chinese-document"
 name = "Go 中文文档"
-version = "0.1.5"
-description = "在 Go 标准库符号悬浮中追加离线中文文档（社区译本，非官方）。"
+version = "0.1.7"
+description = """
+在 OpenIDEA 里悬停 Go 标准库符号时，于 gopls 英文悬浮下方追加离线中文文档。
+
+**支持**
+- Go 1.27.1 快照的 180 个公开标准库包 + builtin
+- 函数、类型、方法、常量、变量、结构体字段、内置符号
+- 包名/import 路径、链式字段方法（`resp.Body.Close`）、复合字面量字段名、内嵌 struct 字段提升、单类型 type switch
+- 完全离线，零 capability：不联网、不读项目文件
+
+**设置**
+- 设置 › 插件 › Go 中文文档 › “隐藏无中文说明的卡片”（默认关闭）
+
+**说明**
+- 社区译本，非官方；卡片标注 pkg.go.dev 原文链接
+- 不覆盖第三方库、项目自有代码和 `go` 命令文档
+"""
+change-notes = """
+0.1.7
+- 新增包名/import 路径悬浮、结构体字段悬浮
+- 新增链式字段方法（`resp.Body.Close`）、复合字面量字段名、内嵌 struct 字段提升
+- 新增单类型 type switch 逐 case 推断
+- 新增“隐藏无中文说明的卡片”设置（默认关闭）
+- 修复长文档截断时未闭合代码块吞掉页脚的问题
+"""
 authors = ["Go 中文文档 contributors"]
 license = "MIT AND BSD-3-Clause"
 categories = ["languages", "tools"]
@@ -9,6 +32,9 @@ icon = "icon.svg"
 engines.openidea = "^1.22"
 wasm = "dist/plugin.wasm"
 activation = ["on-language:go"]
+
+[contributes.settings]
+schema = "settings.schema.json"
 
 [[contributes.providers]]
 kinds = ["hover"]

@@ -1,9 +1,12 @@
 package main
 
 import (
+	"archive/zip"
 	"context"
+	"crypto/tls"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"os"
 	"slices"
@@ -36,8 +39,36 @@ func main() {
 	var p atomic.Pointer[int]
 	_ = p.Load()
 
-	_, _ = http.Get("https://example.com")
+	resp, err := http.Get("https://example.com")
+	if err == nil {
+		_ = resp.StatusCode
+		_ = resp.Body
+		_ = resp.Body.Close
+		_ = resp.Header
+	}
+	req, _ := http.NewRequest("GET", "https://example.com", nil)
+	_ = req.URL.Path
+	_ = http.DefaultClient.Timeout
+	_ = rand.Uint64()
+	_ = http.Response{StatusCode: 200, Status: "OK"}
+
+	var file *zip.File
+	_ = file.Name
+
+	var cs tls.CipherSuite
+	_ = cs.Name
+
+	typeSwitch(http.DefaultClient)
 
 	// fmt.Println 在注释里不应触发悬浮。
 	_ = "fmt.Println 在字符串里不应触发悬浮"
+}
+
+func typeSwitch(x any) {
+	switch v := x.(type) {
+	case *http.Client:
+		_ = v.Get
+	case *http.Server:
+		_ = v.ListenAndServe
+	}
 }
