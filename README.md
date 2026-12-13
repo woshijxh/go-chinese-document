@@ -78,7 +78,7 @@ openidea-plugin link
 
 - 数据：`SMILEWYH/go-docs-zh`，commit `87fa9df8e0e3712bcc33e7248d60792333b016f4`，Go 1.27.1，BSD-3（Go Authors）。
 - 这是非官方社区译本；卡片会标注并链接 pkg.go.dev 原文。
-- 项目代码 MIT；完整许可见 `LICENSE`、`NOTICE.md` 和 `third_party/go-docs-zh/LICENSE`。
+- 项目代码 MIT；中文文档数据 BSD-3-Clause；OpenIDEA Plugin SDK Apache-2.0。完整许可见 `LICENSE`、`NOTICE.md`、`third_party/go-docs-zh/LICENSE` 和 `third_party/openidea-sdk/LICENSE`。
 
 ## 已知限制
 

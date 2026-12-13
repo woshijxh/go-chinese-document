@@ -11,6 +11,7 @@
 ## 许可
 
 - 本项目代码：MIT（见 `LICENSE`）。
+- OpenIDEA Plugin SDK（`openidea-plugin`，tag v0.1.59）：Apache-2.0；随 `dist/plugin.wasm` 分发，全文见 `third_party/openidea-sdk/LICENSE`。
 - 中文文档数据：BSD-3-Clause，Copyright 2009 The Go Authors。全文如下。
 
 ```
