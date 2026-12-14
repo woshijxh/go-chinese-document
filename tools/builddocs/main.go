@@ -57,10 +57,11 @@ func loadAll(source string) ([]Entry, int, error) {
 
 func main() {
 	source := flag.String("source", "", "path to third_party/go-docs-zh")
+	frameworks := flag.String("frameworks", "", "translated framework JSON directory")
 	out := flag.String("out", "", "path to write src/data/docs.rs")
 	flag.Parse()
 	if *source == "" || *out == "" {
-		fmt.Fprintln(os.Stderr, "usage: builddocs -source DIR -out FILE")
+		fmt.Fprintln(os.Stderr, "usage: builddocs -source DIR [-frameworks DIR] -out FILE")
 		os.Exit(2)
 	}
 
@@ -82,6 +83,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	frameworkEntries, err := loadFrameworks(*frameworks)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	entries = append(entries, frameworkEntries...)
+	entries = expandGlobalInterfaces(entries)
+	entries = expandGlobalStructFields(entries)
+	sort.Slice(entries, func(i, j int) bool { return entries[i].Key < entries[j].Key })
 	rust := GenerateRust(entries, goVersion, commit)
 	if err := os.MkdirAll(filepath.Dir(*out), 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, err)

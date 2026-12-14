@@ -1,6 +1,6 @@
 # Go 中文文档 · OpenIDEA 插件
 
-在 OpenIDEA 中写 Go 时，把 Go 标准库符号的离线中文文档追加到 gopls 英文悬浮下方；也可以只显示中文文档（隐藏 gopls 悬浮，未收录内容回退英文/源码）。不联网。
+在 OpenIDEA 中写 Go 时，把 Go 标准库符号的离线中文文档追加到 gopls 英文悬浮下方；也可以只显示已收录的中文文档（隐藏 gopls 悬浮）。不联网。
 
 ## 功能
 
@@ -10,31 +10,43 @@
 - 悬停包名（如 `http.Get` 的 `http`）或 import 路径字符串显示包级中文概览。
 - 悬停结构体字段（如 `resp.StatusCode`、`http.DefaultClient.Timeout`）显示字段中文说明。
 - 支持链式字段方法（`resp.Body.Close`、`req.URL.Path`）、复合字面量字段名（`http.Response{StatusCode: ...}`）、内嵌 struct 字段/方法提升、单类型 type switch，以及索引/切片/map 字段（`rows[0].Field`、`m[k].Field`）。
-- 可选择隐藏 gopls 悬浮，只显示中文文档；未收录/本地/第三方符号回退到 gopls 的英文原文或项目源码注释。
+- 可选择隐藏 gopls 悬浮，只显示已收录的中文文档；未收录/项目内/第三方符号不显示悬浮。
+- 支持 Gin v1.12.0 / GORM v1.31.2 的全量导出 API（机器翻译）。
 - 卡片包含签名、中文正文、示例、pkg.go.dev 原文链接和社区译本署名。
 - 字符串、注释、raw string 内不触发；超过 2 MiB 的文档不处理。
+
+## 框架文档
+
+- **Gin v1.12.0**：`gin`、`binding`、`render`、`ginS`、`codec/json`。
+- **GORM v1.31.2**：`gorm`、`clause`、`logger`、`migrator`、`schema`、`callbacks`、`utils`。
+- 覆盖所有导出函数、方法、类型、字段、常量和变量；基于 MIT 源码注释的机器翻译，常用 API 用语对照官方中文文档校对。
+- GORM 官方中文文档仓库没有再分发许可，因此未复制其文本；翻译基于 MIT 源码和 API 行为。
+- 固定快照版本；用户项目的 Gin/GORM 版本可能不同，未收录或新版本符号在关闭“只显示中文文档”时回退 gopls。
+
+## 新功能（0.1.9）
+
+- Gin v1.12.0 / GORM v1.31.2 全量导出 API 中文卡片（机器翻译）
+- 框架方法/字段链、索引容器字段和第三方包概览
 
 ## 新功能（0.1.8）
 
 - “只显示中文文档”开关（支持项目级覆盖）
 - 内嵌方法提升、索引/切片/map 字段
-- 未收录/本地/第三方符号回退到 gopls 英文或项目源码注释
-- 新增 `project.read`、`events`、`code.semantics` 权限；`project.write` 可选
+- 新增 `project.read`、`events` 权限；`project.write` 可选
 
 ## 设置
 
 **设置 › 插件 › Go 中文文档** 提供：
 
 - **隐藏无中文说明的卡片**（默认关闭）：只有签名和链接、没有中文正文的符号不再显示中文卡片。
-- **只显示中文文档**（默认关闭，支持“此项目”覆盖）：把 `hover` 从项目 `.openidea/settings.toml` 的 `[languageServers.gopls] features` 中移除，并弹窗引导重新打开项目；关闭后恢复。标准库和内置符号有中文时显示中文卡片；未收录译文的标准库符号显示 gopls 英文悬浮；项目内的类型、函数、方法和变量显示 gopls 读取的源码定义与注释。
+- **只显示中文文档**（默认关闭，支持“此项目”覆盖）：把 `hover` 从项目 `.openidea/settings.toml` 的 `[languageServers.gopls] features` 中移除，并弹窗引导重新打开项目；关闭后恢复。开启后只显示已收录的中文卡片；未收录/项目内/第三方符号不显示悬浮。
 
 ## 权限
 
 | 能力 | 必需 | 用途 |
 | --- | --- | --- |
-| `project.read` | 是 | 读取项目 `.openidea/settings.toml`，以及源码/符号回退 |
+| `project.read` | 是 | 读取项目 `.openidea/settings.toml` |
 | `events` | 是 | 订阅 `settings-changed`，同步开关 |
-| `code.semantics` | 是 | `lsp_hover_info`，读取 gopls 的英文/项目源码悬浮；项目需受信任 |
 | `project.write` | 否 | 仅写项目 `.openidea/settings.toml`；拒绝时开关降级为提示 |
 
 插件不访问网络；除上述项目设置与 gopls 悬浮外，不读取文件。
@@ -42,7 +54,7 @@
 ## 安装
 
 从 `.oiplugin` 安装：**设置 › 插件 › 从插件包文件安装…**，选择
-`woshijxh.go-chinese-document-0.1.8.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
+`woshijxh.go-chinese-document-0.1.9.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
 
 ## 开发
 
@@ -90,6 +102,14 @@ openidea-plugin link
 - gopls 英文悬浮保留，中文卡片在下方
 - 断网后重复以上检查仍可用
 
+### 框架（在有 Gin/GORM 依赖的项目中）
+
+- `gin.Default`、`gin.New`、`r.GET`、`r.Group(...).GET`、`c.JSON`、`c.ShouldBindJSON`、`c.Param`
+- `gorm.Open`、`db.Create`、`db.Where`、`db.First`、`db.Preload`、`db.Transaction`、`db.Where(...).First(...)`
+- 悬停 Gin/GORM 包名或 import 路径：包概览应显示“第三方包”和快照版本
+- 卡片底部应显示“机器翻译”
+- 打开“只显示中文文档”后，未收录/项目内符号不显示悬浮
+
 ## 数据与许可
 
 - 数据：`SMILEWYH/go-docs-zh`，commit `87fa9df8e0e3712bcc33e7248d60792333b016f4`，Go 1.27.1，BSD-3（Go Authors）。
@@ -98,9 +118,10 @@ openidea-plugin link
 
 ## 已知限制
 
-- 不提供第三方库、项目自有代码和 `go` 命令文档的中文翻译；隐藏 gopls 悬浮时这些符号回退到 gopls 的英文/源码悬浮。
+- 不提供第三方库、项目自有代码和 `go` 命令文档的中文翻译；隐藏 gopls 悬浮时这些符号不显示悬浮。
 - 嵌套容器（`[][]T`、`map[K][]T`）、函数调用结果上的字段、多类型 `case` 和 `default` 的 type switch 不保证。
-- “只显示中文文档”需要项目受信任并授予 `code.semantics`；未受信任时回退为空。
+- 开启“只显示中文文档”后，未收录/项目内/第三方符号不显示悬浮；这是宿主移除 gopls hover 后的限制。
+- 框架文档是固定版本快照的机器翻译；常用 API 已校对，其余条目可能有术语或语义偏差，以 pkg.go.dev 原文为准。
 - 快照之后新增的 API 没有中文；gopls 英文仍正常显示。
 - 接收者推断是启发式；解析不出时返回空，不猜测。
 
@@ -108,7 +129,9 @@ openidea-plugin link
 
 ```
 src/                  Rust 插件（hover provider）
-tools/builddocs/      Go 数据转换器
+tools/builddocs/      Go 数据转换器（标准库 + 框架数据合并）
+tools/frameworks/     框架源码 API 提取器
+frameworks/           Gin/GORM 英文提取数据 + 中文翻译数据
 third_party/go-docs-zh/  vendored 中文文档快照 + LICENSE
 examples/demo.go      真机验证示例
 ```

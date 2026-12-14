@@ -58,8 +58,28 @@ fn sync_current(ctx: &Invocation) {
     }
 }
 
+/// Only a missing file starts from empty; any other read error (permissions,
+/// invalid UTF-8, I/O) must stop without creating or replacing the file.
+fn settings_text(result: Result<String, Error>) -> Result<String, Error> {
+    match result {
+        Ok(text) => Ok(text),
+        Err(Error::NotFound(_)) => Ok(String::new()),
+        Err(error) => Err(error),
+    }
+}
+
 fn sync_project(project: &Project, hide: bool) {
-    let current = project.read_file(SETTINGS_PATH).unwrap_or_default();
+    let current = match settings_text(project.read_file(SETTINGS_PATH)) {
+        Ok(text) => text,
+        Err(error) => {
+            host::notify(
+                NotificationLevel::Warning,
+                "Go 中文文档",
+                &format!("读取项目设置失败，未修改项目设置：{error}"),
+            );
+            return;
+        }
+    };
     match settings_sync::apply_hide_lsp(&current, hide) {
         Ok((next, changed)) => {
             if changed {
@@ -132,6 +152,24 @@ mod tests {
     fn position(source: &str, needle: &str) -> Position {
         let at = source.rfind(needle).expect(needle) + needle.len() / 2;
         text::position(source, at)
+    }
+
+    #[test]
+    fn settings_text_only_creates_when_the_file_is_missing() {
+        assert_eq!(settings_text(Ok("x".into())).unwrap(), "x");
+        assert_eq!(settings_text(Err(Error::NotFound("x".into()))).unwrap(), "");
+        assert!(settings_text(Err(Error::Invalid("bad utf-8".into()))).is_err());
+        assert!(settings_text(Err(Error::Denied("project.read".into()))).is_err());
+    }
+
+    #[test]
+    fn missing_settings_file_is_created() {
+        let _mock = MockHost::install();
+        let project = host::project_of("/project/main.go").expect("project");
+        sync_project(&project, true);
+        let written = project.read_file(SETTINGS_PATH).expect("settings file");
+        assert!(written.contains("[languageServers.gopls]"), "{written}");
+        assert!(!written.contains("\"hover\""), "{written}");
     }
 
     #[test]

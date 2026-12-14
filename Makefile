@@ -1,7 +1,7 @@
 .PHONY: data converter-test test build check link pack marketplace-pack clean
 
 data:
-	cd tools/builddocs && go run . -source ../../third_party/go-docs-zh -out ../../src/data/docs.rs
+	cd tools/builddocs && go run . -source ../../third_party/go-docs-zh -frameworks ../../frameworks/zh -out ../../src/data/docs.rs
 
 converter-test:
 	cd tools/builddocs && go test ./...

@@ -125,6 +125,11 @@ fn parse_receiver(
                 let (reference, _) = infer_type_expr(tokens, import_list, open + 1, close)?;
                 return named_receiver(Receiver::Type(reference));
             }
+            if open > 0 && tokens[open - 1].kind == TokenKind::Ident {
+                if let Some(reference) = infer_call_result(lexed, import_list, open, depth) {
+                    return named_receiver(Receiver::Type(reference));
+                }
+            }
             if open >= 3
                 && tokens[open - 1].kind == TokenKind::Ident
                 && tokens[open - 2].kind == TokenKind::Dot
@@ -249,6 +254,86 @@ fn infer_field_chain(
         };
     }
     Some(reference)
+}
+
+/// The result type of a package function or method call whose `(` is at `open`.
+fn infer_call_result(
+    lexed: &Lexed<'_>,
+    import_list: &[Import],
+    open: usize,
+    depth: usize,
+) -> Option<TypeRefOwned> {
+    if open == 0 || depth > 4 {
+        return None;
+    }
+    let tokens = &lexed.tokens;
+    let name_index = open - 1;
+    if tokens[name_index].kind != TokenKind::Ident || name_index < 2 || tokens[name_index - 1].kind != TokenKind::Dot {
+        return None;
+    }
+    let name = tokens[name_index].text;
+    let receiver_end = name_index - 2;
+    if tokens[receiver_end].kind == TokenKind::Ident {
+        let first = tokens[receiver_end].text;
+        if let Some(path) = imports::package_path(import_list, first) {
+            if is_locally_declared(tokens, first, receiver_end) {
+                return None;
+            }
+            let entry = data::find(path, "", name)?;
+            return match entry.kind {
+                Kind::Func | Kind::Method => entry.results.first().and_then(result_type),
+                Kind::Type | Kind::Builtin => Some(TypeRefOwned::named(path, name, false)),
+                _ => None,
+            };
+        }
+    }
+    let receiver = infer_receiver_at(lexed, import_list, receiver_end, depth + 1)?;
+    if receiver.container != Container::None {
+        return None;
+    }
+    let entry = data::find(&receiver.pkg, &receiver.name, name)?;
+    if entry.kind != Kind::Method {
+        return None;
+    }
+    entry.results.first().and_then(result_type)
+}
+
+/// The type of a selector receiver ending at `end`: a variable/field chain, a
+/// call result, or an indexed container element.
+fn infer_receiver_at(
+    lexed: &Lexed<'_>,
+    import_list: &[Import],
+    end: usize,
+    depth: usize,
+) -> Option<TypeRefOwned> {
+    if depth > 4 {
+        return None;
+    }
+    let tokens = &lexed.tokens;
+    match tokens[end].kind {
+        TokenKind::Ident => infer_field_chain(lexed, import_list, end, depth),
+        TokenKind::RParen => {
+            let open = matching_open(tokens, end, TokenKind::LParen, TokenKind::RParen)?;
+            infer_call_result(lexed, import_list, open, depth + 1)
+        }
+        TokenKind::RBracket => {
+            let open = matching_open(tokens, end, TokenKind::LBracket, TokenKind::RBracket)?;
+            if open == 0 {
+                return None;
+            }
+            let reference = infer_field_chain(lexed, import_list, open - 1, depth + 1)?;
+            if reference.container == Container::None {
+                return None;
+            }
+            Some(TypeRefOwned {
+                pkg: reference.pkg,
+                name: reference.name,
+                ptr: reference.ptr,
+                container: Container::None,
+            })
+        }
+        _ => None,
+    }
 }
 
 fn parse_ident_receiver(
@@ -1651,6 +1736,45 @@ mod tests {
         assert_eq!(
             key("import \"net/http\"\nfunc f() { m := map[string]http.Cookie{}; _ = m[\"x\"].Name }", "Name"),
             Some("net/http|Cookie|Name")
+        );
+    }
+
+    #[test]
+    fn resolves_framework_symbols_and_chains() {
+        assert_eq!(
+            key("import \"github.com/gin-gonic/gin\"\nfunc f() { _ = gin.Default() }", "Default"),
+            Some("github.com/gin-gonic/gin||Default")
+        );
+        assert_eq!(
+            key("import \"github.com/gin-gonic/gin\"\nfunc f(r *gin.Engine) { r.GET(\"/\", nil) }", "GET"),
+            Some("github.com/gin-gonic/gin|Engine|GET")
+        );
+        assert_eq!(
+            key("import \"github.com/gin-gonic/gin\"\nfunc f() { gin.Default().GET(\"/\", nil) }", "GET"),
+            Some("github.com/gin-gonic/gin|Engine|GET")
+        );
+        assert_eq!(
+            key("import \"github.com/gin-gonic/gin\"\nfunc f() { gin.Default().Group(\"/v1\").GET(\"/\", nil) }", "GET"),
+            Some("github.com/gin-gonic/gin|RouterGroup|GET")
+        );
+        assert_eq!(
+            key("import \"github.com/gin-gonic/gin\"\nfunc f(c *gin.Context) { c.JSON(200, nil) }", "JSON"),
+            Some("github.com/gin-gonic/gin|Context|JSON")
+        );
+        assert_eq!(
+            key("import \"gorm.io/gorm\"\nfunc f() { db, _ := gorm.Open(nil, nil); db.Create(nil) }", "Create"),
+            Some("gorm.io/gorm|DB|Create")
+        );
+        assert_eq!(
+            key("import \"gorm.io/gorm\"\nfunc f(db *gorm.DB) { db.Where(\"x\").First(nil) }", "First"),
+            Some("gorm.io/gorm|DB|First")
+        );
+        assert_eq!(
+            key(
+                "import \"gorm.io/gorm\"\nfunc f() { db, _ := gorm.Open(nil, nil); db.Where(\"x\").First(nil) }",
+                "First"
+            ),
+            Some("gorm.io/gorm|DB|First")
         );
     }
 

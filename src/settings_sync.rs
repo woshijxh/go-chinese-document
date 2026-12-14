@@ -18,9 +18,53 @@ const MARKER: &str = "# local.go-chinese-document:hide-lsp-hover";
 const BACKUP_PREFIX: &str = "# local.go-chinese-document:prev-features ";
 const BACKUP_PREFIX_PIPE: &str = "# local.go-chinese-document:prev-features | ";
 
-fn features_line() -> String {
-    let items = FEATURES_WITHOUT_HOVER.iter().map(|f| format!("\"{f}\"")).collect::<Vec<_>>().join(", ");
+fn features_line(values: &[String]) -> String {
+    let items = values.iter().map(|f| format!("\"{f}\"")).collect::<Vec<_>>().join(", ");
     format!("features = [{items}] {MARKER}")
+}
+
+fn full_features() -> Vec<String> {
+    FEATURES_WITHOUT_HOVER.iter().map(|f| (*f).to_string()).collect()
+}
+
+fn full_features_line() -> String {
+    features_line(&full_features())
+}
+
+/// Parses the existing `features` array so enabling keeps the user's whitelist.
+/// An empty array means "all features" to the host and is expanded to the full
+/// list minus `hover`.
+fn features_without_hover(existing: &[String]) -> Result<Vec<String>, String> {
+    if existing.is_empty() {
+        return Ok(full_features());
+    }
+    let next: Vec<String> = existing.iter().filter(|feature| feature.as_str() != "hover").cloned().collect();
+    if next.len() == existing.len() {
+        return Ok(existing.to_vec());
+    }
+    if next.is_empty() {
+        return Err(
+            "当前 gopls features 只启用了 hover；宿主把空列表视为全部功能，无法安全地只隐藏 hover，请手动调整"
+                .into(),
+        );
+    }
+    Ok(next)
+}
+
+fn existing_features(lines: &[String], start: usize, end: usize) -> Result<Vec<String>, String> {
+    let joined = lines[start..=end].join("\n");
+    let eq = joined.find('=').ok_or_else(|| "features 行缺少 =".to_string())?;
+    let value = joined[eq + 1..].trim();
+    let parsed: toml::Value = toml::from_str(&format!("v = {value}"))
+        .map_err(|error| format!("无法解析 features 值：{error}"))?;
+    let array = parsed
+        .get("v")
+        .and_then(toml::Value::as_array)
+        .ok_or_else(|| "features 必须是数组".to_string())?;
+    array
+        .iter()
+        .map(|value| value.as_str().map(str::to_string).ok_or_else(|| "features 必须是字符串数组".to_string()))
+        .collect()
 }
 
 fn is_header(line: &str) -> bool {
@@ -239,16 +283,17 @@ fn upsert(lines: &mut Vec<String>, name: &str) -> Result<bool, String> {
                 let value_end = value_span_end(lines, i).ok_or_else(||
                     format!("{name} 的 features 值为空或未闭合，已保持原文件不变"))?;
                 if trimmed.contains(MARKER) {
-                    if value_end != i || lines[i] != features_line() {
-                        lines.splice(i..=value_end, [features_line()]);
-                        changed = true;
-                    }
-                } else {
+                    handled = true;
+                    break;
+                }
+                let existing = existing_features(lines, i, value_end)?;
+                let next = features_without_hover(&existing)?;
+                if next != existing {
                     let original: Vec<String> = lines[i..=value_end].to_vec();
                     let mut replacement: Vec<String> = original.iter()
                         .map(|l| format!("{BACKUP_PREFIX}| {l}"))
                         .collect();
-                    replacement.push(features_line());
+                    replacement.push(features_line(&next));
                     lines.splice(i..=value_end, replacement);
                     changed = true;
                 }
@@ -258,7 +303,7 @@ fn upsert(lines: &mut Vec<String>, name: &str) -> Result<bool, String> {
             if !handled {
                 let mut at = end;
                 while at > start + 1 && lines[at - 1].trim().is_empty() { at -= 1; }
-                lines.insert(at, features_line());
+                lines.insert(at, full_features_line());
                 changed = true;
             }
         }
@@ -275,7 +320,7 @@ fn upsert(lines: &mut Vec<String>, name: &str) -> Result<bool, String> {
                 lines.push(String::new());
             }
             lines.push(format!("[languageServers.{name}] {MARKER}"));
-            lines.push(features_line());
+            lines.push(full_features_line());
             changed = true;
         }
     }
@@ -375,7 +420,7 @@ mod tests {
         assert!(changed);
         let gopls = &out[..out.find("[editor]").unwrap()];
         assert!(gopls.contains("enabled = true"));
-        assert!(gopls.contains(&features_line()));
+        assert!(gopls.contains(&full_features_line()));
         assert!(out.contains("fontSize = 14"));
     }
 
@@ -384,11 +429,39 @@ mod tests {
         let input = "[languageServers.gopls]\nfeatures = [\"completion\", \"hover\"]\n";
         let (enabled, _) = apply_hide_lsp(input, true).unwrap();
         assert!(enabled.contains(BACKUP_PREFIX), "应备份用户原有 features");
-        assert!(enabled.contains(&features_line()));
+        assert!(enabled.contains(&features_line(&["completion".to_string()])));
+        assert!(!enabled.contains("diagnostics"), "不得重新启用用户未启用的功能");
         validate_toml(&enabled).unwrap();
         let (disabled, changed) = apply_hide_lsp(&enabled, false).unwrap();
         assert!(changed);
         assert_eq!(disabled.trim(), input.trim());
+    }
+
+    #[test]
+    fn enable_expands_an_empty_features_array_to_all_minus_hover() {
+        let input = "[languageServers.gopls]\nfeatures = []\n";
+        let (enabled, changed) = apply_hide_lsp(input, true).unwrap();
+        assert!(changed);
+        assert!(enabled.contains(&full_features_line()));
+        assert!(!enabled.contains("\"hover\""));
+        validate_toml(&enabled).unwrap();
+        let (disabled, changed) = apply_hide_lsp(&enabled, false).unwrap();
+        assert!(changed);
+        assert_eq!(disabled.trim(), input.trim());
+    }
+
+    #[test]
+    fn enable_rejects_a_hover_only_whitelist() {
+        let input = "[languageServers.gopls]\nfeatures = [\"hover\"]\n";
+        assert!(apply_hide_lsp(input, true).is_err(), "空列表在宿主语义下是全部功能，不能误写");
+    }
+
+    #[test]
+    fn enable_is_a_noop_when_hover_is_already_absent() {
+        let input = "[languageServers.gopls]\nfeatures = [\"completion\"]\n";
+        let (out, changed) = apply_hide_lsp(input, true).unwrap();
+        assert!(!changed);
+        assert_eq!(out.trim(), input.trim());
     }
 
     #[test]
@@ -472,7 +545,7 @@ mod tests {
 
     #[test]
     fn enable_updates_spaced_dotted_header_in_place() {
-        let input = "[languageServers . gopls]\nfeatures = [\"hover\"]\n";
+        let input = "[languageServers . gopls]\nfeatures = [\"completion\", \"hover\"]\n";
         let (enabled, _) = apply_hide_lsp(input, true).unwrap();
         validate_toml(&enabled).expect("空格点号表头就地更新，不得追加重复表");
         assert_eq!(enabled.matches("[languageServers").count(), GO_SERVERS.len(), "只应有一个 gopls 服务器表");
@@ -506,12 +579,12 @@ mod tests {
         validate_toml(&enabled).unwrap();
         assert!(enabled.contains("[languageServers.gopls]\n\"\"\""), "字符串内容不得被改写");
         assert!(enabled.contains("fontSize = 17"));
-        assert!(enabled.trim_end().ends_with(&features_line()), "新表应追加在文件末尾");
+        assert!(enabled.trim_end().ends_with(&full_features_line()), "新表应追加在文件末尾");
     }
 
     #[test]
     fn crlf_files_keep_their_line_endings() {
-        let input = "[languageServers.gopls]\r\nfeatures = [\"hover\"]\r\n";
+        let input = "[languageServers.gopls]\r\nfeatures = [\"completion\", \"hover\"]\r\n";
         let (enabled, _) = apply_hide_lsp(input, true).unwrap();
         assert!(enabled.contains("\r\n"), "CRLF 风格应保留");
         let (disabled, changed) = apply_hide_lsp(&enabled, false).unwrap();
@@ -530,10 +603,10 @@ mod tests {
             "[ languageServers . \"gopls\" ]",
         ];
         let keys = [
-            "features = [\"hover\"]",
-            "\"features\" = [\"hover\"]",
-            "'features' = [\"hover\"]",
-            "features=[\"hover\"]",
+            "features = [\"completion\", \"hover\"]",
+            "\"features\" = [\"completion\", \"hover\"]",
+            "'features' = [\"completion\", \"hover\"]",
+            "features=[\"completion\", \"hover\"]",
         ];
         for header in headers {
             for key in keys {

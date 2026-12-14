@@ -12,6 +12,8 @@ pub fn render(entry: &Entry) -> String {
             format!("{}.{}", entry.recv, entry.name)
         };
         format!("### 中文文档 · Go {version} · 内置 · {name}")
+    } else if entry.pkg.contains('.') {
+        format!("### 中文文档 · 第三方包 · {} · {}", entry.pkg, kind_label(entry.kind))
     } else {
         format!("### 中文文档 · Go {version} 标准库 · {} · {}", entry.pkg, kind_label(entry.kind))
     };
@@ -27,10 +29,14 @@ pub fn render(entry: &Entry) -> String {
         "https://github.com/SMILEWYH/go-docs-zh/blob/{SOURCE_COMMIT}/_content/pkg/{}/index.html",
         entry.pkg
     );
-    let footer = format!(
-        "[完整文档]({}) · 开源来源：[SMILEWYH/go-docs-zh](https://github.com/SMILEWYH/go-docs-zh)（BSD-3） · [本页译文]({translation})",
-        entry.url
-    );
+    let footer = if entry.pkg.contains('.') {
+        format!("[完整文档]({}) · 机器翻译（框架源码 MIT）", entry.url)
+    } else {
+        format!(
+            "[完整文档]({}) · 开源来源：[SMILEWYH/go-docs-zh](https://github.com/SMILEWYH/go-docs-zh)（BSD-3） · [本页译文]({translation})",
+            entry.url
+        )
+    };
     let suffix = format!("\n\n---\n\n{footer}");
 
     let mut doc = entry.doc.trim().to_string();
@@ -148,6 +154,14 @@ mod tests {
         assert!(md.contains("### 中文文档 · Go 1.27.1 标准库 · net/http · 字段"), "card:\n{md}");
         assert!(md.contains("StatusCode int"), "card:\n{md}");
         assert!(md.contains("例如 200"), "card:\n{md}");
+    }
+
+    #[test]
+    fn renders_a_framework_card() {
+        let entry = find("github.com/gin-gonic/gin", "", "Default").expect("missing gin.Default");
+        let md = render(entry);
+        assert!(md.contains("### 中文文档 · 第三方包 · github.com/gin-gonic/gin · 函数"), "card:\n{md}");
+        assert!(md.contains("机器翻译"), "card:\n{md}");
     }
 
     #[test]

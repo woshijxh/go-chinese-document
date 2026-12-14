@@ -3,17 +3,10 @@ pub mod imports;
 pub mod lexer;
 pub mod resolve;
 
-use openidea_plugin::host;
 use openidea_plugin::hover::{Document, Hover};
 use openidea_plugin::{text, Position, Range};
 
 const MAX_DOCUMENT: usize = 2 * 1024 * 1024;
-
-const GO_KEYWORDS: &[&str] = &[
-    "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough",
-    "for", "func", "go", "goto", "if", "import", "interface", "map", "package", "range",
-    "return", "select", "struct", "switch", "type", "var",
-];
 
 #[cfg(test)]
 pub fn hover(doc: &Document, at: Position) -> Option<Hover> {
@@ -59,15 +52,11 @@ pub fn hover_with(
     };
 
     if hide_lsp {
-        if lexed.in_skipped(offset) || is_go_keyword(token.text) {
+        let entry = resolve::resolve(&lexed, &import_list, offset)?;
+        if entry.doc.trim().is_empty() {
             return None;
         }
-        if let Some(entry) = resolve::resolve(&lexed, &import_list, offset)
-            && !entry.doc.trim().is_empty()
-        {
-            return Some(Hover::new(card::render(entry)).range(range));
-        }
-        return lsp_fallback(doc, at, range);
+        return Some(Hover::new(card::render(entry)).range(range));
     }
 
     let entry = resolve::resolve(&lexed, &import_list, offset)?;
@@ -77,24 +66,9 @@ pub fn hover_with(
     Some(Hover::new(card::render(entry)).range(range))
 }
 
-fn is_go_keyword(text: &str) -> bool {
-    GO_KEYWORDS.contains(&text)
-}
-
-/// With gopls' hover hidden, read its English/project-source Markdown directly.
-fn lsp_fallback(doc: &Document, at: Position, range: Range) -> Option<Hover> {
-    let project = host::project_of(&doc.path)?;
-    let markdown = project.lsp_hover_info(&doc.path, at).ok()??;
-    if markdown.trim().is_empty() {
-        return None;
-    }
-    Some(Hover::new(markdown).range(range))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use openidea_plugin::mock::MockHost;
 
     fn document(source: &str, path: &str, language: &str) -> Document {
         Document {
@@ -184,6 +158,15 @@ mod tests {
     }
 
     #[test]
+    fn hovers_framework_symbols() {
+        let source = "import (\"github.com/gin-gonic/gin\"; \"gorm.io/gorm\")\nfunc f() { _ = gin.Default(); db, _ := gorm.Open(nil, nil); _ = db }";
+        let gin = hover_at(source, "Default").expect("no gin.Default hover");
+        assert!(gin.markdown.contains("第三方包"), "{}", gin.markdown);
+        let gorm = hover_at(source, "Open").expect("no gorm.Open hover");
+        assert!(gorm.markdown.contains("第三方包"), "{}", gorm.markdown);
+    }
+
+    #[test]
     fn hovers_type_switch_cases() {
         let source = "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Client: v.Get(\"x\"); case *http.Server: v.ListenAndServe() } }";
         let get = hover_at(source, "Get").expect("no Client.Get");
@@ -208,36 +191,11 @@ mod tests {
     }
 
     #[test]
-    fn hide_lsp_falls_back_to_gopls_for_empty_chinese_cards() {
-        let mock = MockHost::install();
-        let source = "import \"crypto/tls\"\nfunc f(cs tls.CipherSuite) { _ = cs.Name }";
-        let at = position(source, "Name");
-        mock.set_lsp_hover("/project", "/project/main.go", at, "**Name** 官方英文原文");
-        let card = hover_with(
-            &document(source, "/project/main.go", "go"),
-            at,
-            false,
-            true,
-        )
-        .expect("no fallback card");
-        assert_eq!(card.markdown, "**Name** 官方英文原文");
-        assert!(card.range.is_some());
-    }
-
-    #[test]
-    fn hide_lsp_falls_back_for_project_symbols() {
-        let mock = MockHost::install();
-        let source = "package main\nfunc local() {}\nfunc f() { local() }\n";
-        let at = position(source, "local");
-        mock.set_lsp_hover("/project", "/project/main.go", at, "**local** 项目源码注释");
-        let card = hover_with(
-            &document(source, "/project/main.go", "go"),
-            at,
-            false,
-            true,
-        )
-        .expect("no source fallback");
-        assert_eq!(card.markdown, "**local** 项目源码注释");
+    fn hide_lsp_skips_empty_chinese_and_project_symbols() {
+        let empty = "import \"crypto/tls\"\nfunc f(cs tls.CipherSuite) { _ = cs.Name }";
+        assert!(hover_at_with(empty, "Name", false, true).is_none());
+        let local = "package main\nfunc local() {}\nfunc f() { local() }\n";
+        assert!(hover_at_with(local, "local", false, true).is_none());
     }
 
     #[test]

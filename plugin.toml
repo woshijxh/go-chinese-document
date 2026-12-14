@@ -1,6 +1,6 @@
 id = "woshijxh.go-chinese-document"
 name = "Go 中文文档"
-version = "0.1.8"
+version = "0.1.9"
 description = """
 在 OpenIDEA 里悬停 Go 标准库符号时，于 gopls 英文悬浮下方追加离线中文文档；也可以只显示中文文档（隐藏 gopls 悬浮）。
 
@@ -8,22 +8,27 @@ description = """
 - Go 1.27.1 快照的 180 个公开标准库包 + builtin
 - 函数、类型、方法、常量、变量、结构体字段、内置符号
 - 包名/import 路径、链式字段方法（`resp.Body.Close`）、复合字面量字段名、内嵌 struct 字段提升、内嵌方法、单类型 type switch、索引/切片/map 字段
+- Gin v1.12.0 / GORM v1.31.2 全量导出 API（基于 MIT 源码注释的机器翻译）
 - 不联网；默认只读，不写项目文件
 
 **设置**
 - **隐藏无中文说明的卡片**（默认关闭）
-- **只显示中文文档**（默认关闭，支持项目级覆盖）：未收录/项目内/第三方符号回退到 gopls 的英文原文或源码注释；开启时需要 `project.read`、`events`、`code.semantics`（项目需受信任），写项目设置需要可选的 `project.write`
+- **只显示中文文档**（默认关闭，支持项目级覆盖）：开启后只显示已收录的中文文档；未收录/项目内/第三方符号不显示悬浮。写项目设置需要可选的 `project.write`
 
 **说明**
 - 社区译本，非官方；卡片标注 pkg.go.dev 原文链接
 - 不覆盖第三方库、项目自有代码和 `go` 命令文档
 """
 change-notes = """
+0.1.9
+- 新增 Gin v1.12.0 / GORM v1.31.2 全量导出 API 中文卡片（机器翻译）
+- 支持框架方法/字段链、索引容器字段和第三方包概览
+- 修复“只显示中文文档”：保留现有 gopls features 白名单；读取设置失败时不再覆盖文件；移除已失效的回退承诺
+
 0.1.8
 - 新增“只显示中文文档”开关（写入项目 `.openidea/settings.toml`，支持项目级覆盖）
 - 新增内嵌方法提升、`rows[0].Field`/`m[k].Field` 等索引容器字段
-- 未收录/本地/第三方符号回退到 gopls 英文或项目源码注释
-- 新增 `project.read`、`events`、`code.semantics` 权限；`project.write` 可选
+- 新增 `project.read`、`events` 权限；`project.write` 可选
 """
 authors = ["Go 中文文档 contributors"]
 license = "MIT AND BSD-3-Clause AND Apache-2.0"
@@ -34,7 +39,7 @@ wasm = "dist/plugin.wasm"
 activation = ["on-event:settings-changed", "on-language:go"]
 
 [capabilities]
-required = ["project.read", "events", "code.semantics"]
+required = ["project.read", "events"]
 optional = ["project.write"]
 
 [contributes.settings]

@@ -39,9 +39,9 @@ const (
 )
 
 type TypeRef struct {
-	Pkg  string
-	Name string
-	Ptr  bool
+	Pkg  string `json:"pkg"`
+	Name string `json:"name"`
+	Ptr  bool   `json:"ptr"`
 }
 
 type Entry struct {
