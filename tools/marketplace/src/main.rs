@@ -169,9 +169,15 @@ fn pack(args: &[String]) -> Result<(), String> {
             pack_files.push(PathBuf::from(license));
         }
     }
-    let sdk_license = PathBuf::from("third_party/openidea-sdk/LICENSE");
-    if dir.join(&sdk_license).is_file() {
-        pack_files.push(sdk_license);
+    for license in [
+        "third_party/openidea-sdk/LICENSE",
+        "third_party/gin/LICENSE",
+        "third_party/gorm/LICENSE",
+    ] {
+        let path = PathBuf::from(license);
+        if dir.join(&path).is_file() {
+            pack_files.push(path);
+        }
     }
     let out = out.unwrap_or_else(|| PathBuf::from(format!("{}-{}.oiplugin", manifest.id, manifest.version)));
 

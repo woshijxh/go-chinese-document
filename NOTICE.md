@@ -14,8 +14,8 @@
 - OpenIDEA Plugin SDK（`openidea-plugin`，tag v0.1.59）：Apache-2.0；随 `dist/plugin.wasm` 分发，全文见 `third_party/openidea-sdk/LICENSE`。
 - 其他 Rust 依赖（如 `toml`、`serde`、`winnow`）：按其 MIT / Apache-2.0 许可分发。
 - 中文文档数据：BSD-3-Clause，Copyright 2009 The Go Authors。全文如下。
-- Gin 文档数据：基于 `gin-gonic/gin` v1.12.0（MIT，Copyright (c) 2014 Manuel Martínez-Almeida）源码注释的机器翻译；官方中文站 `gin-gonic.com`（MIT）用于术语校对。
-- GORM 文档数据：基于 `go-gorm/gorm` v1.31.2（MIT，Copyright (c) 2013-present Jinzhu）源码注释的机器翻译；官方中文站 `gorm.io/zh_CN` 仅用于术语和准确性核对，未复制其文本。
+- Gin 文档数据：基于 `gin-gonic/gin` v1.12.0（MIT，Copyright (c) 2014 Manuel Martínez-Almeida）源码注释的机器翻译；官方中文站 `gin-gonic.com`（MIT）用于术语校对；全文见 `third_party/gin/LICENSE`。
+- GORM 文档数据：基于 `go-gorm/gorm` v1.31.2（MIT，Copyright (c) 2013-present Jinzhu）源码注释的机器翻译；官方中文站 `gorm.io/zh_CN` 仅用于术语和准确性核对，未复制其文本；全文见 `third_party/gorm/LICENSE`。
 
 ```
 Copyright 2009 The Go Authors.

@@ -10,7 +10,7 @@
 | 公钥 | `voWe2wG3cUGPw+voQGJnoXe5WCfONQJFqCvFqZIzP2c=` |
 | 私钥 | 项目根目录 `woshijxh.key`（已被 `.gitignore` 的 `*.key` 排除，**绝不提交**） |
 | 当前版本 | `0.1.9` |
-| 签名包 SHA-256 | `5199338267faa0652a836be94c5203e354487bfd96c4b2b7d55d9c6df0310a60` |
+| 签名包 SHA-256 | `2664b5ad073993c04668489a2f04c85774dbc37e559c8f572b9c86956555bb56` |
 
 私钥务必异地备份；泄露或丢失时在登记仓库开 issue 申请吊销/换钥。
 
