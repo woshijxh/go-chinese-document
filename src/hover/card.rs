@@ -162,6 +162,7 @@ mod tests {
             name: "Y",
             results: &[],
             var_type: None,
+            container: crate::data::Container::None,
             url: "https://pkg.go.dev/x#Y",
         };
         let md = render(&entry);
@@ -190,6 +191,7 @@ mod tests {
             name: "Y",
             results: &[],
             var_type: None,
+            container: crate::data::Container::None,
             url: "https://pkg.go.dev/x#Y",
         };
         let md = render(&entry);

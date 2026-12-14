@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"fmt"
 	"io"
 	"math/rand/v2"
@@ -54,6 +55,15 @@ func main() {
 
 	var file *zip.File
 	_ = file.Name
+	_ = file.ModTime
+
+	var rows []http.Cookie
+	_ = rows[0].Name
+	cookies := map[string]http.Cookie{}
+	_ = cookies["x"].Name
+
+	var cert *x509.Certificate
+	_ = cert.Extensions[0].Id
 
 	var cs tls.CipherSuite
 	_ = cs.Name

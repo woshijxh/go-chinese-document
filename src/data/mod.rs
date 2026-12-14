@@ -15,6 +15,14 @@ pub enum Kind {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Container {
+    None,
+    Slice,
+    Array,
+    Map,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TypeRef {
     pub pkg: &'static str,
     pub name: &'static str,
@@ -32,6 +40,7 @@ pub struct Entry {
     pub name: &'static str,
     pub results: &'static [TypeRef],
     pub var_type: Option<TypeRef>,
+    pub container: Container,
     pub url: &'static str,
 }
 

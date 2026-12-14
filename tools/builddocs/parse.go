@@ -27,6 +27,17 @@ const (
 	KindField   Kind = "field"
 )
 
+// Container marks a field whose declared type is a slice, array or map. Its
+// VarType is the element (slice/array) or value (map) type.
+type Container string
+
+const (
+	ContainerNone  Container = ""
+	ContainerSlice Container = "slice"
+	ContainerArray Container = "array"
+	ContainerMap   Container = "map"
+)
+
 type TypeRef struct {
 	Pkg  string
 	Name string
@@ -34,17 +45,18 @@ type TypeRef struct {
 }
 
 type Entry struct {
-	Key      string
-	Kind     Kind
-	Sig      string
-	Doc      string
-	Pkg      string
-	Recv     string
-	Name     string
-	URL      string
-	Results  []TypeRef
-	VarType  *TypeRef
-	Embedded bool
+	Key       string
+	Kind      Kind
+	Sig       string
+	Doc       string
+	Pkg       string
+	Recv      string
+	Name      string
+	URL       string
+	Results   []TypeRef
+	VarType   *TypeRef
+	Container Container
+	Embedded  bool
 }
 
 var builtinAllow = map[string]bool{
@@ -316,7 +328,7 @@ func extractStructFields(pkg, typeName, sig string, quals map[string]string) []E
 			if name == "" || !ast.IsExported(name) {
 				continue
 			}
-			entry := fieldEntry(pkg, typeName, name, typeText, doc, typeRefFromExpr(pkg, field.Type, quals))
+			entry := fieldEntry(pkg, typeName, name, typeText, doc, typeRefFromExpr(pkg, field.Type, quals), ContainerNone)
 			entry.Embedded = true
 			out = append(out, entry)
 			continue
@@ -331,25 +343,51 @@ func extractStructFields(pkg, typeName, sig string, quals map[string]string) []E
 			continue
 		}
 		fieldSig := strings.Join(names, ", ") + " " + typeText
-		varType := typeRefFromExpr(pkg, field.Type, quals)
+		varType, container := fieldType(pkg, field.Type, quals)
 		for _, name := range names {
-			out = append(out, fieldEntry(pkg, typeName, name, fieldSig, doc, varType))
+			out = append(out, fieldEntry(pkg, typeName, name, fieldSig, doc, varType, container))
 		}
 	}
 	return out
 }
 
-func fieldEntry(pkg, recv, name, sig, doc string, varType *TypeRef) Entry {
+func fieldEntry(pkg, recv, name, sig, doc string, varType *TypeRef, container Container) Entry {
 	return Entry{
-		Key:     entryKey(pkg, recv, name),
-		Kind:    KindField,
-		Sig:     sig,
-		Doc:     doc,
-		Pkg:     pkg,
-		Recv:    recv,
-		Name:    name,
-		URL:     entryURL(pkg, recv, name),
-		VarType: varType,
+		Key:       entryKey(pkg, recv, name),
+		Kind:      KindField,
+		Sig:       sig,
+		Doc:       doc,
+		Pkg:       pkg,
+		Recv:      recv,
+		Name:      name,
+		URL:       entryURL(pkg, recv, name),
+		VarType:   varType,
+		Container: container,
+	}
+}
+
+// fieldType separates a field's element/value type from its container. Nested
+// containers keep only one level; the element type of a nested container is nil.
+func fieldType(pkg string, expr ast.Expr, quals map[string]string) (*TypeRef, Container) {
+	switch e := expr.(type) {
+	case *ast.ParenExpr:
+		return fieldType(pkg, e.X, quals)
+	case *ast.StarExpr:
+		ref, container := fieldType(pkg, e.X, quals)
+		if container == ContainerNone && ref != nil {
+			ref.Ptr = true
+		}
+		return ref, container
+	case *ast.ArrayType:
+		ref := typeRefFromExpr(pkg, e.Elt, quals)
+		if e.Len == nil {
+			return ref, ContainerSlice
+		}
+		return ref, ContainerArray
+	case *ast.MapType:
+		return typeRefFromExpr(pkg, e.Value, quals), ContainerMap
+	default:
+		return typeRefFromExpr(pkg, expr, quals), ContainerNone
 	}
 }
 

@@ -6,9 +6,11 @@ func TestExpandGlobalStructFields(t *testing.T) {
 	intType := &TypeRef{Pkg: "builtin", Name: "int"}
 	entries := []Entry{
 		{Key: "demo|Inner|Value", Kind: KindField, Sig: "Value int", Doc: "值。", Pkg: "demo", Recv: "Inner", Name: "Value", VarType: intType},
+		{Key: "demo|Inner|Method", Kind: KindMethod, Sig: "func (Inner) Method()", Doc: "方法。", Pkg: "demo", Recv: "Inner", Name: "Method"},
 		{Key: "demo|Thing|Inner", Kind: KindField, Sig: "Inner", Pkg: "demo", Recv: "Thing", Name: "Inner", Embedded: true, VarType: &TypeRef{Pkg: "demo", Name: "Inner"}},
 		{Key: "demo|Thing|Value", Kind: KindField, Sig: "Value string", Doc: "直接字段。", Pkg: "demo", Recv: "Thing", Name: "Value", VarType: &TypeRef{Pkg: "builtin", Name: "string"}},
 		{Key: "other|Base|Field", Kind: KindField, Sig: "Field string", Doc: "字段。", Pkg: "other", Recv: "Base", Name: "Field", VarType: &TypeRef{Pkg: "builtin", Name: "string"}},
+		{Key: "other|Base|Method", Kind: KindMethod, Sig: "func (Base) Method()", Doc: "方法。", Pkg: "other", Recv: "Base", Name: "Method"},
 		{Key: "demo|Thing2|Base", Kind: KindField, Sig: "other.Base", Pkg: "demo", Recv: "Thing2", Name: "Base", Embedded: true, VarType: &TypeRef{Pkg: "other", Name: "Base"}},
 	}
 	out := expandGlobalStructFields(entries)
@@ -25,6 +27,13 @@ func TestExpandGlobalStructFields(t *testing.T) {
 	promoted := byKey["demo|Thing2|Field"]
 	if promoted.Doc != "字段。" || promoted.Recv != "Thing2" || promoted.Pkg != "demo" {
 		t.Fatalf("promoted field = %#v", promoted)
+	}
+	method := byKey["demo|Thing|Method"]
+	if method.Kind != KindMethod || method.Recv != "Thing" || method.Doc != "方法。" {
+		t.Fatalf("promoted method = %#v", method)
+	}
+	if _, ok := byKey["demo|Thing2|Method"]; !ok {
+		t.Fatal("promoted cross-package method missing")
 	}
 }
 

@@ -118,19 +118,28 @@ func expandGlobalInterfaces(entries []Entry) []Entry {
 func expandGlobalStructFields(entries []Entry) []Entry {
 	byKey := make(map[string]Entry, len(entries))
 	direct := map[string]map[string]Entry{}
+	methods := map[string]map[string]Entry{}
 	embeds := map[string][]TypeRef{}
 	for _, entry := range entries {
 		byKey[entry.Key] = entry
-		if entry.Kind != KindField || entry.Recv == "" {
+		if entry.Recv == "" {
 			continue
 		}
 		typeKey := entryKey(entry.Pkg, "", entry.Recv)
-		if direct[typeKey] == nil {
-			direct[typeKey] = map[string]Entry{}
-		}
-		direct[typeKey][entry.Name] = entry
-		if entry.Embedded && entry.VarType != nil {
-			embeds[typeKey] = append(embeds[typeKey], *entry.VarType)
+		switch entry.Kind {
+		case KindField:
+			if direct[typeKey] == nil {
+				direct[typeKey] = map[string]Entry{}
+			}
+			direct[typeKey][entry.Name] = entry
+			if entry.Embedded && entry.VarType != nil {
+				embeds[typeKey] = append(embeds[typeKey], *entry.VarType)
+			}
+		case KindMethod:
+			if methods[typeKey] == nil {
+				methods[typeKey] = map[string]Entry{}
+			}
+			methods[typeKey][entry.Name] = entry
 		}
 	}
 
@@ -145,8 +154,11 @@ func expandGlobalStructFields(entries []Entry) []Entry {
 			continue
 		}
 		pkg, typeName := parts[0], parts[2]
-		known := make(map[string]bool, len(fields))
+		known := make(map[string]bool, len(fields)+len(methods[typeKey]))
 		for name := range fields {
+			known[name] = true
+		}
+		for name := range methods[typeKey] {
 			known[name] = true
 		}
 		seen := map[string]bool{typeKey: true}
@@ -163,27 +175,29 @@ func expandGlobalStructFields(entries []Entry) []Entry {
 					continue
 				}
 				seen[targetKey] = true
-				names := make([]string, 0, len(direct[targetKey]))
-				for name := range direct[targetKey] {
-					names = append(names, name)
-				}
-				sort.Strings(names)
-				for _, name := range names {
-					field := direct[targetKey][name]
-					if known[name] {
-						continue
+				for _, member := range []map[string]Entry{direct[targetKey], methods[targetKey]} {
+					names := make([]string, 0, len(member))
+					for name := range member {
+						names = append(names, name)
 					}
-					promoted := field
-					promoted.Key = entryKey(pkg, typeName, name)
-					promoted.Pkg = pkg
-					promoted.Recv = typeName
-					promoted.Embedded = false
-					if _, exists := byKey[promoted.Key]; exists {
-						continue
+					sort.Strings(names)
+					for _, name := range names {
+						entry := member[name]
+						if known[name] {
+							continue
+						}
+						promoted := entry
+						promoted.Key = entryKey(pkg, typeName, name)
+						promoted.Pkg = pkg
+						promoted.Recv = typeName
+						promoted.Embedded = false
+						if _, exists := byKey[promoted.Key]; exists {
+							continue
+						}
+						known[name] = true
+						byKey[promoted.Key] = promoted
+						extra = append(extra, promoted)
 					}
-					known[name] = true
-					byKey[promoted.Key] = promoted
-					extra = append(extra, promoted)
 				}
 				queue = append(queue, queued{key: targetKey, depth: item.depth + 1})
 			}

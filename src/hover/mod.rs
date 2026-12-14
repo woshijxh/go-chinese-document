@@ -3,17 +3,29 @@ pub mod imports;
 pub mod lexer;
 pub mod resolve;
 
+use openidea_plugin::host;
 use openidea_plugin::hover::{Document, Hover};
 use openidea_plugin::{text, Position, Range};
 
 const MAX_DOCUMENT: usize = 2 * 1024 * 1024;
 
+const GO_KEYWORDS: &[&str] = &[
+    "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough",
+    "for", "func", "go", "goto", "if", "import", "interface", "map", "package", "range",
+    "return", "select", "struct", "switch", "type", "var",
+];
+
 #[cfg(test)]
 pub fn hover(doc: &Document, at: Position) -> Option<Hover> {
-    hover_with(doc, at, false)
+    hover_with(doc, at, false, false)
 }
 
-pub fn hover_with(doc: &Document, at: Position, hide_empty_docs: bool) -> Option<Hover> {
+pub fn hover_with(
+    doc: &Document,
+    at: Position,
+    hide_empty_docs: bool,
+    hide_lsp: bool,
+) -> Option<Hover> {
     if doc.language != "go" {
         return None;
     }
@@ -40,21 +52,49 @@ pub fn hover_with(doc: &Document, at: Position, hide_empty_docs: bool) -> Option
     }
 
     let index = lexed.identifier_at(offset)?;
-    let entry = resolve::resolve(&lexed, &import_list, offset)?;
-    if hide_empty_docs && entry.doc.trim().is_empty() {
-        return None;
-    }
     let token = lexed.tokens[index];
     let range = Range {
         start: text::position(&doc.text, token.start),
         end: text::position(&doc.text, token.end),
     };
+
+    if hide_lsp {
+        if lexed.in_skipped(offset) || is_go_keyword(token.text) {
+            return None;
+        }
+        if let Some(entry) = resolve::resolve(&lexed, &import_list, offset)
+            && !entry.doc.trim().is_empty()
+        {
+            return Some(Hover::new(card::render(entry)).range(range));
+        }
+        return lsp_fallback(doc, at, range);
+    }
+
+    let entry = resolve::resolve(&lexed, &import_list, offset)?;
+    if hide_empty_docs && entry.doc.trim().is_empty() {
+        return None;
+    }
     Some(Hover::new(card::render(entry)).range(range))
+}
+
+fn is_go_keyword(text: &str) -> bool {
+    GO_KEYWORDS.contains(&text)
+}
+
+/// With gopls' hover hidden, read its English/project-source Markdown directly.
+fn lsp_fallback(doc: &Document, at: Position, range: Range) -> Option<Hover> {
+    let project = host::project_of(&doc.path)?;
+    let markdown = project.lsp_hover_info(&doc.path, at).ok()??;
+    if markdown.trim().is_empty() {
+        return None;
+    }
+    Some(Hover::new(markdown).range(range))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use openidea_plugin::mock::MockHost;
 
     fn document(source: &str, path: &str, language: &str) -> Document {
         Document {
@@ -74,11 +114,17 @@ mod tests {
         hover(&document(source, "/tmp/main.go", "go"), position(source, needle))
     }
 
-    fn hover_at_with(source: &str, needle: &str, hide_empty_docs: bool) -> Option<Hover> {
+    fn hover_at_with(
+        source: &str,
+        needle: &str,
+        hide_empty_docs: bool,
+        hide_lsp: bool,
+    ) -> Option<Hover> {
         hover_with(
             &document(source, "/tmp/main.go", "go"),
             position(source, needle),
             hide_empty_docs,
+            hide_lsp,
         )
     }
 
@@ -121,6 +167,14 @@ mod tests {
     }
 
     #[test]
+    fn hovers_indexed_container_fields() {
+        let source = "import \"net/http\"\nfunc f(rows []http.Cookie) { _ = rows[0].Name }";
+        let card = hover_at(source, "Name").expect("no indexed field hover");
+        assert!(card.markdown.contains("· 字段"), "{}", card.markdown);
+        assert!(card.markdown.contains("Name string"), "{}", card.markdown);
+    }
+
+    #[test]
     fn hovers_composite_literal_field_names() {
         let source = "import \"net/http\"\nvar _ = http.Response{StatusCode: 200, Status: \"OK\"}";
         let status_code = hover_at(source, "StatusCode").expect("no key hover");
@@ -141,8 +195,61 @@ mod tests {
     #[test]
     fn hides_empty_docs_when_enabled() {
         let source = "import \"crypto/tls\"\nfunc f(cs tls.CipherSuite) { _ = cs.Name }";
-        assert!(hover_at_with(source, "Name", false).is_some());
-        assert!(hover_at_with(source, "Name", true).is_none());
+        assert!(hover_at_with(source, "Name", false, false).is_some());
+        assert!(hover_at_with(source, "Name", true, false).is_none());
+    }
+
+    #[test]
+    fn hide_lsp_keeps_non_empty_chinese_cards() {
+        let source = "import \"fmt\"\nfunc f() { fmt.Println(\"x\") }";
+        let card = hover_at_with(source, "Println", false, true).expect("no Chinese card");
+        assert!(card.markdown.contains("写入标准输出"), "{}", card.markdown);
+        assert!(card.markdown.contains("### 中文文档"), "{}", card.markdown);
+    }
+
+    #[test]
+    fn hide_lsp_falls_back_to_gopls_for_empty_chinese_cards() {
+        let mock = MockHost::install();
+        let source = "import \"crypto/tls\"\nfunc f(cs tls.CipherSuite) { _ = cs.Name }";
+        let at = position(source, "Name");
+        mock.set_lsp_hover("/project", "/project/main.go", at, "**Name** 官方英文原文");
+        let card = hover_with(
+            &document(source, "/project/main.go", "go"),
+            at,
+            false,
+            true,
+        )
+        .expect("no fallback card");
+        assert_eq!(card.markdown, "**Name** 官方英文原文");
+        assert!(card.range.is_some());
+    }
+
+    #[test]
+    fn hide_lsp_falls_back_for_project_symbols() {
+        let mock = MockHost::install();
+        let source = "package main\nfunc local() {}\nfunc f() { local() }\n";
+        let at = position(source, "local");
+        mock.set_lsp_hover("/project", "/project/main.go", at, "**local** 项目源码注释");
+        let card = hover_with(
+            &document(source, "/project/main.go", "go"),
+            at,
+            false,
+            true,
+        )
+        .expect("no source fallback");
+        assert_eq!(card.markdown, "**local** 项目源码注释");
+    }
+
+    #[test]
+    fn hide_lsp_does_not_query_gopls_for_keywords() {
+        let source = "package main\nfunc f() { if true {} }\n";
+        assert!(hover_with(
+            &document(source, "/project/main.go", "go"),
+            position(source, "if"),
+            false,
+            true,
+        )
+        .is_none());
     }
 
     #[test]

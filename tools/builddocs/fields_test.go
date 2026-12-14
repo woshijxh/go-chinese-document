@@ -53,6 +53,15 @@ func TestParseStructFields(t *testing.T) {
 		t.Fatalf("Undocumented doc = %q, want empty", undocumented.Doc)
 	}
 
+	items := findEntry(t, entries, "demo|Thing|Items")
+	if items.Container != ContainerSlice || items.VarType == nil || *items.VarType != (TypeRef{"demo", "Inner", false}) {
+		t.Fatalf("Items container/type = %q/%#v", items.Container, items.VarType)
+	}
+	byName := findEntry(t, entries, "demo|Thing|ByName")
+	if byName.Container != ContainerMap || byName.VarType == nil || *byName.VarType != (TypeRef{"demo", "Inner", false}) {
+		t.Fatalf("ByName container/type = %q/%#v", byName.Container, byName.VarType)
+	}
+
 	for _, e := range entries {
 		if e.Key == "demo|Thing|hidden" {
 			t.Fatal("unexported fields must be skipped")

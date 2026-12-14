@@ -46,8 +46,10 @@ func TestFullSnapshot(t *testing.T) {
 		"net/http|Client|Timeout",
 		"net/http|Request|Method",
 		"net/url|URL|Scheme",
+		"crypto/x509|Certificate|Extensions",
 		"archive/zip|File|Name",
 		"archive/zip|File|Method",
+		"archive/zip|File|ModTime",
 		"os||ReadFile",
 		"strings|Builder|WriteString",
 		"net/http|Client|Get",
@@ -117,6 +119,11 @@ func TestFullSnapshot(t *testing.T) {
 		t.Errorf("missing entry: net/http|Response|Body")
 	} else if !strings.Contains(entry.Doc, "Body 表示响应体") {
 		t.Errorf("Response.Body doc = %q", entry.Doc)
+	}
+	if entry, ok := byKey["crypto/x509|Certificate|Extensions"]; !ok {
+		t.Errorf("missing entry: crypto/x509|Certificate|Extensions")
+	} else if entry.Container != ContainerSlice || entry.VarType == nil || *entry.VarType != (TypeRef{"crypto/x509/pkix", "Extension", false}) {
+		t.Errorf("Certificate.Extensions = container %q type %#v", entry.Container, entry.VarType)
 	}
 
 	if doc := byKey["io||Writer"].Doc; strings.Contains(doc, "var Discard") {

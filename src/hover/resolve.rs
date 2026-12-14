@@ -1,4 +1,4 @@
-use crate::data::{self, Entry, Kind};
+use crate::data::{self, Container, Entry, Kind};
 use crate::hover::imports::{self, Import};
 use crate::hover::lexer::{Lexed, Token, TokenKind};
 
@@ -7,11 +7,25 @@ struct TypeRefOwned {
     pkg: String,
     name: String,
     ptr: bool,
+    container: Container,
+}
+
+impl TypeRefOwned {
+    fn named(pkg: &str, name: &str, ptr: bool) -> Self {
+        Self { pkg: pkg.to_string(), name: name.to_string(), ptr, container: Container::None }
+    }
 }
 
 enum Receiver {
     Package(String),
     Type(TypeRefOwned),
+}
+
+fn named_receiver(receiver: Receiver) -> Option<Receiver> {
+    match receiver {
+        Receiver::Type(reference) if reference.container != Container::None => None,
+        other => Some(other),
+    }
 }
 
 pub fn resolve(
@@ -87,35 +101,29 @@ fn parse_receiver(
                     }
                     if let Some(entry) = data::find(path, "", second.text) {
                         return match entry.kind {
-                            Kind::Type | Kind::Builtin => Some(Receiver::Type(TypeRefOwned {
-                                pkg: path.to_string(),
-                                name: second.text.to_string(),
-                                ptr: false,
-                            })),
+                            Kind::Type | Kind::Builtin => {
+                                Some(Receiver::Type(TypeRefOwned::named(path, second.text, false)))
+                            }
                             Kind::Var => entry.var_type.map(|reference| {
-                                Receiver::Type(TypeRefOwned {
-                                    pkg: reference.pkg.to_string(),
-                                    name: reference.name.to_string(),
-                                    ptr: reference.ptr,
-                                })
+                                Receiver::Type(TypeRefOwned::named(reference.pkg, reference.name, reference.ptr))
                             }),
                             _ => None,
                         };
                     }
                 }
                 if let Some(reference) = infer_field_chain(lexed, import_list, dot - 1, depth) {
-                    return Some(Receiver::Type(reference));
+                    return named_receiver(Receiver::Type(reference));
                 }
                 return None;
             }
-            parse_ident_receiver(lexed, import_list, dot - 1, depth)
+            named_receiver(parse_ident_receiver(lexed, import_list, dot - 1, depth)?)
         }
         TokenKind::RParen => {
             let close = dot - 1;
             let open = matching_open(tokens, close, TokenKind::LParen, TokenKind::RParen)?;
             if open > 0 && tokens[open - 1].kind == TokenKind::Dot {
                 let (reference, _) = infer_type_expr(tokens, import_list, open + 1, close)?;
-                return Some(Receiver::Type(reference));
+                return named_receiver(Receiver::Type(reference));
             }
             if open >= 3
                 && tokens[open - 1].kind == TokenKind::Ident
@@ -133,11 +141,9 @@ fn parse_receiver(
                             Kind::Func | Kind::Method => {
                                 entry.results.first().and_then(result_type).map(Receiver::Type)
                             }
-                            Kind::Type | Kind::Builtin => Some(Receiver::Type(TypeRefOwned {
-                                pkg: path.to_string(),
-                                name: second.text.to_string(),
-                                ptr: false,
-                            })),
+                            Kind::Type | Kind::Builtin => {
+                                Some(Receiver::Type(TypeRefOwned::named(path, second.text, false)))
+                            }
                             _ => None,
                         };
                     }
@@ -147,7 +153,7 @@ fn parse_receiver(
             if open >= 1 && tokens[open - 1].kind == TokenKind::Ident && tokens[open - 1].text == "new" {
                 let (mut reference, _) = infer_type_expr(tokens, import_list, open + 1, close)?;
                 reference.ptr = true;
-                return Some(Receiver::Type(reference));
+                return named_receiver(Receiver::Type(reference));
             }
             None
         }
@@ -168,9 +174,26 @@ fn parse_receiver(
                     start -= 1;
                 }
                 let (reference, _) = infer_type_expr(tokens, import_list, start, open)?;
-                return Some(Receiver::Type(reference));
+                return named_receiver(Receiver::Type(reference));
             }
             None
+        }
+        TokenKind::RBracket => {
+            let close = dot - 1;
+            let open = matching_open(tokens, close, TokenKind::LBracket, TokenKind::RBracket)?;
+            if open == 0 {
+                return None;
+            }
+            let reference = infer_field_chain(lexed, import_list, open - 1, depth)?;
+            if reference.container == Container::None {
+                return None;
+            }
+            return Some(Receiver::Type(TypeRefOwned {
+                pkg: reference.pkg,
+                name: reference.name,
+                ptr: reference.ptr,
+                container: Container::None,
+            }));
         }
         _ => None,
     }
@@ -205,16 +228,24 @@ fn infer_field_chain(
         Receiver::Type(reference) => reference,
         Receiver::Package(_) => return None,
     };
+    let last_name = *names.last()?;
     for &index in &names[1..] {
+        if reference.container != Container::None {
+            return None;
+        }
         let entry = data::find(&reference.pkg, &reference.name, tokens[index].text)?;
         if entry.kind != Kind::Field {
             return None;
         }
         let target = entry.var_type?;
+        if entry.container != Container::None && index != last_name {
+            return None;
+        }
         reference = TypeRefOwned {
             pkg: target.pkg.to_string(),
             name: target.name.to_string(),
             ptr: target.ptr,
+            container: entry.container,
         };
     }
     Some(reference)
@@ -244,20 +275,12 @@ fn parse_ident_receiver(
         return None;
     }
     if is_builtin_type(name) {
-        return Some(Receiver::Type(TypeRefOwned {
-            pkg: "builtin".to_string(),
-            name: name.to_string(),
-            ptr: false,
-        }));
+        return Some(Receiver::Type(TypeRefOwned::named("builtin", name, false)));
     }
     for import in import_list.iter().filter(|import| import.alias == ".") {
         if let Some(entry) = data::find(&import.path, "", name) {
             if entry.kind == Kind::Type {
-                return Some(Receiver::Type(TypeRefOwned {
-                    pkg: import.path.clone(),
-                    name: name.to_string(),
-                    ptr: false,
-                }));
+                return Some(Receiver::Type(TypeRefOwned::named(&import.path, name, false)));
             }
         }
     }
@@ -743,11 +766,9 @@ fn infer_rhs(
         if let Some(entry) = data::find(&path, "", function) {
             return match entry.kind {
                 Kind::Func | Kind::Method => entry.results.get(lhs_index).and_then(result_type),
-                Kind::Type | Kind::Builtin if lhs_index == 0 => Some(TypeRefOwned {
-                    pkg: path,
-                    name: function.to_string(),
-                    ptr: false,
-                }),
+                Kind::Type | Kind::Builtin if lhs_index == 0 => {
+                    Some(TypeRefOwned::named(&path, function, false))
+                }
                 _ => None,
             };
         }
@@ -755,7 +776,8 @@ fn infer_rhs(
     }
 
     if is_composite_literal(tokens, start) {
-        let (reference, _) = infer_type_expr(tokens, import_list, start, limit)?;
+        let brace = first_top_level_brace(tokens, start)?;
+        let (reference, _) = infer_type_expr(tokens, import_list, start, brace)?;
         return Some(reference);
     }
 
@@ -771,11 +793,9 @@ fn infer_rhs(
             }
             if let Some(entry) = data::find(&path, "", tokens[start + 2].text) {
                 if entry.kind == Kind::Var {
-                    return entry.var_type.map(|reference| TypeRefOwned {
-                        pkg: reference.pkg.to_string(),
-                        name: reference.name.to_string(),
-                        ptr: reference.ptr,
-                    });
+                    return entry
+                        .var_type
+                        .map(|reference| TypeRefOwned::named(reference.pkg, reference.name, reference.ptr));
                 }
             }
         }
@@ -865,11 +885,48 @@ fn is_composite_literal(tokens: &[Token<'_>], start: usize) -> bool {
     if i + 1 < tokens.len() && tokens[i].kind == TokenKind::Ident && tokens[i + 1].kind == TokenKind::LBrace {
         return true;
     }
-    i + 3 < tokens.len()
+    if i + 3 < tokens.len()
         && tokens[i].kind == TokenKind::Ident
         && tokens[i + 1].kind == TokenKind::Dot
         && tokens[i + 2].kind == TokenKind::Ident
         && tokens[i + 3].kind == TokenKind::LBrace
+    {
+        return true;
+    }
+    if i < tokens.len() && tokens[i].kind == TokenKind::LBracket {
+        return first_top_level_brace(tokens, i).is_some();
+    }
+    i + 1 < tokens.len()
+        && tokens[i].kind == TokenKind::Ident
+        && tokens[i].text == "map"
+        && tokens[i + 1].kind == TokenKind::LBracket
+        && first_top_level_brace(tokens, i).is_some()
+}
+
+/// The first `{` outside brackets and parentheses, i.e. a composite literal's
+/// body rather than a type argument or block nested in brackets.
+fn first_top_level_brace(tokens: &[Token<'_>], start: usize) -> Option<usize> {
+    let mut depth = 0i32;
+    for (i, token) in tokens.iter().enumerate().skip(start) {
+        match token.kind {
+            TokenKind::LParen | TokenKind::LBracket => depth += 1,
+            TokenKind::RParen | TokenKind::RBracket => depth -= 1,
+            TokenKind::LBrace => {
+                if depth == 0 {
+                    return Some(i);
+                }
+                depth += 1;
+            }
+            TokenKind::RBrace => {
+                if depth == 0 {
+                    return None;
+                }
+                depth -= 1;
+            }
+            _ => {}
+        }
+    }
+    None
 }
 
 fn infer_type_expr(
@@ -890,6 +947,63 @@ fn infer_type_expr(
             _ => break,
         }
     }
+    if i < limit && tokens[i].kind == TokenKind::LBracket {
+        if i + 1 < limit && tokens[i + 1].kind == TokenKind::RBracket {
+            let (element, end) = infer_type_expr(tokens, import_list, i + 2, limit)?;
+            if element.container != Container::None {
+                return None;
+            }
+            return Some((
+                TypeRefOwned {
+                    pkg: element.pkg,
+                    name: element.name,
+                    ptr: element.ptr,
+                    container: Container::Slice,
+                },
+                end,
+            ));
+        }
+        let close = matching_close(tokens, i, TokenKind::LBracket, TokenKind::RBracket)?;
+        if close >= limit {
+            return None;
+        }
+        let (element, end) = infer_type_expr(tokens, import_list, close + 1, limit)?;
+        if element.container != Container::None {
+            return None;
+        }
+        return Some((
+            TypeRefOwned {
+                pkg: element.pkg,
+                name: element.name,
+                ptr: element.ptr,
+                container: Container::Array,
+            },
+            end,
+        ));
+    }
+    if i + 1 < limit
+        && tokens[i].kind == TokenKind::Ident
+        && tokens[i].text == "map"
+        && tokens[i + 1].kind == TokenKind::LBracket
+    {
+        let key_close = matching_close(tokens, i + 1, TokenKind::LBracket, TokenKind::RBracket)?;
+        if key_close >= limit {
+            return None;
+        }
+        let (value, end) = infer_type_expr(tokens, import_list, key_close + 1, limit)?;
+        if value.container != Container::None {
+            return None;
+        }
+        return Some((
+            TypeRefOwned {
+                pkg: value.pkg,
+                name: value.name,
+                ptr: value.ptr,
+                container: Container::Map,
+            },
+            end,
+        ));
+    }
     if i >= limit || tokens[i].kind != TokenKind::Ident {
         return None;
     }
@@ -901,24 +1015,15 @@ fn infer_type_expr(
         if end < limit && tokens[end].kind == TokenKind::LBracket {
             end = matching_close(tokens, end, TokenKind::LBracket, TokenKind::RBracket)?;
         }
-        return Some((
-            TypeRefOwned { pkg: path.to_string(), name: second.to_string(), ptr },
-            end,
-        ));
+        return Some((TypeRefOwned::named(path, second, ptr), end));
     }
     if is_builtin_type(first) {
-        return Some((
-            TypeRefOwned { pkg: "builtin".to_string(), name: first.to_string(), ptr },
-            i + 1,
-        ));
+        return Some((TypeRefOwned::named("builtin", first, ptr), i + 1));
     }
     for import in import_list.iter().filter(|import| import.alias == ".") {
         if let Some(entry) = data::find(&import.path, "", first) {
             if entry.kind == Kind::Type {
-                return Some((
-                    TypeRefOwned { pkg: import.path.clone(), name: first.to_string(), ptr },
-                    i + 1,
-                ));
+                return Some((TypeRefOwned::named(&import.path, first, ptr), i + 1));
             }
         }
     }
@@ -1187,11 +1292,7 @@ fn result_type(reference: &data::TypeRef) -> Option<TypeRefOwned> {
     if reference.pkg.is_empty() && reference.name.is_empty() {
         return None;
     }
-    Some(TypeRefOwned {
-        pkg: reference.pkg.to_string(),
-        name: reference.name.to_string(),
-        ptr: reference.ptr,
-    })
+    Some(TypeRefOwned::named(reference.pkg, reference.name, reference.ptr))
 }
 
 fn is_builtin_type(name: &str) -> bool {
@@ -1522,6 +1623,38 @@ mod tests {
     }
 
     #[test]
+    fn resolves_indexed_container_fields() {
+        assert_eq!(
+            key("import \"crypto/x509\"\nfunc f(cert *x509.Certificate) { _ = cert.Extensions[0].Id }", "Id"),
+            Some("crypto/x509/pkix|Extension|Id")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(rows []http.Cookie) { _ = rows[0].Name }", "Name"),
+            Some("net/http|Cookie|Name")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(m map[string]http.Cookie) { _ = m[\"x\"].Name }", "Name"),
+            Some("net/http|Cookie|Name")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(rows []*http.Cookie) { _ = rows[0].Name }", "Name"),
+            Some("net/http|Cookie|Name")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f(rows [2]http.Cookie) { _ = rows[0].Name }", "Name"),
+            Some("net/http|Cookie|Name")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f() { rows := []http.Cookie{}; _ = rows[0].Name }", "Name"),
+            Some("net/http|Cookie|Name")
+        );
+        assert_eq!(
+            key("import \"net/http\"\nfunc f() { m := map[string]http.Cookie{}; _ = m[\"x\"].Name }", "Name"),
+            Some("net/http|Cookie|Name")
+        );
+    }
+
+    #[test]
     fn resolves_composite_literal_field_names() {
         assert_eq!(
             key("import \"net/http\"\nvar _ = http.Response{StatusCode: 200}", "StatusCode"),
@@ -1542,10 +1675,14 @@ mod tests {
     }
 
     #[test]
-    fn resolves_promoted_embedded_fields() {
+    fn resolves_promoted_embedded_fields_and_methods() {
         assert_eq!(
             key("import \"archive/zip\"\nfunc f(file *zip.File) { _ = file.Name }", "Name"),
             Some("archive/zip|File|Name")
+        );
+        assert_eq!(
+            key("import \"archive/zip\"\nfunc f(file *zip.File) { _ = file.ModTime }", "ModTime"),
+            Some("archive/zip|File|ModTime")
         );
     }
 

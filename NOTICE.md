@@ -12,6 +12,7 @@
 
 - 本项目代码：MIT（见 `LICENSE`）。
 - OpenIDEA Plugin SDK（`openidea-plugin`，tag v0.1.59）：Apache-2.0；随 `dist/plugin.wasm` 分发，全文见 `third_party/openidea-sdk/LICENSE`。
+- 其他 Rust 依赖（如 `toml`、`serde`、`winnow`）：按其 MIT / Apache-2.0 许可分发。
 - 中文文档数据：BSD-3-Clause，Copyright 2009 The Go Authors。全文如下。
 
 ```
@@ -46,4 +47,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## 参考
 
-- `XY-JX/chinese-php-document-openidea`（MIT）：PHP 中文文档插件的交互参考。
+- `XY-JX/chinese-php-document-openidea`（MIT）：PHP 中文文档插件的交互参考；项目设置同步逻辑改编自该项目的 `settings_sync`。

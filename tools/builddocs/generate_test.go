@@ -48,7 +48,8 @@ func TestGenerateRust(t *testing.T) {
 
 	for _, want := range []string{
 		"// @generated",
-		"use super::{Entry, Kind, TypeRef};",
+		"use super::{Container, Entry, Kind, TypeRef};",
+		`container: Container::None`,
 		"pub static ENTRIES: &[Entry]",
 		`pub const GO_VERSION: &str = "go1.27.1";`,
 		`pub const SOURCE_COMMIT: &str = "abc123";`,

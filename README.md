@@ -1,6 +1,6 @@
 # Go 中文文档 · OpenIDEA 插件
 
-在 OpenIDEA 中写 Go 时，把 Go 标准库符号的离线中文文档追加到 gopls 英文悬浮下方。零 capability、不联网、不读项目文件。
+在 OpenIDEA 中写 Go 时，把 Go 标准库符号的离线中文文档追加到 gopls 英文悬浮下方；也可以只显示中文文档（隐藏 gopls 悬浮，未收录内容回退英文/源码）。不联网。
 
 ## 功能
 
@@ -9,24 +9,40 @@
 - 支持包级符号、方法、接口方法与内嵌接口、类型断言、泛型类型。
 - 悬停包名（如 `http.Get` 的 `http`）或 import 路径字符串显示包级中文概览。
 - 悬停结构体字段（如 `resp.StatusCode`、`http.DefaultClient.Timeout`）显示字段中文说明。
-- 支持链式字段方法（`resp.Body.Close`、`req.URL.Path`）、复合字面量字段名（`http.Response{StatusCode: ...}`）、内嵌 struct 字段提升和单类型 type switch。
+- 支持链式字段方法（`resp.Body.Close`、`req.URL.Path`）、复合字面量字段名（`http.Response{StatusCode: ...}`）、内嵌 struct 字段/方法提升、单类型 type switch，以及索引/切片/map 字段（`rows[0].Field`、`m[k].Field`）。
+- 可选择隐藏 gopls 悬浮，只显示中文文档；未收录/本地/第三方符号回退到 gopls 的英文原文或项目源码注释。
 - 卡片包含签名、中文正文、示例、pkg.go.dev 原文链接和社区译本署名。
 - 字符串、注释、raw string 内不触发；超过 2 MiB 的文档不处理。
 
-## 新功能（0.1.7）
+## 新功能（0.1.8）
 
-- 包名/import 路径悬浮、结构体字段悬浮
-- 链式字段方法、复合字面量字段名、内嵌字段提升、单类型 type switch
-- “隐藏无中文说明的卡片”设置（默认关闭）
+- “只显示中文文档”开关（支持项目级覆盖）
+- 内嵌方法提升、索引/切片/map 字段
+- 未收录/本地/第三方符号回退到 gopls 英文或项目源码注释
+- 新增 `project.read`、`events`、`code.semantics` 权限；`project.write` 可选
 
 ## 设置
 
-**设置 › 插件 › Go 中文文档** 提供 **隐藏无中文说明的卡片** 开关（默认关闭）。开启后，只有签名和链接、没有中文正文的符号不再显示中文卡片。
+**设置 › 插件 › Go 中文文档** 提供：
+
+- **隐藏无中文说明的卡片**（默认关闭）：只有签名和链接、没有中文正文的符号不再显示中文卡片。
+- **只显示中文文档**（默认关闭，支持“此项目”覆盖）：把 `hover` 从项目 `.openidea/settings.toml` 的 `[languageServers.gopls] features` 中移除，并弹窗引导重新打开项目；关闭后恢复。标准库和内置符号有中文时显示中文卡片；未收录译文的标准库符号显示 gopls 英文悬浮；项目内的类型、函数、方法和变量显示 gopls 读取的源码定义与注释。
+
+## 权限
+
+| 能力 | 必需 | 用途 |
+| --- | --- | --- |
+| `project.read` | 是 | 读取项目 `.openidea/settings.toml`，以及源码/符号回退 |
+| `events` | 是 | 订阅 `settings-changed`，同步开关 |
+| `code.semantics` | 是 | `lsp_hover_info`，读取 gopls 的英文/项目源码悬浮；项目需受信任 |
+| `project.write` | 否 | 仅写项目 `.openidea/settings.toml`；拒绝时开关降级为提示 |
+
+插件不访问网络；除上述项目设置与 gopls 悬浮外，不读取文件。
 
 ## 安装
 
 从 `.oiplugin` 安装：**设置 › 插件 › 从插件包文件安装…**，选择
-`woshijxh.go-chinese-document-0.1.7.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
+`woshijxh.go-chinese-document-0.1.8.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
 
 ## 开发
 
@@ -82,8 +98,9 @@ openidea-plugin link
 
 ## 已知限制
 
-- 不覆盖第三方库、项目自有代码和 `go` 命令文档。
-- 索引/map 结果上的字段、函数调用结果上的字段、内嵌 struct 的方法提升、多类型 `case` 和 `default` 的 type switch 不保证。
+- 不提供第三方库、项目自有代码和 `go` 命令文档的中文翻译；隐藏 gopls 悬浮时这些符号回退到 gopls 的英文/源码悬浮。
+- 嵌套容器（`[][]T`、`map[K][]T`）、函数调用结果上的字段、多类型 `case` 和 `default` 的 type switch 不保证。
+- “只显示中文文档”需要项目受信任并授予 `code.semantics`；未受信任时回退为空。
 - 快照之后新增的 API 没有中文；gopls 英文仍正常显示。
 - 接收者推断是启发式；解析不出时返回空，不猜测。
 
