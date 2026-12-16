@@ -173,6 +173,8 @@ fn pack(args: &[String]) -> Result<(), String> {
         "third_party/openidea-sdk/LICENSE",
         "third_party/gin/LICENSE",
         "third_party/gorm/LICENSE",
+        "third_party/laravel-go/LICENSE.md",
+        "third_party/goravel/LICENSE",
     ] {
         let path = PathBuf::from(license);
         if dir.join(&path).is_file() {

@@ -90,6 +90,19 @@ mod tests {
     }
 
     #[test]
+    fn finds_framework_symbols() {
+        let laravel = find("go.laravel.com", "", "New").expect("missing laravel.New");
+        assert!(laravel.doc.contains("构建"), "doc: {}", laravel.doc);
+        let goravel = find(
+            "github.com/goravel/framework/contracts/http",
+            "ContextRequest",
+            "Abort",
+        )
+        .expect("missing Goravel ContextRequest.Abort");
+        assert!(goravel.doc.contains("请求"), "doc: {}", goravel.doc);
+    }
+
+    #[test]
     fn unknown_symbols_return_none() {
         assert!(find("fmt", "", "NoSuchSymbol").is_none());
         assert!(builtin("no-such-builtin").is_none());

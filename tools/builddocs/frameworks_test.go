@@ -27,6 +27,12 @@ func TestFrameworkSnapshot(t *testing.T) {
 		}
 		byKey[e.Key] = e
 	}
+	for key := range byKey {
+		if strings.Contains(key, "github.com/goravel/framework/mocks") ||
+			strings.HasPrefix(key, "github.com/goravel/framework/tests|") {
+			t.Errorf("Goravel generated/test package should be excluded: %s", key)
+		}
+	}
 	for _, key := range []string{
 		"github.com/gin-gonic/gin||Default",
 		"github.com/gin-gonic/gin||New",
@@ -36,6 +42,10 @@ func TestFrameworkSnapshot(t *testing.T) {
 		"gorm.io/gorm|DB|Create",
 		"gorm.io/gorm|DB|Where",
 		"gorm.io/gorm|DB|First",
+		"go.laravel.com||New",
+		"go.laravel.com|App|Run",
+		"github.com/goravel/framework/foundation||NewApplication",
+		"github.com/goravel/framework/facades||DB",
 	} {
 		entry, ok := byKey[key]
 		if !ok {

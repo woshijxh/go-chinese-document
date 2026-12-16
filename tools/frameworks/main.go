@@ -66,12 +66,14 @@ func main() {
 	version := flag.String("version", "", "pinned version")
 	license := flag.String("license", "MIT", "source license")
 	repo := flag.String("repo", "", "source repository URL")
+	exclude := flag.String("exclude", "", "comma-separated package directories to skip, relative to -root")
 	out := flag.String("out", "", "JSON output")
 	flag.Parse()
 	if *root == "" || *module == "" || *out == "" {
-		fmt.Fprintln(os.Stderr, "usage: frameworks -root DIR -module PATH -version V -repo URL -out FILE")
+		fmt.Fprintln(os.Stderr, "usage: frameworks -root DIR -module PATH -version V -repo URL [-exclude DIRS] -out FILE")
 		os.Exit(2)
 	}
+	excludes := splitExcludes(*exclude)
 
 	data := PackageData{Module: *module, Version: *version, License: *license, Source: *repo}
 	err := filepath.WalkDir(*root, func(path string, d os.DirEntry, err error) error {
@@ -80,7 +82,7 @@ func main() {
 		}
 		rel, _ := filepath.Rel(*root, path)
 		rel = filepath.ToSlash(rel)
-		if skipDir(rel) {
+		if skipDir(rel) || skippedBy(rel, excludes) {
 			return filepath.SkipDir
 		}
 		if rel == "." {
@@ -126,6 +128,27 @@ func main() {
 		total += len(p.Entries)
 	}
 	fmt.Printf("packages=%d entries=%d bytes=%d\n", len(data.Packages), total, len(raw))
+}
+
+func splitExcludes(value string) []string {
+	var out []string
+	for _, item := range strings.Split(value, ",") {
+		item = strings.Trim(strings.TrimSpace(item), "/")
+		if item != "" {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+func skippedBy(rel string, excludes []string) bool {
+	rel = filepath.ToSlash(rel)
+	for _, exclude := range excludes {
+		if rel == exclude || strings.HasPrefix(rel, exclude+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 func skipDir(rel string) bool {

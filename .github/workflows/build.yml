@@ -43,7 +43,7 @@ jobs:
           id=$(sed -n 's/^id = "\(.*\)"/\1/p' plugin.toml | head -1)
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -1)
           zip -q "${id}-${version}.oiplugin" \
-            plugin.toml dist/plugin.wasm icon.svg settings.schema.json LICENSE NOTICE.md README.md third_party/openidea-sdk/LICENSE third_party/gin/LICENSE third_party/gorm/LICENSE
+            plugin.toml dist/plugin.wasm icon.svg settings.schema.json LICENSE NOTICE.md README.md third_party/openidea-sdk/LICENSE third_party/gin/LICENSE third_party/gorm/LICENSE third_party/laravel-go/LICENSE.md third_party/goravel/LICENSE
 
       - name: Checksums
         run: sha256sum *.oiplugin > SHA256SUMS
