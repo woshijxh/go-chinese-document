@@ -32,6 +32,7 @@ func GenerateRust(entries []Entry, goVersion, sourceCommit string) string {
 		fmt.Fprintf(&b, "        var_type: %s,\n", rustOptionalTypeRef(e.VarType))
 		fmt.Fprintf(&b, "        container: %s,\n", rustContainer(e.Container))
 		fmt.Fprintf(&b, "        url: %s,\n", rustQuote(e.URL))
+		fmt.Fprintf(&b, "        license: %s,\n", rustQuote(e.License))
 		b.WriteString("    },\n")
 	}
 	b.WriteString("];\n")

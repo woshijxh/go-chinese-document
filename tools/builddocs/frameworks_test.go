@@ -80,6 +80,7 @@ func TestLoadFrameworks(t *testing.T) {
   "packages": [
     {
       "pkg": "example.com/fw",
+      "name": "fw",
       "package_doc": "示例框架。",
       "entries": [
         {
@@ -124,12 +125,53 @@ func TestLoadFrameworks(t *testing.T) {
 	if !strings.Contains(pkg.Doc, "快照") {
 		t.Fatalf("package doc = %q", pkg.Doc)
 	}
+	if pkg.Name != "fw" || pkg.License != "MIT" {
+		t.Fatalf("package name/license = %q/%q", pkg.Name, pkg.License)
+	}
 	fn := byKey["example.com/fw||New"]
 	if fn.Kind != KindFunc || len(fn.Results) != 1 || fn.Results[0] != (TypeRef{"example.com/fw", "App", true}) {
 		t.Fatalf("func entry = %#v", fn)
 	}
+	if fn.License != "MIT" {
+		t.Fatalf("func license = %q", fn.License)
+	}
 	field := byKey["example.com/fw|App|Name"]
 	if field.Kind != KindField || field.Container != ContainerSlice || field.VarType == nil || *field.VarType != (TypeRef{"builtin", "string", false}) {
 		t.Fatalf("field entry = %#v", field)
+	}
+}
+
+func TestLoadFrameworksMissingPackageNameOrLicense(t *testing.T) {
+	dir := t.TempDir()
+	data := `{
+  "module": "example.com/legacy",
+  "version": "v0.1.0",
+  "packages": [
+    {
+      "pkg": "example.com/legacy",
+      "package_doc": "旧框架。",
+      "entries": [
+        {"key": "", "kind": "func", "name": "New", "sig": "func New()", "doc": "创建。", "url": ""}
+      ]
+    }
+  ]
+}`
+	if err := os.WriteFile(filepath.Join(dir, "legacy.json"), []byte(data), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := loadFrameworks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 2 {
+		t.Fatalf("entries = %d, want 2", len(entries))
+	}
+	for _, e := range entries {
+		if e.License != "" {
+			t.Fatalf("legacy entry = %#v, want empty license", e)
+		}
+		if e.Kind == KindPackage && e.Name != "" {
+			t.Fatalf("legacy package entry = %#v, want empty name", e)
+		}
 	}
 }
