@@ -1,8 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
@@ -172,6 +174,81 @@ func TestLoadFrameworksMissingPackageNameOrLicense(t *testing.T) {
 		}
 		if e.Kind == KindPackage && e.Name != "" {
 			t.Fatalf("legacy package entry = %#v, want empty name", e)
+		}
+	}
+}
+
+func loadFrameworkFile(t *testing.T, path string) frameworkData {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var data frameworkData
+	if err := json.Unmarshal(raw, &data); err != nil {
+		t.Fatalf("%s: %v", path, err)
+	}
+	return data
+}
+
+func TestFrameworkData(t *testing.T) {
+	enDir := filepath.Join("..", "..", "frameworks", "en")
+	zhDir := filepath.Join("..", "..", "frameworks", "zh")
+	legacy := map[string]bool{
+		"gin.json": true, "gorm.json": true, "laravel-go.json": true, "goravel.json": true,
+	}
+	files, err := os.ReadDir(enDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range files {
+		if file.IsDir() || !strings.HasSuffix(file.Name(), ".json") {
+			continue
+		}
+		enPath := filepath.Join(enDir, file.Name())
+		zhPath := filepath.Join(zhDir, file.Name())
+		en := loadFrameworkFile(t, enPath)
+		if _, err := os.Stat(zhPath); os.IsNotExist(err) {
+			continue
+		}
+		zh := loadFrameworkFile(t, zhPath)
+		if en.Module == "" || en.Version == "" || en.License == "" || en.Source == "" {
+			t.Errorf("%s: incomplete snapshot metadata: %+v", file.Name(), en)
+		}
+		if zh.Module != en.Module || zh.Version != en.Version || zh.License != en.License || zh.Source != en.Source {
+			t.Errorf("%s: zh snapshot metadata differs from en", file.Name())
+		}
+		if len(zh.Packages) != len(en.Packages) {
+			t.Errorf("%s: zh packages = %d, en = %d", file.Name(), len(zh.Packages), len(en.Packages))
+			continue
+		}
+		for i, ep := range en.Packages {
+			zp := zh.Packages[i]
+			if zp.Pkg != ep.Pkg || zp.Name != ep.Name {
+				t.Errorf("%s package %d: zh pkg/name = %q/%q, en = %q/%q", file.Name(), i, zp.Pkg, zp.Name, ep.Pkg, ep.Name)
+			}
+			if !legacy[file.Name()] && zp.Name == "" {
+				t.Errorf("%s package %s: empty declared package name", file.Name(), zp.Pkg)
+			}
+			if strings.TrimSpace(zp.PackageDoc) == "" || !containsCJK(zp.PackageDoc) {
+				t.Errorf("%s package %s: package_doc is not Chinese: %q", file.Name(), zp.Pkg, zp.PackageDoc)
+			}
+			if len(zp.Entries) != len(ep.Entries) {
+				t.Errorf("%s package %s: zh entries = %d, en = %d", file.Name(), zp.Pkg, len(zp.Entries), len(ep.Entries))
+				continue
+			}
+			for j, ee := range ep.Entries {
+				ze := zp.Entries[j]
+				if ze.Key != ee.Key || ze.Kind != ee.Kind || ze.Recv != ee.Recv || ze.Name != ee.Name ||
+					ze.Sig != ee.Sig || ze.URL != ee.URL || ze.Container != ee.Container ||
+					ze.Embedded != ee.Embedded || !reflect.DeepEqual(ze.Results, ee.Results) ||
+					!reflect.DeepEqual(ze.VarType, ee.VarType) {
+					t.Errorf("%s package %s entry %d: structure differs:\n en=%+v\n zh=%+v", file.Name(), ep.Pkg, j, ee, ze)
+				}
+				if ze.Doc != "" && !containsCJK(ze.Doc) {
+					t.Errorf("%s package %s key %s: doc is not Chinese: %q", file.Name(), ep.Pkg, ze.Key, ze.Doc)
+				}
+			}
 		}
 	}
 }
