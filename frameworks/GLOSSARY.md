@@ -318,6 +318,41 @@ Use the terms in the official `goravel/docs` `zh_CN` guide:
 | server | 服务端 |
 | error handling | 错误处理 |
 
+## Beego
+
+| English | Chinese |
+| --- | --- |
+| controller | 控制器 |
+| router | 路由器 |
+| route | 路由 |
+| handler | 处理器 |
+| middleware | 中间件 |
+| filter | 过滤器 |
+| context | 上下文 |
+| namespace | 命名空间 |
+| group | 分组 |
+| ORM | ORM |
+| object-relational mapping | 对象关系映射 |
+| model | 模型 |
+| query set / queryset | 查询集 |
+| query builder | 查询构建器 |
+| field | 字段 |
+| migration | 迁移 |
+| session | 会话 |
+| cache | 缓存 |
+| config | 配置 |
+| logger / log | 日志记录器 / 日志 |
+| task | 任务 |
+| cron | 定时任务 |
+| template | 模板 |
+| static files | 静态文件 |
+| request | 请求 |
+| response | 响应 |
+| parameter | 参数 |
+| admin | 后台管理 |
+| tree | 树 |
+| node | 节点 |
+
 ## General
 
 - Keep `Deprecated:` as `已弃用：`.
