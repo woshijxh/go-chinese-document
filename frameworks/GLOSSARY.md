@@ -353,6 +353,44 @@ Use the terms in the official `goravel/docs` `zh_CN` guide:
 | tree | 树 |
 | node | 节点 |
 
+## pgx
+
+| English | Chinese |
+| --- | --- |
+| connection | 连接 |
+| connection pool / pool | 连接池 |
+| acquire | 获取 |
+| release | 释放 |
+| transaction | 事务 |
+| query | 查询 |
+| exec | 执行 |
+| row / rows | 行 |
+| scan | 扫描 |
+| batch | 批处理 |
+| prepared statement | 预处理语句 |
+| statement cache | 语句缓存 |
+| notice | 通知 |
+| notification | 通知 |
+| copy | 复制 |
+| type | 类型 |
+| codec | 编解码器 |
+| encode / decode | 编码 / 解码 |
+| OID | OID |
+| array | 数组 |
+| composite type | 复合类型 |
+| range | 范围 |
+| multirange | 多重范围 |
+| numeric | 数值 |
+| connector | 连接器 |
+| config | 配置 |
+| simple protocol | 简单协议 |
+| extended protocol | 扩展协议 |
+| PostgreSQL | PostgreSQL |
+| server | 服务端 |
+| client | 客户端 |
+| parameter | 参数 |
+| error handling | 错误处理 |
+
 ## General
 
 - Keep `Deprecated:` as `已弃用：`.
