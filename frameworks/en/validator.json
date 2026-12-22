@@ -1,0 +1,2298 @@
+{
+  "module": "github.com/go-playground/validator/v10",
+  "version": "v10.30.6",
+  "license": "MIT",
+  "source": "https://github.com/go-playground/validator",
+  "packages": [
+    {
+      "pkg": "github.com/go-playground/validator/v10",
+      "name": "validator",
+      "package_doc": "Package validator implements value validations for structs and individual fields\nbased on tags.\n\nIt can also handle Cross-Field and Cross-Struct validation for nested structs\nand has the ability to dive into arrays and maps of any type.\n\nsee more examples https://github.com/go-playground/validator/tree/master/_examples\n\n# Singleton\n\nValidator is designed to be thread-safe and used as a singleton instance.\nIt caches information about your struct and validations,\nin essence only parsing your validation tags once per struct type.\nUsing multiple instances neglects the benefit of caching.\nThe not thread-safe functions are explicitly marked as such in the documentation.\n\n# Validation Functions Return Type error\n\nDoing things this way is actually the way the standard library does, see the\nfile.Open method here:\n\n\thttps://golang.org/pkg/os/#Open.\n\nThe authors return type \"error\" to avoid the issue discussed in the following,\nwhere err is always != nil:\n\n\thttp://stackoverflow.com/a/29138676/3158232\n\thttps://github.com/go-playground/validator/issues/134\n\nValidator only InvalidValidationError for bad validation input, nil or\nValidationErrors as type error; so, in your code all you need to do is check\nif the error returned is not nil, and if it's not check if error is\nInvalidValidationError ( if necessary, most of the time it isn't ) type cast\nit to type ValidationErrors like so err.(validator.ValidationErrors).\n\n# Custom Validation Functions\n\nCustom Validation functions can be added. Example:\n\n\t// Structure\n\tfunc customFunc(fl validator.FieldLevel) bool {\n\n\t\tif fl.Field().String() == \"invalid\" {\n\t\t\treturn false\n\t\t}\n\n\t\treturn true\n\t}\n\n\tvalidate.RegisterValidation(\"custom tag name\", customFunc)\n\t// NOTES: using the same tag name as an existing function\n\t//        will overwrite the existing one\n\n# Valuer Interface\n\nCustom types can implement the Valuer interface to return the value that should\nbe validated. This is useful when a type wraps another value and you want\nvalidation to run against the unwrapped value.\n\n\ttype Nullable[T any] struct {\n\t\tData T\n\t}\n\n\tfunc (n Nullable[T]) ValidatorValue() any {\n\t\treturn n.Data\n\t}\n\n\ttype Config struct {\n\t\tName string `validate:\"required\"`\n\t}\n\n\ttype Record struct {\n\t\tConfig Nullable[Config] `validate:\"required\"`\n\t}\n\n\tr := Record{\n\t\tConfig: Nullable[Config]{\n\t\t\tData: Config{Name: \"validator\"},\n\t\t},\n\t}\n\n\terr := validate.Struct(r)\n\nThe library also supports types like sql/driver.Valuer using\nRegisterCustomTypeFunc. See _examples/valuer/main.go and\n_examples/custom/main.go for both approaches.\n\n# Cross-Field Validation\n\nCross-Field Validation can be done via the following tags:\n  - eqfield\n  - nefield\n  - gtfield\n  - gtefield\n  - ltfield\n  - ltefield\n  - eqcsfield\n  - necsfield\n  - gtcsfield\n  - gtecsfield\n  - ltcsfield\n  - ltecsfield\n\nIf, however, some custom cross-field validation is required, it can be done\nusing a custom validation.\n\nWhy not just have cross-fields validation tags (i.e. only eqcsfield and not\neqfield)?\n\nThe reason is efficiency. If you want to check a field within the same struct\n\"eqfield\" only has to find the field on the same struct (1 level). But, if we\nused \"eqcsfield\" it could be multiple levels down. Example:\n\n\ttype Inner struct {\n\t\tStartDate time.Time\n\t}\n\n\ttype Outer struct {\n\t\tInnerStructField *Inner\n\t\tCreatedAt time.Time      `validate:\"ltecsfield=InnerStructField.StartDate\"`\n\t}\n\n\tnow := time.Now()\n\n\tinner := \u0026Inner{\n\t\tStartDate: now,\n\t}\n\n\touter := \u0026Outer{\n\t\tInnerStructField: inner,\n\t\tCreatedAt: now,\n\t}\n\n\terrs := validate.Struct(outer)\n\n\t// NOTE: when calling validate.Struct(val) topStruct will be the top level struct passed\n\t//       into the function\n\t//       when calling validate.VarWithValue(val, field, tag) val will be\n\t//       whatever you pass, struct, field...\n\t//       when calling validate.Var(field, tag) val will be the field itself\n\n# Multiple Validators\n\nMultiple validators on a field will process in the order defined. Example:\n\n\ttype Test struct {\n\t\tField `validate:\"max=10,min=1\"`\n\t}\n\n\t// max will be checked then min\n\nBad Validator definitions are not handled by the library. Example:\n\n\ttype Test struct {\n\t\tField `validate:\"min=10,max=0\"`\n\t}\n\n\t// this definition of min max will never succeed\n\n# Using Validator Tags\n\nBaked In Cross-Field validation only compares fields on the same struct.\nIf Cross-Field + Cross-Struct validation is needed you should implement your\nown custom validator.\n\nComma (\",\") is the default separator of validation tags. If you wish to\nhave a comma included within the parameter (i.e. excludesall=,) you will need to\nuse the UTF-8 hex representation 0x2C, which is replaced in the code as a comma,\nso the above will become excludesall=0x2C.\n\n\ttype Test struct {\n\t\tField `validate:\"excludesall=,\"`    // BAD! Do not include a comma.\n\t\tField `validate:\"excludesall=0x2C\"` // GOOD! Use the UTF-8 hex representation.\n\t}\n\nPipe (\"|\") is the 'or' validation tags deparator. If you wish to\nhave a pipe included within the parameter i.e. excludesall=| you will need to\nuse the UTF-8 hex representation 0x7C, which is replaced in the code as a pipe,\nso the above will become excludesall=0x7C\n\n\ttype Test struct {\n\t\tField `validate:\"excludesall=|\"`    // BAD! Do not include a pipe!\n\t\tField `validate:\"excludesall=0x7C\"` // GOOD! Use the UTF-8 hex representation.\n\t}\n\n# Build tags\n\nThe library provides a build tag for build size optimizations. If you are not using\n`validateFn` you can add the `validator_novalidatefn` build tag to enabled better dead\ncode elimination. With this build tag, any usage of `validateFn` tags will panic.\n\n# Baked In Validators and Tags\n\nHere is a list of the current built in validators:\n\n# Skip Field\n\nTells the validation to skip this struct field; this is particularly\nhandy in ignoring embedded structs from being validated. (Usage: -)\n\n\tUsage: -\n\n# Or Operator\n\nThis is the 'or' operator allowing multiple validators to be used and\naccepted. (Usage: rgb|rgba) \u003c-- this would allow either rgb or rgba\ncolors to be accepted. This can also be combined with 'and' for example\n( Usage: omitempty,rgb|rgba)\n\n\tUsage: |\n\n# StructOnly\n\nWhen a field that is a nested struct is encountered, and contains this flag\nany validation on the nested struct will be run, but none of the nested\nstruct fields will be validated. This is useful if inside of your program\nyou know the struct will be valid, but need to verify it has been assigned.\nNOTE: only \"required\" and \"omitempty\" can be used on a struct itself.\n\n\tUsage: structonly\n\n# NoStructLevel\n\nSame as structonly tag except that any struct level validations will not run.\n\n\tUsage: nostructlevel\n\n# Omit Empty\n\nAllows conditional validation, for example, if a field is not set with\na value (Determined by the \"required\" validator) then other validation\nsuch as min or max won't run, but if a value is set validation will run.\n\n\tUsage: omitempty\n\n# Omit Nil\n\nAllows to skip the validation if the value is nil (same as omitempty, but\nonly for the nil-values).\n\n\tUsage: omitnil\n\n# Omit Zero\n\nAllows to skip the validation if the value is a zero value.\nFor pointers, it checks if the pointer is nil or the underlying value is a zero value.\nFor slices and maps, it checks if the value is nil or empty.\nOtherwise, behaves the same as omitempty.\n\n\tUsage: omitzero\n\n# Dive\n\nThis tells the validator to dive into a slice, array or map and validate that\nlevel of the slice, array or map with the validation tags that follow.\nMultidimensional nesting is also supported, each level you wish to dive will\nrequire another dive tag. dive has some sub-tags, 'keys' \u0026 'endkeys', please see\nthe Keys \u0026 EndKeys section just below.\n\n\tUsage: dive\n\nExample #1\n\n\t[][]string with validation tag \"gt=0,dive,len=1,dive,required\"\n\t// gt=0 will be applied to []\n\t// len=1 will be applied to []string\n\t// required will be applied to string\n\nExample #2\n\n\t[][]string with validation tag \"gt=0,dive,dive,required\"\n\t// gt=0 will be applied to []\n\t// []string will be spared validation\n\t// required will be applied to string\n\nKeys \u0026 EndKeys\n\nThese are to be used together directly after the dive tag and tells the validator\nthat anything between 'keys' and 'endkeys' applies to the keys of a map and not the\nvalues; think of it like the 'dive' tag, but for map keys instead of values.\nMultidimensional nesting is also supported, each level you wish to validate will\nrequire another 'keys' and 'endkeys' tag. These tags are only valid for maps.\n\n\tUsage: dive,keys,othertagvalidation(s),endkeys,valuevalidationtags\n\nExample #1\n\n\tmap[string]string with validation tag \"gt=0,dive,keys,eq=1|eq=2,endkeys,required\"\n\t// gt=0 will be applied to the map itself\n\t// eq=1|eq=2 will be applied to the map keys\n\t// required will be applied to map values\n\nExample #2\n\n\tmap[[2]string]string with validation tag \"gt=0,dive,keys,dive,eq=1|eq=2,endkeys,required\"\n\t// gt=0 will be applied to the map itself\n\t// eq=1|eq=2 will be applied to each array element in the map keys\n\t// required will be applied to map values\n\n# Required\n\nThis validates that the value is not the data types default zero value.\nFor numbers ensures value is not zero. For strings ensures value is\nnot \"\". For booleans ensures value is not false. For slices, maps, pointers, interfaces, channels and functions\nensures the value is not nil. For structs ensures value is not the zero value when using WithRequiredStructEnabled.\n\n\tUsage: required\n\n# Required If\n\nThe field under validation must be present and not empty only if all\nthe other specified fields are equal to the value following the specified\nfield. For strings ensures value is not \"\". For slices, maps, pointers,\ninterfaces, channels and functions ensures the value is not nil. For structs ensures value is not the zero value.\nUsing the same field name multiple times in the parameters will result in a panic at runtime.\n\n\tUsage: required_if\n\nExamples:\n\n\t// require the field if the Field1 is equal to the parameter given:\n\tUsage: required_if=Field1 foobar\n\n\t// require the field if the Field1 and Field2 is equal to the value respectively:\n\tUsage: required_if=Field1 foo Field2 bar\n\n# Required Unless\n\nThe field under validation must be present and not empty unless all\nthe other specified fields are equal to the value following the specified\nfield. For strings ensures value is not \"\". For slices, maps, pointers,\ninterfaces, channels and functions ensures the value is not nil. For structs ensures value is not the zero value.\n\n\tUsage: required_unless\n\nExamples:\n\n\t// require the field unless the Field1 is equal to the parameter given:\n\tUsage: required_unless=Field1 foobar\n\n\t// require the field unless the Field1 and Field2 is equal to the value respectively:\n\tUsage: required_unless=Field1 foo Field2 bar\n\n# Required With\n\nThe field under validation must be present and not empty only if any\nof the other specified fields are present. For strings ensures value is\nnot \"\". For slices, maps, pointers, interfaces, channels and functions\nensures the value is not nil. For structs ensures value is not the zero value.\n\n\tUsage: required_with\n\nExamples:\n\n\t// require the field if the Field1 is present:\n\tUsage: required_with=Field1\n\n\t// require the field if the Field1 or Field2 is present:\n\tUsage: required_with=Field1 Field2\n\n# Required With All\n\nThe field under validation must be present and not empty only if all\nof the other specified fields are present. For strings ensures value is\nnot \"\". For slices, maps, pointers, interfaces, channels and functions\nensures the value is not nil. For structs ensures value is not the zero value.\n\n\tUsage: required_with_all\n\nExample:\n\n\t// require the field if the Field1 and Field2 is present:\n\tUsage: required_with_all=Field1 Field2\n\n# Required Without\n\nThe field under validation must be present and not empty only when any\nof the other specified fields are not present. For strings ensures value is\nnot \"\". For slices, maps, pointers, interfaces, channels and functions\nensures the value is not nil. For structs ensures value is not the zero value.\n\n\tUsage: required_without\n\nExamples:\n\n\t// require the field if the Field1 is not present:\n\tUsage: required_without=Field1\n\n\t// require the field if the Field1 or Field2 is not present:\n\tUsage: required_without=Field1 Field2\n\n# Required Without All\n\nThe field under validation must be present and not empty only when all\nof the other specified fields are not present. For strings ensures value is\nnot \"\". For slices, maps, pointers, interfaces, channels and functions\nensures the value is not nil. For structs ensures value is not the zero value.\n\n\tUsage: required_without_all\n\nExample:\n\n\t// require the field if the Field1 and Field2 is not present:\n\tUsage: required_without_all=Field1 Field2\n\n# Excluded If\n\nThe field under validation must not be present or not empty only if all\nthe other specified fields are equal to the value following the specified\nfield. For strings ensures value is not \"\". For slices, maps, pointers,\ninterfaces, channels and functions ensures the value is not nil. For structs ensures value is not the zero value.\n\n\tUsage: excluded_if\n\nExamples:\n\n\t// exclude the field if the Field1 is equal to the parameter given:\n\tUsage: excluded_if=Field1 foobar\n\n\t// exclude the field if the Field1 and Field2 is equal to the value respectively:\n\tUsage: excluded_if=Field1 foo Field2 bar\n\n# Excluded Unless\n\nThe field under validation must not be present or empty unless all\nthe other specified fields are equal to the value following the specified\nfield. For strings ensures value is not \"\". For slices, maps, pointers,\ninterfaces, channels and functions ensures the value is not nil. For structs ensures value is not the zero value.\n\n\tUsage: excluded_unless\n\nExamples:\n\n\t// exclude the field unless the Field1 is equal to the parameter given:\n\tUsage: excluded_unless=Field1 foobar\n\n\t// exclude the field unless the Field1 and Field2 is equal to the value respectively:\n\tUsage: excluded_unless=Field1 foo Field2 bar\n\n# Is Default\n\nThis validates that the value is the default value and is almost the\nopposite of required.\n\n\tUsage: isdefault\n\n# Length\n\nFor numbers, length will ensure that the value is\nequal to the parameter given. For strings, it checks that\nthe string length is exactly that number of characters. For slices,\narrays, and maps, validates the number of items.\n\nExample #1\n\n\tUsage: len=10\n\nExample #2 (time.Duration)\n\nFor time.Duration, len will ensure that the value is equal to the duration given\nin the parameter.\n\n\tUsage: len=1h30m\n\n# Maximum\n\nFor numbers, max will ensure that the value is\nless than or equal to the parameter given. For strings, it checks\nthat the string length is at most that number of characters. For\nslices, arrays, and maps, validates the number of items.\n\nExample #1\n\n\tUsage: max=10\n\nExample #2 (time.Duration)\n\nFor time.Duration, max will ensure that the value is less than or equal to the\nduration given in the parameter.\n\n\tUsage: max=1h30m\n\n# Minimum\n\nFor numbers, min will ensure that the value is\ngreater or equal to the parameter given. For strings, it checks that\nthe string length is at least that number of characters. For slices,\narrays, and maps, validates the number of items.\n\nExample #1\n\n\tUsage: min=10\n\nExample #2 (time.Duration)\n\nFor time.Duration, min will ensure that the value is greater than or equal to\nthe duration given in the parameter.\n\n\tUsage: min=1h30m\n\n# Equals\n\nFor strings \u0026 numbers, eq will ensure that the value is\nequal to the parameter given. For slices, arrays, and maps,\nvalidates the number of items.\n\nExample #1\n\n\tUsage: eq=10\n\nExample #2 (time.Duration)\n\nFor time.Duration, eq will ensure that the value is equal to the duration given\nin the parameter.\n\n\tUsage: eq=1h30m\n\n# Not Equal\n\nFor strings \u0026 numbers, ne will ensure that the value is not\nequal to the parameter given. For slices, arrays, and maps,\nvalidates the number of items.\n\nExample #1\n\n\tUsage: ne=10\n\nExample #2 (time.Duration)\n\nFor time.Duration, ne will ensure that the value is not equal to the duration\ngiven in the parameter.\n\n\tUsage: ne=1h30m\n\n# One Of\n\nFor strings, ints, and uints, oneof will ensure that the value\nis one of the values in the parameter.  The parameter should be\na list of values separated by whitespace. Values may be\nstrings or numbers. To match strings with spaces in them, include\nthe target string between single quotes. Kind of like an 'enum'.\n\n\tUsage: oneof=red green\n\t       oneof='red green' 'blue yellow'\n\t       oneof=5 7 9\n\n# One Of Case Insensitive\n\nWorks the same as oneof but is case insensitive and therefore only accepts strings.\n\n\tUsage: oneofci=red green\n\t       oneofci='red green' 'blue yellow'\n\n# None Of\n\nFor strings, ints, and uints, noneof will ensure that the value is not one of\nthe values in the parameter. The parameter should be a list of values separated by whitespace.\nValues may be strings or numbers. To inversely match strings with spaces in them, include the target string between single quotes.\nKind of like an 'enum'.\n\n\tUsage: noneof=red green\n\t       noneof='red green' 'blue yellow'\n\t\t   noneof=5 7 9\n\n# None Of Case Insensitive\nWorks the same as noneof but is case insensitive and therefore only accepts strings.\n\n\tUsage: noneofci=red green\n\t       noneofci='red green' 'blue yellow'\n\n# Greater Than\n\nFor numbers, this will ensure that the value is greater than the\nparameter given. For strings, it checks that the string length\nis greater than that number of characters. For slices, arrays\nand maps it validates the number of items.\n\nExample #1\n\n\tUsage: gt=10\n\nExample #2 (time.Time)\n\nFor time.Time ensures the time value is greater than time.Now.UTC().\n\n\tUsage: gt\n\nExample #3 (time.Duration)\n\nFor time.Duration, gt will ensure that the value is greater than the duration\ngiven in the parameter.\n\n\tUsage: gt=1h30m\n\n# Greater Than or Equal\n\nSame as 'min' above. Kept both to make terminology with 'len' easier.\n\nExample #1\n\n\tUsage: gte=10\n\nExample #2 (time.Time)\n\nFor time.Time ensures the time value is greater than or equal to time.Now.UTC().\n\n\tUsage: gte\n\nExample #3 (time.Duration)\n\nFor time.Duration, gte will ensure that the value is greater than or equal to\nthe duration given in the parameter.\n\n\tUsage: gte=1h30m\n\n# Less Than\n\nFor numbers, this will ensure that the value is less than the parameter given.\nFor strings, it checks that the string length is less than that number of\ncharacters. For slices, arrays, and maps it validates the number of items.\n\nExample #1\n\n\tUsage: lt=10\n\nExample #2 (time.Time)\n\nFor time.Time ensures the time value is less than time.Now.UTC().\n\n\tUsage: lt\n\nExample #3 (time.Duration)\n\nFor time.Duration, lt will ensure that the value is less than the duration given\nin the parameter.\n\n\tUsage: lt=1h30m\n\n# Less Than or Equal\n\nSame as 'max' above. Kept both to make terminology with 'len' easier.\n\nExample #1\n\n\tUsage: lte=10\n\nExample #2 (time.Time)\n\nFor time.Time ensures the time value is less than or equal to time.Now.UTC().\n\n\tUsage: lte\n\nExample #3 (time.Duration)\n\nFor time.Duration, lte will ensure that the value is less than or equal to the\nduration given in the parameter.\n\n\tUsage: lte=1h30m\n\n# Field Equals Another Field\n\nThis will validate the field value against another fields value either within\na struct or passed in field.\n\nExample #1:\n\n\t// Validation on Password field using:\n\tUsage: eqfield=ConfirmPassword\n\nExample #2:\n\n\t// Validating by field:\n\tvalidate.VarWithValue(password, confirmpassword, \"eqfield\")\n\nField Equals Another Field (relative)\n\nThis does the same as eqfield except that it validates the field provided relative\nto the top level struct.\n\n\tUsage: eqcsfield=InnerStructField.Field)\n\n# Field Does Not Equal Another Field\n\nThis will validate the field value against another fields value either within\na struct or passed in field.\n\nExamples:\n\n\t// Confirm two colors are not the same:\n\t//\n\t// Validation on Color field:\n\tUsage: nefield=Color2\n\n\t// Validating by field:\n\tvalidate.VarWithValue(color1, color2, \"nefield\")\n\nField Does Not Equal Another Field (relative)\n\nThis does the same as nefield except that it validates the field provided\nrelative to the top level struct.\n\n\tUsage: necsfield=InnerStructField.Field\n\n# Field Greater Than Another Field\n\nOnly valid for Numbers, time.Duration and time.Time types, this will validate\nthe field value against another fields value either within a struct or passed in\nfield. usage examples are for validation of a Start and End date:\n\nExample #1:\n\n\t// Validation on End field using:\n\tvalidate.Struct Usage(gtfield=Start)\n\nExample #2:\n\n\t// Validating by field:\n\tvalidate.VarWithValue(start, end, \"gtfield\")\n\n# Field Greater Than Another Relative Field\n\nThis does the same as gtfield except that it validates the field provided\nrelative to the top level struct.\n\n\tUsage: gtcsfield=InnerStructField.Field\n\n# Field Greater Than or Equal To Another Field\n\nOnly valid for Numbers, time.Duration and time.Time types, this will validate\nthe field value against another fields value either within a struct or passed in\nfield. usage examples are for validation of a Start and End date:\n\nExample #1:\n\n\t// Validation on End field using:\n\tvalidate.Struct Usage(gtefield=Start)\n\nExample #2:\n\n\t// Validating by field:\n\tvalidate.VarWithValue(start, end, \"gtefield\")\n\n# Field Greater Than or Equal To Another Relative Field\n\nThis does the same as gtefield except that it validates the field provided relative\nto the top level struct.\n\n\tUsage: gtecsfield=InnerStructField.Field\n\n# Less Than Another Field\n\nOnly valid for Numbers, time.Duration and time.Time types, this will validate\nthe field value against another fields value either within a struct or passed in\nfield. usage examples are for validation of a Start and End date:\n\nExample #1:\n\n\t// Validation on End field using:\n\tvalidate.Struct Usage(ltfield=Start)\n\nExample #2:\n\n\t// Validating by field:\n\tvalidate.VarWithValue(start, end, \"ltfield\")\n\n# Less Than Another Relative Field\n\nThis does the same as ltfield except that it validates the field provided relative\nto the top level struct.\n\n\tUsage: ltcsfield=InnerStructField.Field\n\n# Less Than or Equal To Another Field\n\nOnly valid for Numbers, time.Duration and time.Time types, this will validate\nthe field value against another fields value either within a struct or passed in\nfield. usage examples are for validation of a Start and End date:\n\nExample #1:\n\n\t// Validation on End field using:\n\tvalidate.Struct Usage(ltefield=Start)\n\nExample #2:\n\n\t// Validating by field:\n\tvalidate.VarWithValue(start, end, \"ltefield\")\n\n# Less Than or Equal To Another Relative Field\n\nThis does the same as ltefield except that it validates the field provided relative\nto the top level struct.\n\n\tUsage: ltecsfield=InnerStructField.Field\n\n# Field Contains Another Field\n\nThis does the same as contains except for struct fields. It should only be used\nwith string types. See the behavior of reflect.Value.String() for behavior on\nother types.\n\n\tUsage: fieldcontains=InnerStructField.Field\n\n# Field Excludes Another Field's Value\n\nThis validates that the current field's string value does not contain the\nstring value of the field named by the parameter. It should only be used with\nstring types. If the referenced field cannot be resolved, validation succeeds.\nSee the behavior of reflect.Value.String() for behavior on other types.\n\n\tUsage: fieldexcludes=InnerStructField.Field\n\n# Unique\n\nFor arrays \u0026 slices, unique will ensure that there are no duplicates.\nFor maps, unique will ensure that there are no duplicate values.\nFor slices of struct, unique will ensure that there are no duplicate values\nin a field of the struct specified via a parameter.\n\n\t// For arrays, slices, and maps:\n\tUsage: unique\n\n\t// For slices of struct:\n\tUsage: unique=field\n\n# ValidateFn\n\nThis validates that an object responds to a method that can return error or bool.\nBy default it expects an interface `Validate() error` and check that the method\ndoes not return an error. Other methods can be specified using two signatures:\nIf the method returns an error, it check if the return value is nil.\nIf the method returns a boolean, it checks if the value is true.\n\n\t// to use the default method Validate() error\n\tUsage: validateFn\n\n\t// to use the custom method IsValid() bool (or error)\n\tUsage: validateFn=IsValid\n\n# Alpha Only\n\nThis validates that a string value contains ASCII alpha characters only\n\n\tUsage: alpha\n\n# Alpha Space\n\nThis validates that a string value contains ASCII alpha characters and spaces only\n\n\tUsage: alphaspace\n\n# Alphanumeric\n\nThis validates that a string value contains ASCII alphanumeric characters only\n\n\tUsage: alphanum\n\n# Alphanumeric Space\n\nThis validates that a string value contains ASCII alphanumeric characters and spaces only\n\n\tUsage: alphanumspace\n\n# Alpha Unicode\n\nThis validates that a string value contains unicode alpha characters only\n\n\tUsage: alphaunicode\n\n# Alphanumeric Unicode\n\nThis validates that a string value contains unicode alphanumeric characters only\n\n\tUsage: alphanumunicode\n\n# Boolean\n\nThis validates that a string value can successfully be parsed into a boolean with strconv.ParseBool\n\n\tUsage: boolean\n\n# Number\n\nThis validates that a string value contains number values only.\nFor integers or float it returns true.\n\n\tUsage: number\n\n# Numeric\n\nThis validates that a string value contains a basic numeric value.\nbasic excludes exponents etc...\nfor integers or float it returns true.\n\n\tUsage: numeric\n\n# Hexadecimal String\n\nThis validates that a string value contains a valid hexadecimal.\n\n\tUsage: hexadecimal\n\n# Hexcolor String\n\nThis validates that a string value contains a valid hex color including\nhashtag (#)\n\n\tUsage: hexcolor\n\n# Lowercase String\n\nThis validates that a string value contains only lowercase characters. An empty string is not a valid lowercase string.\n\n\tUsage: lowercase\n\n# Uppercase String\n\nThis validates that a string value contains only uppercase characters. An empty string is not a valid uppercase string.\n\n\tUsage: uppercase\n\n# RGB String\n\nThis validates that a string value contains a valid rgb color\n\n\tUsage: rgb\n\n# RGBA String\n\nThis validates that a string value contains a valid rgba color\n\n\tUsage: rgba\n\n# HSL String\n\nThis validates that a string value contains a valid hsl color\n\n\tUsage: hsl\n\n# HSLA String\n\nThis validates that a string value contains a valid hsla color\n\n\tUsage: hsla\n\n# CMYK String\n\nThis validates that a string value contains a valid cmyk color\n\n\tUsage: cmyk\n\n# E.164 Phone Number String\n\nThis validates that a string value contains a valid E.164 Phone number\nhttps://en.wikipedia.org/wiki/E.164 (ex. +1123456789)\n\n\tUsage: e164\n\n# E-mail String\n\nThis validates that a string value contains a valid email\nThis may not conform to all possibilities of any rfc standard, but neither\ndoes any email provider accept all possibilities.\n\n\tUsage: email\n\n# JSON String\n\nThis validates that a string value is valid JSON\n\n\tUsage: json\n\n# JWT String\n\nThis validates that a string value is a valid JWT\n\n\tUsage: jwt\n\n# File\n\nThis validates that a string value contains a valid file path and that\nthe file exists on the machine.\nThis is done using os.Stat, which is a platform independent function.\n\n\tUsage: file\n\n# Image path\n\nThis validates that a string value contains a valid file path and that\nthe file exists on the machine and is an image.\nThis is done using os.Stat and github.com/gabriel-vasile/mimetype\n\n\tUsage: image\n\n# MIME type path\n\nThis validates that a string value contains a valid file path and that\nthe file exists on the machine and matches the provided MIME type in the\nform type/subtype or type/*.\nThis is done using os.Stat and github.com/gabriel-vasile/mimetype\n\n\tUsage: mimetype=image/png\n\tUsage: mimetype=image/*\n\n# File Path\n\nThis validates that a string value contains a valid file path but does not\nvalidate the existence of that file.\nThis is done using os.Stat, which is a platform independent function.\n\n\tUsage: filepath\n\n# URL String\n\nThis validates that a string value contains a valid url\nThis will accept any url the golang request uri accepts but must contain\na schema for example http:// or rtmp://\n\n\tUsage: url\n\n# URI String\n\nThis validates that a string value contains a valid uri\nThis will accept any uri the golang request uri accepts\n\n\tUsage: uri\n\n# Urn RFC 8141 String\n\nThis validataes that a string value contains a valid URN\naccording to the RFC 8141 spec.\n\n\tUsage: urn_rfc8141\n\n# Urn RFC 2141 String\n\nThis validates that a string value contains a valid URN\naccording to the RFC 2141 spec.\n\n\tUsage: urn_rfc2141\n\n# Base32 String\n\nThis validates that a string value contains a valid bas324 value.\nAlthough an empty string is valid base32 this will report an empty string\nas an error, if you wish to accept an empty string as valid you can use\nthis with the omitempty tag.\n\n\tUsage: base32\n\n# Base64 String\n\nThis validates that a string value contains a valid base64 value.\nAlthough an empty string is valid base64 this will report an empty string\nas an error, if you wish to accept an empty string as valid you can use\nthis with the omitempty tag.\n\n\tUsage: base64\n\n# Base64URL String\n\nThis validates that a string value contains a valid base64 URL safe value\naccording the RFC4648 spec.\nAlthough an empty string is a valid base64 URL safe value, this will report\nan empty string as an error, if you wish to accept an empty string as valid\nyou can use this with the omitempty tag.\n\n\tUsage: base64url\n\n# Base64RawURL String\n\nThis validates that a string value contains a valid base64 URL safe value,\nbut without = padding, according the RFC4648 spec, section 3.2.\nAlthough an empty string is a valid base64 URL safe value, this will report\nan empty string as an error, if you wish to accept an empty string as valid\nyou can use this with the omitempty tag.\n\n\tUsage: base64rawurl\n\n# Bitcoin Address\n\nThis validates that a string value contains a valid bitcoin address.\nThe format of the string is checked to ensure it matches one of the three formats\nP2PKH, P2SH and performs checksum validation.\n\n\tUsage: btc_addr\n\nBitcoin Bech32 Address (segwit)\n\nThis validates that a string value contains a valid bitcoin Bech32 address as defined\nby bip-0173 (https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki)\nSpecial thanks to Pieter Wuille for providing reference implementations.\n\n\tUsage: btc_addr_bech32\n\n# Ethereum Address\n\nThis validates that a string value contains a valid ethereum address.\nThe format of the string is checked to ensure it matches the standard Ethereum address format.\n\n\tUsage: eth_addr\n\n# Contains\n\nThis validates that a string value contains the substring value.\n\n\tUsage: contains=@\n\n# Contains Any\n\nThis validates that a string value contains any Unicode code points\nin the substring value.\n\n\tUsage: containsany=!@#?\n\n# Contains Rune\n\nThis validates that a string value contains the supplied rune value.\n\n\tUsage: containsrune=@\n\n# Excludes\n\nThis validates that a string value does not contain the substring value.\n\n\tUsage: excludes=@\n\n# Excludes All\n\nThis validates that a string value does not contain any Unicode code\npoints in the substring value.\n\n\tUsage: excludesall=!@#?\n\n# Excludes Rune\n\nThis validates that a string value does not contain the supplied rune value.\n\n\tUsage: excludesrune=@\n\n# Starts With\n\nThis validates that a string value starts with the supplied string value\n\n\tUsage: startswith=hello\n\n# Ends With\n\nThis validates that a string value ends with the supplied string value\n\n\tUsage: endswith=goodbye\n\n# Does Not Start With\n\nThis validates that a string value does not start with the supplied string value\n\n\tUsage: startsnotwith=hello\n\n# Does Not End With\n\nThis validates that a string value does not end with the supplied string value\n\n\tUsage: endsnotwith=goodbye\n\n# International Standard Book Number\n\nThis validates that a string value contains a valid isbn10 or isbn13 value.\n\n\tUsage: isbn\n\n# International Standard Book Number 10\n\nThis validates that a string value contains a valid isbn10 value.\n\n\tUsage: isbn10\n\n# International Standard Book Number 13\n\nThis validates that a string value contains a valid isbn13 value.\n\n\tUsage: isbn13\n\n# Universally Unique Identifier UUID\n\nThis validates that a string value contains a valid UUID. Both lowercase and uppercase hex digits are accepted.\n\n\tUsage: uuid\n\n# Universally Unique Identifier UUID v3\n\nThis validates that a string value contains a valid version 3 UUID.  Uppercase UUID values will not pass - use `uuid3_rfc4122` instead.\n\n\tUsage: uuid3\n\n# Universally Unique Identifier UUID v4\n\nThis validates that a string value contains a valid version 4 UUID.  Uppercase UUID values will not pass - use `uuid4_rfc4122` instead.\n\n\tUsage: uuid4\n\n# Universally Unique Identifier UUID v5\n\nThis validates that a string value contains a valid version 5 UUID.  Uppercase UUID values will not pass - use `uuid5_rfc4122` instead.\n\n\tUsage: uuid5\n\n# Universally Unique Identifier UUID v7\n\nThis validates that a string value contains a valid version 7 UUID (RFC 9562). Uppercase UUID values will not pass.\n\n\tUsage: uuid7\n\n# Universally Unique Lexicographically Sortable Identifier ULID\n\nThis validates that a string value contains a valid ULID value.\n\n\tUsage: ulid\n\n# ASCII\n\nThis validates that a string value contains only ASCII characters.\nNOTE: if the string is blank, this validates as true.\n\n\tUsage: ascii\n\n# Printable ASCII\n\nThis validates that a string value contains only printable ASCII characters.\nNOTE: if the string is blank, this validates as true.\n\n\tUsage: printascii\n\n# Multi-Byte Characters\n\nThis validates that a string value contains one or more multibyte characters.\nNOTE: if the string is blank, this validates as true.\n\n\tUsage: multibyte\n\n# Data URL\n\nThis validates that a string value contains a valid DataURI.\nNOTE: this will also validate that the data portion is valid base64\n\n\tUsage: datauri\n\n# Latitude\n\nThis validates that a string value contains a valid latitude.\n\n\tUsage: latitude\n\n# Longitude\n\nThis validates that a string value contains a valid longitude.\n\n\tUsage: longitude\n\n# Employer Identification Number EIN\n\nThis validates that a string value contains a valid U.S. Employer Identification Number.\n\n\tUsage: ein\n\n# Social Security Number SSN\n\nThis validates that a string value contains a valid U.S. Social Security Number.\n\n\tUsage: ssn\n\n# Internet Protocol Address IP\n\nThis validates that a string value contains a valid IP Address.\n\n\tUsage: ip\n\n# Internet Protocol Address IPv4\n\nThis validates that a string value contains a valid v4 IP Address.\n\n\tUsage: ipv4\n\n# Internet Protocol Address IPv6\n\nThis validates that a string value contains a valid v6 IP Address.\n\n\tUsage: ipv6\n\n# Classless Inter-Domain Routing CIDR\n\nThis validates that a string value contains a valid CIDR Address.\n\n\tUsage: cidr\n\n# Classless Inter-Domain Routing CIDRv4\n\nThis validates that a string value contains a valid v4 CIDR Address.\n\n\tUsage: cidrv4\n\n# Classless Inter-Domain Routing CIDRv6\n\nThis validates that a string value contains a valid v6 CIDR Address.\n\n\tUsage: cidrv6\n\n# Transmission Control Protocol Address TCP\n\nThis validates that a string value contains a valid resolvable TCP Address.\n\n\tUsage: tcp_addr\n\n# Transmission Control Protocol Address TCPv4\n\nThis validates that a string value contains a valid resolvable v4 TCP Address.\n\n\tUsage: tcp4_addr\n\n# Transmission Control Protocol Address TCPv6\n\nThis validates that a string value contains a valid resolvable v6 TCP Address.\n\n\tUsage: tcp6_addr\n\n# User Datagram Protocol Address UDP\n\nThis validates that a string value contains a valid resolvable UDP Address.\n\n\tUsage: udp_addr\n\n# User Datagram Protocol Address UDPv4\n\nThis validates that a string value contains a valid resolvable v4 UDP Address.\n\n\tUsage: udp4_addr\n\n# User Datagram Protocol Address UDPv6\n\nThis validates that a string value contains a valid resolvable v6 UDP Address.\n\n\tUsage: udp6_addr\n\n# Internet Protocol Address IP\n\nThis validates that a string value contains a valid resolvable IP Address.\n\n\tUsage: ip_addr\n\n# Internet Protocol Address IPv4\n\nThis validates that a string value contains a valid resolvable v4 IP Address.\n\n\tUsage: ip4_addr\n\n# Internet Protocol Address IPv6\n\nThis validates that a string value contains a valid resolvable v6 IP Address.\n\n\tUsage: ip6_addr\n\n# Unix domain socket end point Address\n\nThis validates that a string value contains a valid Unix Address.\n\n\tUsage: unix_addr\n\n# Unix Domain Socket Exists\n\nThis validates that a Unix domain socket file exists at the specified path.\nIt checks both filesystem-based sockets and Linux abstract sockets (prefixed with @).\nFor filesystem sockets, it verifies the path exists and is a socket file.\nFor abstract sockets on Linux, it checks /proc/net/unix.\n\n\tUsage: uds_exists\n\n# Media Access Control Address MAC\n\nThis validates that a string value contains a valid MAC Address.\n\n\tUsage: mac\n\nNote: See Go's ParseMAC for accepted formats and types:\n\n\thttp://golang.org/src/net/mac.go?s=866:918#L29\n\n# Hostname RFC 952\n\nThis validates that a string value is a valid Hostname according to RFC 952 https://tools.ietf.org/html/rfc952\n\n\tUsage: hostname\n\n# Hostname RFC 1123\n\nThis validates that a string value is a valid Hostname according to RFC 1123 https://tools.ietf.org/html/rfc1123\n\n\tUsage: hostname_rfc1123 or if you want to continue to use 'hostname' in your tags, create an alias.\n\n# Hostname Label\n\nThis validates that a string value is a valid hostname label (The 'label' in 'label.domain.name') according to\nRFC 1123 https://tools.ietf.org/rfc1123.\n\n\tUsage: hostname_label\n\nFull Qualified Domain Name (FQDN)\n\nThis validates that a string value contains a valid FQDN.\n\n\tUsage: fqdn\n\n# HTML Tags\n\nThis validates that a string value appears to be an HTML element tag\nincluding those described at https://developer.mozilla.org/en-US/docs/Web/HTML/Element\n\n\tUsage: html\n\n# HTML Encoded\n\nThis validates that a string value is a proper character reference in decimal\nor hexadecimal format\n\n\tUsage: html_encoded\n\n# URL Encoded\n\nThis validates that a string value is percent-encoded (URL encoded) according\nto https://tools.ietf.org/html/rfc3986#section-2.1\n\n\tUsage: url_encoded\n\n# Directory\n\nThis validates that a string value contains a valid directory and that\nit exists on the machine.\nThis is done using os.Stat, which is a platform independent function.\n\n\tUsage: dir\n\n# Directory Path\n\nThis validates that a string value contains a valid directory path without\nrequiring the directory to exist. An existing directory is accepted with or\nwithout a trailing separator, as determined by os.Stat.\nIf the directory does not exist, the path must end with os.PathSeparator;\notherwise it is rejected because it cannot be distinguished from a file path.\nFor example, filepath.Join(\"parent\", \"new-directory\") + string(os.PathSeparator)\ncan be used to validate a directory path before creating it.\n\n\tUsage: dirpath\n\n# HostPort\n\nThis validates that a string value contains a valid DNS hostname and port that\ncan be used to validate fields typically passed to sockets and connections.\n\n\tUsage: hostname_port\n\n# Port\n\nThis validates that an integer value (signed or unsigned) falls within the valid port range of 1-65,535.\n\n\tUsage: port\n\n# Datetime\n\nThis validates that a string value is a valid datetime based on the supplied datetime format.\nSupplied format must match the official Go time format layout as documented in https://golang.org/pkg/time/\n\n\tUsage: datetime=2006-01-02\n\n# Duration\n\nThis validates that a string value is a valid duration as accepted by time.ParseDuration,\nsuch as \"300ms\", \"-1.5h\" or \"2h45m\". Non-string fields, including time.Duration, fail validation.\nsee: https://pkg.go.dev/time#ParseDuration\n\n\tUsage: duration\n\n# Iso3166-1 alpha-2\n\nThis validates that a string value is a valid country code based on iso3166-1 alpha-2 standard.\nsee: https://www.iso.org/iso-3166-country-codes.html\n\n\tUsage: iso3166_1_alpha2\n\n# Iso3166-1 alpha-3\n\nThis validates that a string value is a valid country code based on iso3166-1 alpha-3 standard.\nsee: https://www.iso.org/iso-3166-country-codes.html\n\n\tUsage: iso3166_1_alpha3\n\n# Iso3166-1 alpha-numeric\n\nThis validates that a string value is a valid country code based on iso3166-1 alpha-numeric standard.\nsee: https://www.iso.org/iso-3166-country-codes.html\n\n\tUsage: iso3166_1_alpha3\n\n# BCP 47 Language Tag\n\nThis validates that a string value is a valid BCP 47 language tag, as parsed by language.Parse.\nMore information on https://pkg.go.dev/golang.org/x/text/language\n\n\tUsage: bcp47_language_tag\n\n# BCP 47 Strict Language Tag\n\nThis validates that a string value is a valid BCP 47 language tag strictly following RFC 5646 rules,\nunlike language.Parse which also accepts Unicode extensions.\nVariant subtags cannot be repeated within the same tag (case-insensitively).\nsee https://www.rfc-editor.org/rfc/bcp/bcp47.txt\n\n\tUsage: bcp47_strict_language_tag\n\nBIC (SWIFT code - 2022 standard)\n\nThis validates that a string value is a valid Business Identifier Code (SWIFT code), defined in ISO 9362:2022.\nMore information on https://www.iso.org/standard/84108.html\n\n\tUsage: bic\n\nBIC (SWIFT code - 2014 standard)\n\nThis validates that a string value is a valid Business Identifier Code (SWIFT code), defined in ISO 9362:2014.\nMore information on https://www.iso.org/standard/60390.html\n\n\tUsage: bic_iso_9362_2014\n\n# RFC 1035 label\n\nThis validates that a string value is a valid dns RFC 1035 label, defined in RFC 1035.\nMore information on https://datatracker.ietf.org/doc/html/rfc1035\n\n\tUsage: dns_rfc1035_label\n\n# TimeZone\n\nThis validates that a string value is a valid time zone based on the time zone database present on the system.\nAlthough empty value and Local value are allowed by time.LoadLocation golang function, they are not allowed by this validator.\nMore information on https://golang.org/pkg/time/#LoadLocation\n\n\tUsage: timezone\n\n# Semantic Version\n\nThis validates that a string value is a valid semver version, defined in Semantic Versioning 2.0.0.\nMore information on https://semver.org/\n\n\tUsage: semver\n\n# CVE Identifier\n\nThis validates that a string value is a valid cve id, defined in cve mitre.\nMore information on https://cve.mitre.org/\n\n\tUsage: cve\n\n# Credit Card\n\nThis validates that a string value contains a valid credit card number using Luhn algorithm.\n\n\tUsage: credit_card\n\n# Luhn Checksum\n\n\tUsage: luhn_checksum\n\nThis validates that a string or (u)int value contains a valid checksum using the Luhn algorithm.\n\n# MongoDB\n\nThis validates that a string is a valid 24 character hexadecimal string or valid connection string.\n\n\tUsage: mongodb\n\t       mongodb_connection_string\n\nExample:\n\n\ttype Test struct {\n\t\tObjectIdField         string `validate:\"mongodb\"`\n\t\tConnectionStringField string `validate:\"mongodb_connection_string\"`\n\t}\n\n# Cron\n\nThis validates that a string value contains a valid cron expression.\n\n\tUsage: cron\n\n# SpiceDb ObjectID/Permission/Object Type\n\nThis validates that a string is valid for use with SpiceDb for the indicated purpose. If no purpose is given, a purpose of 'id' is assumed.\n\n\tUsage: spicedb=id|permission|type\n\n# Alias Validators and Tags\n\nAlias Validators and Tags\nNOTE: When returning an error, the tag returned in \"FieldError\" will be\nthe alias tag unless the dive tag is part of the alias. Everything after the\ndive tag is not reported as the alias tag. Also, the \"ActualTag\" in the before\ncase will be the actual tag within the alias that failed.\n\nHere is a list of the current built in alias tags:\n\n\t\"iscolor\"\n\t\talias is \"hexcolor|rgb|rgba|hsl|hsla|cmyk\" (Usage: iscolor)\n\t\"country_code\"\n\t\talias is \"iso3166_1_alpha2|iso3166_1_alpha3|iso3166_1_alpha_numeric\" (Usage: country_code)\n\t\"eu_country_code\"\n\t\talias is \"iso3166_1_alpha2_eu|iso3166_1_alpha3_eu|iso3166_1_alpha_numeric_eu\" (Usage: eu_country_code)\n\nValidator notes:\n\n\tregex\n\t\ta regex validator won't be added because commas and = signs can be part\n\t\tof a regex which conflict with the validation definitions. Although\n\t\tworkarounds can be made, they take away from using pure regex's.\n\t\tFurthermore it's quick and dirty but the regex's become harder to\n\t\tmaintain and are not reusable, so it's as much a programming philosophy\n\t\tas anything.\n\n\t\tIn place of this new validator functions should be created; a regex can\n\t\tbe used within the validator function and even be precompiled for better\n\t\tefficiency within regexes.go.\n\n\t\tAnd the best reason, you can submit a pull request and we can keep on\n\t\tadding to the validation library of this package!\n\n# Non standard validators\n\nA collection of validation rules that are frequently needed but are more\ncomplex than the ones found in the baked in validators.\nA non standard validator must be registered manually like you would\nwith your own custom validation functions.\n\nExample of registration and use:\n\n\ttype Test struct {\n\t\tTestField string `validate:\"yourtag\"`\n\t}\n\n\tt := \u0026Test{\n\t\tTestField: \"Test\",\n\t}\n\n\tvalidate := validator.New()\n\tvalidate.RegisterValidation(\"yourtag\", validators.NotBlank)\n\nHere is a list of the current non standard validators:\n\n\tNotBlank\n\t\tThis validates that the value is not blank or with length zero.\n\t\tFor strings ensures they do not contain only spaces. For channels, maps, slices and arrays\n\t\tensures they don't have zero length. For others, a non empty value is required.\n\n\t\tUsage: notblank\n\n# Panics\n\nThis package panics when bad input is provided, this is by design, bad code like\nthat should not make it to production.\n\n\ttype Test struct {\n\t\tTestField string `validate:\"nonexistentfunction=1\"`\n\t}\n\n\tt := \u0026Test{\n\t\tTestField: \"Test\",\n\t}\n\n\tvalidate.Struct(t) // this will panic",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|ActualTag",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "ActualTag",
+          "sig": "func (FieldError) ActualTag() string",
+          "doc": "ActualTag returns the validation tag that failed, even if an\nalias the actual tag within the alias will be returned.\nIf an 'or' validation fails the entire or will be returned.\n\neg. alias \"iscolor\": \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\nwill return \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.ActualTag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Error",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Error",
+          "sig": "func (FieldError) Error() string",
+          "doc": "Error returns the FieldError's message",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Error"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Field",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Field",
+          "sig": "func (FieldError) Field() string",
+          "doc": "Field returns the field's name with the tag name taking precedence over the\nfield's actual name.\n\n`RegisterTagNameFunc` must be registered to get tag value.\n\neg. JSON name \"fname\"\nsee StructField for comparison",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Field"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Kind",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Kind",
+          "sig": "func (FieldError) Kind() reflect.Kind",
+          "doc": "Kind returns the Field's reflect Kind\n\neg. time.Time's kind is a struct",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Kind"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Namespace",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Namespace",
+          "sig": "func (FieldError) Namespace() string",
+          "doc": "Namespace returns the namespace for the field error, with the tag\nname taking precedence over the field's actual name.\n\neg. JSON name \"User.fname\"\n\nSee StructNamespace() for a version that returns actual names.\n\nNOTE: this field can be blank when validating a single primitive field\nusing validate.Field(...) as there is no way to extract it's name",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Namespace"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Param",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Param",
+          "sig": "func (FieldError) Param() string",
+          "doc": "Param returns the param value, in string form for comparison; this will also\nhelp with generating an error message",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Param"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|StructField",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "StructField",
+          "sig": "func (FieldError) StructField() string",
+          "doc": "StructField returns the field's actual name from the struct, when able to determine.\n\neg.  \"FirstName\"\nsee Field for comparison",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.StructField"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|StructNamespace",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "StructNamespace",
+          "sig": "func (FieldError) StructNamespace() string",
+          "doc": "StructNamespace returns the namespace for the field error, with the field's\nactual name.\n\neg. \"User.FirstName\" see Namespace for comparison\n\nNOTE: this field can be blank when validating a single primitive field\nusing validate.Field(...) as there is no way to extract its name",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.StructNamespace"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Tag",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Tag",
+          "sig": "func (FieldError) Tag() string",
+          "doc": "Tag returns the validation tag that failed. if the\nvalidation was an alias, this will return the\nalias name and not the underlying tag that failed.\n\neg. alias \"iscolor\": \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\nwill return \"iscolor\"",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Tag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Translate",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Translate",
+          "sig": "func (FieldError) Translate(ut ut.Translator) string",
+          "doc": "Translate returns the FieldError's translated error\nfrom the provided 'ut.Translator' and registered 'TranslationFunc'\n\nNOTE: if no registered translator can be found it returns the same as\ncalling fe.Error()",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Translate"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Type",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Type",
+          "sig": "func (FieldError) Type() reflect.Type",
+          "doc": "Type returns the Field's reflect Type\n\neg. time.Time's type is time.Time",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Type",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Type"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Value",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Value",
+          "sig": "func (FieldError) Value() interface{}",
+          "doc": "Value returns the actual field's value in case needed for creating the error\nmessage",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Value"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|ExtractType",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "ExtractType",
+          "sig": "func (FieldLevel) ExtractType(field reflect.Value) (value reflect.Value, kind reflect.Kind, nullable bool)",
+          "doc": "ExtractType gets the actual underlying type of field value.\nIt will dive into pointers, customTypes and return you the\nunderlying value and it's kind.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.ExtractType"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|Field",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "Field",
+          "sig": "func (FieldLevel) Field() reflect.Value",
+          "doc": "Field returns current field for validation",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.Field"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|FieldName",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "FieldName",
+          "sig": "func (FieldLevel) FieldName() string",
+          "doc": "FieldName returns the field's name with the tag\nname taking precedence over the fields actual name.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.FieldName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetStructFieldOK",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetStructFieldOK",
+          "sig": "func (FieldLevel) GetStructFieldOK() (reflect.Value, reflect.Kind, bool)",
+          "doc": "GetStructFieldOK traverses the parent struct to retrieve a specific field denoted by the provided namespace\nin the param and returns the field, field kind and whether is was successful in retrieving\nthe field at all.\n\nNOTE: when not successful ok will be false, this can happen when a nested struct is nil and so the field\ncould not be retrieved because it didn't exist.\n\nDeprecated: Use GetStructFieldOK2() instead which also return if the value is nullable.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetStructFieldOK"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetStructFieldOK2",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetStructFieldOK2",
+          "sig": "func (FieldLevel) GetStructFieldOK2() (reflect.Value, reflect.Kind, bool, bool)",
+          "doc": "GetStructFieldOK2 traverses the parent struct to retrieve a specific field denoted by the provided namespace\nin the param and returns the field, field kind, if it's a nullable type and whether is was successful in retrieving\nthe field at all.\n\nNOTE: when not successful ok will be false, this can happen when a nested struct is nil and so the field\ncould not be retrieved because it didn't exist.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetStructFieldOK2"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetStructFieldOKAdvanced",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetStructFieldOKAdvanced",
+          "sig": "func (FieldLevel) GetStructFieldOKAdvanced(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool)",
+          "doc": "GetStructFieldOKAdvanced is the same as GetStructFieldOK except that it accepts the parent struct to start looking for\nthe field and namespace allowing more extensibility for validators.\n\nDeprecated: Use GetStructFieldOKAdvanced2() instead which also return if the value is nullable.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetStructFieldOKAdvanced"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetStructFieldOKAdvanced2",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetStructFieldOKAdvanced2",
+          "sig": "func (FieldLevel) GetStructFieldOKAdvanced2(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool, bool)",
+          "doc": "GetStructFieldOKAdvanced2 is the same as GetStructFieldOK except that it accepts the parent struct to start looking for\nthe field and namespace allowing more extensibility for validators.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetStructFieldOKAdvanced2"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetTag",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetTag",
+          "sig": "func (FieldLevel) GetTag() string",
+          "doc": "GetTag returns the current validations tag name",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetTag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|Param",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "Param",
+          "sig": "func (FieldLevel) Param() string",
+          "doc": "Param returns param for validation against current field",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.Param"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|Parent",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "Parent",
+          "sig": "func (FieldLevel) Parent() reflect.Value",
+          "doc": "Parent returns the current fields parent struct, if any or\nthe comparison value if called 'VarWithValue'",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.Parent"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|StructFieldName",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "StructFieldName",
+          "sig": "func (FieldLevel) StructFieldName() string",
+          "doc": "StructFieldName returns the struct field's name",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.StructFieldName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|Top",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "Top",
+          "sig": "func (FieldLevel) Top() reflect.Value",
+          "doc": "Top returns the top level struct, if any",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.Top"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|InvalidValidationError|Error",
+          "kind": "method",
+          "recv": "InvalidValidationError",
+          "name": "Error",
+          "sig": "func (*InvalidValidationError) Error() string",
+          "doc": "Error returns InvalidValidationError message",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#InvalidValidationError.Error"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|InvalidValidationError|Type",
+          "kind": "field",
+          "recv": "InvalidValidationError",
+          "name": "Type",
+          "sig": "Type reflect.Type",
+          "doc": "",
+          "var_type": {
+            "pkg": "reflect",
+            "name": "Type",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#InvalidValidationError.Type"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|Current",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "Current",
+          "sig": "func (StructLevel) Current() reflect.Value",
+          "doc": "Current returns the current struct.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.Current"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|ExtractType",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "ExtractType",
+          "sig": "func (StructLevel) ExtractType(field reflect.Value) (value reflect.Value, kind reflect.Kind, nullable bool)",
+          "doc": "ExtractType gets the actual underlying type of field value.\nIt will dive into pointers, customTypes and return you the\nunderlying value and its kind.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.ExtractType"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|Parent",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "Parent",
+          "sig": "func (StructLevel) Parent() reflect.Value",
+          "doc": "Parent returns the current fields parent struct, if any",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.Parent"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|ReportError",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "ReportError",
+          "sig": "func (StructLevel) ReportError(field interface{}, fieldName, structFieldName string, tag, param string)",
+          "doc": "ReportError reports an error just by passing the field and tag information\n\nNOTES:\n\nfieldName and structFieldName get appended to the existing\nnamespace that validator is on. e.g. pass 'FirstName' or\n'Names[0]' depending on the nesting\n\ntag can be an existing validation tag or just something you make up\nand process on the flip side it's up to you.",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.ReportError"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|ReportValidationErrors",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "ReportValidationErrors",
+          "sig": "func (StructLevel) ReportValidationErrors(relativeNamespace, relativeActualNamespace string, errs ValidationErrors)",
+          "doc": "ReportValidationErrors reports an error just by passing ValidationErrors\n\nNOTES:\n\nrelativeNamespace and relativeActualNamespace get appended to the\nexisting namespace that validator is on.\ne.g. pass 'User.FirstName' or 'Users[0].FirstName' depending\non the nesting. most of the time they will be blank, unless you validate\nat a level lower the current field depth",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.ReportValidationErrors"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|Top",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "Top",
+          "sig": "func (StructLevel) Top() reflect.Value",
+          "doc": "Top returns the top level struct, if any",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.Top"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|Validator",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "Validator",
+          "sig": "func (StructLevel) Validator() *Validate",
+          "doc": "Validator returns the main validation object, in case one wants to call validations internally.\nthis is so you don't have to use anonymous functions to get access to the validate\ninstance.",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Validate",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.Validator"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterAlias",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterAlias",
+          "sig": "func (*Validate) RegisterAlias(alias, tags string)",
+          "doc": "RegisterAlias registers a mapping of a single validation tag that\ndefines a common or complex set of validation(s) to simplify adding validation\nto structs.\n\nNOTE: this function is not thread-safe it is intended that these all be registered prior to any validation",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterAlias"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterCustomTypeFunc",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterCustomTypeFunc",
+          "sig": "func (*Validate) RegisterCustomTypeFunc(fn CustomTypeFunc, types ...interface{})",
+          "doc": "RegisterCustomTypeFunc registers a CustomTypeFunc against a number of types\n\nNOTE: this method is not thread-safe it is intended that these all be registered prior to any validation",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterCustomTypeFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterStructValidation",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterStructValidation",
+          "sig": "func (*Validate) RegisterStructValidation(fn StructLevelFunc, types ...interface{})",
+          "doc": "RegisterStructValidation registers a StructLevelFunc against a number of types.\n\nNOTE:\n- this method is not thread-safe it is intended that these all be registered prior to any validation",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterStructValidation"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterStructValidationCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterStructValidationCtx",
+          "sig": "func (*Validate) RegisterStructValidationCtx(fn StructLevelFuncCtx, types ...interface{})",
+          "doc": "RegisterStructValidationCtx registers a StructLevelFuncCtx against a number of types and allows passing\nof contextual validation information via context.Context.\n\nNOTE:\n- this method is not thread-safe it is intended that these all be registered prior to any validation",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterStructValidationCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterStructValidationMapRules",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterStructValidationMapRules",
+          "sig": "func (*Validate) RegisterStructValidationMapRules(rules map[string]string, types ...interface{})",
+          "doc": "RegisterStructValidationMapRules registers validate map rules.\nBe aware that map validation rules supersede those defined on a/the struct if present.\n\nNOTE: this method is not thread-safe it is intended that these all be registered prior to any validation",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterStructValidationMapRules"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterTagNameFunc",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterTagNameFunc",
+          "sig": "func (*Validate) RegisterTagNameFunc(fn TagNameFunc)",
+          "doc": "RegisterTagNameFunc registers a function to get alternate names for StructFields.\n\neg. to use the names which have been specified for JSON representations of structs, rather than normal Go field names:\n\n\tvalidate.RegisterTagNameFunc(func(fld reflect.StructField) string {\n\t    name := strings.SplitN(fld.Tag.Get(\"json\"), \",\", 2)[0]\n\t    // skip if tag key says it should be ignored\n\t    if name == \"-\" {\n\t        return \"\"\n\t    }\n\t    return name\n\t})",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterTagNameFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterTranslation",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterTranslation",
+          "sig": "func (*Validate) RegisterTranslation(tag string, trans ut.Translator, registerFn RegisterTranslationsFunc, translationFn TranslationFunc) (err error)",
+          "doc": "RegisterTranslation registers translations against the provided tag.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterTranslation"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterValidation",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterValidation",
+          "sig": "func (*Validate) RegisterValidation(tag string, fn Func, callValidationEvenIfNull ...bool) error",
+          "doc": "RegisterValidation adds a validation with the given tag\n\nNOTES:\n- if the key already exists, the previous validation function will be replaced.\n- this method is not thread-safe it is intended that these all be registered prior to any validation",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterValidation"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterValidationCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterValidationCtx",
+          "sig": "func (*Validate) RegisterValidationCtx(tag string, fn FuncCtx, callValidationEvenIfNull ...bool) error",
+          "doc": "RegisterValidationCtx does the same as RegisterValidation on accepts a FuncCtx validation\nallowing context.Context validation support.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterValidationCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|SetTagName",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "SetTagName",
+          "sig": "func (*Validate) SetTagName(name string)",
+          "doc": "SetTagName allows for changing of the default tag name of 'validate'",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.SetTagName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|Struct",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "Struct",
+          "sig": "func (*Validate) Struct(s interface{}) error",
+          "doc": "Struct validates a structs exposed fields, and automatically validates nested structs, unless otherwise specified.\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.Struct"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructCtx",
+          "sig": "func (*Validate) StructCtx(ctx context.Context, s interface{}) (err error)",
+          "doc": "StructCtx validates a structs exposed fields, and automatically validates nested structs, unless otherwise specified\nand also allows passing of context.Context for contextual validation information.\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructExcept",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructExcept",
+          "sig": "func (*Validate) StructExcept(s interface{}, fields ...string) error",
+          "doc": "StructExcept validates all fields except the ones passed in.\nFields may be provided in a namespaced fashion relative to the struct provided\ni.e. NestedStruct.Field or NestedArrayField[0].Struct.Name\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructExcept"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructExceptCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructExceptCtx",
+          "sig": "func (*Validate) StructExceptCtx(ctx context.Context, s interface{}, fields ...string) (err error)",
+          "doc": "StructExceptCtx validates all fields except the ones passed in and allows passing of contextual\nvalidation information via context.Context\nFields may be provided in a namespaced fashion relative to the struct provided\ni.e. NestedStruct.Field or NestedArrayField[0].Struct.Name\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructExceptCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructFiltered",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructFiltered",
+          "sig": "func (*Validate) StructFiltered(s interface{}, fn FilterFunc) error",
+          "doc": "StructFiltered validates a structs exposed fields, that pass the FilterFunc check and automatically validates\nnested structs, unless otherwise specified.\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructFiltered"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructFilteredCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructFilteredCtx",
+          "sig": "func (*Validate) StructFilteredCtx(ctx context.Context, s interface{}, fn FilterFunc) (err error)",
+          "doc": "StructFilteredCtx validates a structs exposed fields, that pass the FilterFunc check and automatically validates\nnested structs, unless otherwise specified and also allows passing of contextual validation information via\ncontext.Context\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructFilteredCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructPartial",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructPartial",
+          "sig": "func (*Validate) StructPartial(s interface{}, fields ...string) error",
+          "doc": "StructPartial validates the fields passed in only, ignoring all others.\nFields may be provided in a namespaced fashion relative to the struct provided\neg. NestedStruct.Field or NestedArrayField[0].Struct.Name\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructPartial"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructPartialCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructPartialCtx",
+          "sig": "func (*Validate) StructPartialCtx(ctx context.Context, s interface{}, fields ...string) (err error)",
+          "doc": "StructPartialCtx validates the fields passed in only, ignoring all others and allows passing of contextual\nvalidation information via context.Context\nFields may be provided in a namespaced fashion relative to the struct provided\neg. NestedStruct.Field or NestedArrayField[0].Struct.Name\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructPartialCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|ValidateMap",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "ValidateMap",
+          "sig": "func (*Validate) ValidateMap(data map[string]interface{}, rules map[string]interface{}) map[string]interface{}",
+          "doc": "ValidateMap validates map data from a map of tags",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.ValidateMap"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|ValidateMapCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "ValidateMapCtx",
+          "sig": "func (Validate) ValidateMapCtx(ctx context.Context, data map[string]interface{}, rules map[string]interface{}) map[string]interface{}",
+          "doc": "ValidateMapCtx validates a map using a map of validation rules and allows passing of contextual\nvalidation information via context.Context.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.ValidateMapCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|Var",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "Var",
+          "sig": "func (*Validate) Var(field interface{}, tag string) error",
+          "doc": "Var validates a single variable using tag style validation.\neg.\nvar i int\nvalidate.Var(i, \"gt=1,lt=10\")\n\nWARNING: a struct can be passed for validation eg. time.Time is a struct or\nif you have a custom type and have registered a custom type handler, so must\nallow it; however unforeseen validations will occur if trying to validate a\nstruct that is meant to be passed to 'validate.Struct'\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.\nvalidate Array, Slice and maps fields which may contain more than one error",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.Var"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarCtx",
+          "sig": "func (*Validate) VarCtx(ctx context.Context, field interface{}, tag string) (err error)",
+          "doc": "VarCtx validates a single variable using tag style validation and allows passing of contextual\nvalidation information via context.Context.\neg.\nvar i int\nvalidate.Var(i, \"gt=1,lt=10\")\n\nWARNING: a struct can be passed for validation eg. time.Time is a struct or\nif you have a custom type and have registered a custom type handler, so must\nallow it; however unforeseen validations will occur if trying to validate a\nstruct that is meant to be passed to 'validate.Struct'\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.\nvalidate Array, Slice and maps fields which may contain more than one error",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarWithKey",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarWithKey",
+          "sig": "func (*Validate) VarWithKey(key string, field interface{}, tag string) error",
+          "doc": "VarWithKey validates a single variable with a key to be included in the returned error using tag style validation\neg.\nvar s string\nvalidate.VarWithKey(\"email_address\", s, \"required,email\")\n\nWARNING: a struct can be passed for validation eg. time.Time is a struct or\nif you have a custom type and have registered a custom type handler, so must\nallow it; however unforeseen validations will occur if trying to validate a\nstruct that is meant to be passed to 'validate.Struct'\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.\nvalidate Array, Slice and maps fields which may contain more than one error",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarWithKey"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarWithKeyCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarWithKeyCtx",
+          "sig": "func (*Validate) VarWithKeyCtx(ctx context.Context, key string, field interface{}, tag string) (err error)",
+          "doc": "VarWithKeyCtx validates a single variable with a key to be included in the returned error using tag style validation\nand allows passing of contextual validation information via context.Context.\neg.\nvar s string\nvalidate.VarWithKeyCtx(\"email_address\", s, \"required,email\")\n\nWARNING: a struct can be passed for validation eg. time.Time is a struct or\nif you have a custom type and have registered a custom type handler, so must\nallow it; however unforeseen validations will occur if trying to validate a\nstruct that is meant to be passed to 'validate.Struct'\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.\nvalidate Array, Slice and maps fields which may contain more than one error",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarWithKeyCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarWithValue",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarWithValue",
+          "sig": "func (*Validate) VarWithValue(field interface{}, other interface{}, tag string) error",
+          "doc": "VarWithValue validates a single variable, against another variable/field's value using tag style validation\neg.\ns1 := \"abcd\"\ns2 := \"abcd\"\nvalidate.VarWithValue(s1, s2, \"eqcsfield\") // returns true\n\nWARNING: a struct can be passed for validation eg. time.Time is a struct or\nif you have a custom type and have registered a custom type handler, so must\nallow it; however unforeseen validations will occur if trying to validate a\nstruct that is meant to be passed to 'validate.Struct'\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.\nvalidate Array, Slice and maps fields which may contain more than one error",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarWithValue"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarWithValueCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarWithValueCtx",
+          "sig": "func (*Validate) VarWithValueCtx(ctx context.Context, field interface{}, other interface{}, tag string) (err error)",
+          "doc": "VarWithValueCtx validates a single variable, against another variable/field's value using tag style validation and\nallows passing of contextual validation information via context.Context.\neg.\ns1 := \"abcd\"\ns2 := \"abcd\"\nvalidate.VarWithValue(s1, s2, \"eqcsfield\") // returns true\n\nWARNING: a struct can be passed for validation eg. time.Time is a struct or\nif you have a custom type and have registered a custom type handler, so must\nallow it; however unforeseen validations will occur if trying to validate a\nstruct that is meant to be passed to 'validate.Struct'\n\nIt returns InvalidValidationError for bad values passed in and nil or ValidationErrors as error otherwise.\nYou will need to assert the error if it's not nil eg. err.(validator.ValidationErrors) to access the array of errors.\nvalidate Array, Slice and maps fields which may contain more than one error",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarWithValueCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|ValidationErrors|Error",
+          "kind": "method",
+          "recv": "ValidationErrors",
+          "name": "Error",
+          "sig": "func (ValidationErrors) Error() string",
+          "doc": "Error is intended for use in development + debugging and not intended to be a production error message.\nIt allows ValidationErrors to subscribe to the Error interface.\nAll information to create an error message specific to your application is contained within\nthe FieldError found within the ValidationErrors array",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#ValidationErrors.Error"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|ValidationErrors|Translate",
+          "kind": "method",
+          "recv": "ValidationErrors",
+          "name": "Translate",
+          "sig": "func (ValidationErrors) Translate(ut ut.Translator) ValidationErrorsTranslations",
+          "doc": "Translate translates all of the ValidationErrors",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "ValidationErrorsTranslations",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#ValidationErrors.Translate"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Valuer|ValidatorValue",
+          "kind": "method",
+          "recv": "Valuer",
+          "name": "ValidatorValue",
+          "sig": "func (Valuer) ValidatorValue() any",
+          "doc": "ValidatorValue returns the value that is supposed to be validated.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "any",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Valuer.ValidatorValue"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|ActualTag",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "ActualTag",
+          "sig": "func (*fieldError) ActualTag() string",
+          "doc": "ActualTag returns the validation tag that failed, even if an\nalias the actual tag within the alias will be returned.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.ActualTag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Error",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Error",
+          "sig": "func (*fieldError) Error() string",
+          "doc": "Error returns the fieldError's error message",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Error"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Field",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Field",
+          "sig": "func (*fieldError) Field() string",
+          "doc": "Field returns the field's name with the tag name taking precedence over the\nfield's actual name.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Field"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Kind",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Kind",
+          "sig": "func (*fieldError) Kind() reflect.Kind",
+          "doc": "Kind returns the Field's reflect Kind",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Kind"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Namespace",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Namespace",
+          "sig": "func (*fieldError) Namespace() string",
+          "doc": "Namespace returns the namespace for the field error, with the tag\nname taking precedence over the field's actual name.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Namespace"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Param",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Param",
+          "sig": "func (*fieldError) Param() string",
+          "doc": "Param returns the param value, in string form for comparison; this will\nalso help with generating an error message",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Param"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|StructField",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "StructField",
+          "sig": "func (*fieldError) StructField() string",
+          "doc": "StructField returns the field's actual name from the struct, when able to determine.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.StructField"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|StructNamespace",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "StructNamespace",
+          "sig": "func (*fieldError) StructNamespace() string",
+          "doc": "StructNamespace returns the namespace for the field error, with the field's\nactual name.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.StructNamespace"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Tag",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Tag",
+          "sig": "func (*fieldError) Tag() string",
+          "doc": "Tag returns the validation tag that failed.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Tag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Translate",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Translate",
+          "sig": "func (*fieldError) Translate(ut ut.Translator) string",
+          "doc": "Translate returns the FieldError's translated error\nfrom the provided 'ut.Translator' and registered 'TranslationFunc'\n\nNOTE: if no registered translation can be found, it returns the original\nuntranslated error message.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Translate"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Type",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Type",
+          "sig": "func (*fieldError) Type() reflect.Type",
+          "doc": "Type returns the Field's reflect Type",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Type",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Type"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Value",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Value",
+          "sig": "func (*fieldError) Value() interface{}",
+          "doc": "Value returns the actual field's value in case needed for creating the error\nmessage",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Value"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|structCache|Get",
+          "kind": "method",
+          "recv": "structCache",
+          "name": "Get",
+          "sig": "func (*structCache) Get(key reflect.Type) (c *cStruct, found bool)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "cStruct",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#structCache.Get"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|structCache|Set",
+          "kind": "method",
+          "recv": "structCache",
+          "name": "Set",
+          "sig": "func (*structCache) Set(key reflect.Type, value *cStruct)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#structCache.Set"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|tagCache|Get",
+          "kind": "method",
+          "recv": "tagCache",
+          "name": "Get",
+          "sig": "func (*tagCache) Get(key string) (c *cTag, found bool)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "cTag",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#tagCache.Get"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|tagCache|Set",
+          "kind": "method",
+          "recv": "tagCache",
+          "name": "Set",
+          "sig": "func (*tagCache) Set(key string, value *cTag)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#tagCache.Set"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Current",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Current",
+          "sig": "func (*validate) Current() reflect.Value",
+          "doc": "Current returns the current struct.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Current"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|ExtractType",
+          "kind": "method",
+          "recv": "validate",
+          "name": "ExtractType",
+          "sig": "func (*validate) ExtractType(field reflect.Value) (reflect.Value, reflect.Kind, bool)",
+          "doc": "ExtractType gets the actual underlying type of field value.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.ExtractType"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Field",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Field",
+          "sig": "func (*validate) Field() reflect.Value",
+          "doc": "Field returns current field for validation",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Field"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|FieldName",
+          "kind": "method",
+          "recv": "validate",
+          "name": "FieldName",
+          "sig": "func (*validate) FieldName() string",
+          "doc": "FieldName returns the field's name with the tag\nname taking precedence over the fields actual name.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.FieldName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetStructFieldOK",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetStructFieldOK",
+          "sig": "func (*validate) GetStructFieldOK() (reflect.Value, reflect.Kind, bool)",
+          "doc": "GetStructFieldOK returns Param returns param for validation against current field\n\nDeprecated: Use GetStructFieldOK2() instead which also return if the value is nullable.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetStructFieldOK"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetStructFieldOK2",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetStructFieldOK2",
+          "sig": "func (*validate) GetStructFieldOK2() (reflect.Value, reflect.Kind, bool, bool)",
+          "doc": "GetStructFieldOK2 returns Param returns param for validation against current field",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetStructFieldOK2"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetStructFieldOKAdvanced",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetStructFieldOKAdvanced",
+          "sig": "func (*validate) GetStructFieldOKAdvanced(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool)",
+          "doc": "GetStructFieldOKAdvanced is the same as GetStructFieldOK except that it accepts the parent struct to start looking for\nthe field and namespace allowing more extensibility for validators.\n\nDeprecated: Use GetStructFieldOKAdvanced2() instead which also return if the value is nullable.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetStructFieldOKAdvanced"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetStructFieldOKAdvanced2",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetStructFieldOKAdvanced2",
+          "sig": "func (*validate) GetStructFieldOKAdvanced2(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool, bool)",
+          "doc": "GetStructFieldOKAdvanced2 is the same as GetStructFieldOK except that it accepts the parent struct to start looking for\nthe field and namespace allowing more extensibility for validators.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetStructFieldOKAdvanced2"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetTag",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetTag",
+          "sig": "func (*validate) GetTag() string",
+          "doc": "GetTag returns the current validations tag name",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetTag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Param",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Param",
+          "sig": "func (*validate) Param() string",
+          "doc": "Param returns param for validation against current field",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Param"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Parent",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Parent",
+          "sig": "func (*validate) Parent() reflect.Value",
+          "doc": "Parent returns the current structs parent\n\nNOTE: this can be the same as the current struct being validated\nif not is a nested struct.\n\nthis is only called when within Struct and Field Level validation and\nshould not be relied upon for an accurate value otherwise.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Parent"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|ReportError",
+          "kind": "method",
+          "recv": "validate",
+          "name": "ReportError",
+          "sig": "func (*validate) ReportError(field interface{}, fieldName, structFieldName, tag, param string)",
+          "doc": "ReportError reports an error just by passing the field and tag information",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.ReportError"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|ReportValidationErrors",
+          "kind": "method",
+          "recv": "validate",
+          "name": "ReportValidationErrors",
+          "sig": "func (*validate) ReportValidationErrors(relativeNamespace, relativeStructNamespace string, errs ValidationErrors)",
+          "doc": "ReportValidationErrors reports ValidationErrors obtained from running validations within the Struct Level validation.\n\nNOTE: this function prepends the current namespace to the relative ones.",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.ReportValidationErrors"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|StructFieldName",
+          "kind": "method",
+          "recv": "validate",
+          "name": "StructFieldName",
+          "sig": "func (*validate) StructFieldName() string",
+          "doc": "StructFieldName returns the struct field's name",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.StructFieldName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Top",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Top",
+          "sig": "func (*validate) Top() reflect.Value",
+          "doc": "Top returns the top level struct\n\nNOTE: this can be the same as the current struct being validated\nif not is a nested struct.\n\nthis is only called when within Struct and Field Level validation and\nshould not be relied upon for an accurate value otherwise.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Top"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Validator",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Validator",
+          "sig": "func (*validate) Validator() *Validate",
+          "doc": "Validator returns the main validation object, in case one want to call validations internally.",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Validate",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Validator"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||CustomTypeFunc",
+          "kind": "type",
+          "name": "CustomTypeFunc",
+          "sig": "type CustomTypeFunc func(field reflect.Value) interface{}",
+          "doc": "CustomTypeFunc allows for overriding or adding custom field type handler functions\nfield = field value of the type to return a value to be validated\nexample Valuer from sql driver see https://golang.org/src/database/sql/driver/types.go?s=1210:1293#L29",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#CustomTypeFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||FieldError",
+          "kind": "type",
+          "name": "FieldError",
+          "sig": "type FieldError interface {\n\n\t// Tag returns the validation tag that failed. if the\n\t// validation was an alias, this will return the\n\t// alias name and not the underlying tag that failed.\n\t//\n\t// eg. alias \"iscolor\": \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\n\t// will return \"iscolor\"\n\tTag() string\n\n\t// ActualTag returns the validation tag that failed, even if an\n\t// alias the actual tag within the alias will be returned.\n\t// If an 'or' validation fails the entire or will be returned.\n\t//\n\t// eg. alias \"iscolor\": \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\n\t// will return \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\n\tActualTag() string\n\n\t// Namespace returns the namespace for the field error, with the tag\n\t// name taking precedence over the field's actual name.\n\t//\n\t// eg. JSON name \"User.fname\"\n\t//\n\t// See StructNamespace() for a version that returns actual names.\n\t//\n\t// NOTE: this field can be blank when validating a single primitive field\n\t// using validate.Field(...) as there is no way to extract it's name\n\tNamespace() string\n\n\t// StructNamespace returns the namespace for the field error, with the field's\n\t// actual name.\n\t//\n\t// eg. \"User.FirstName\" see Namespace for comparison\n\t//\n\t// NOTE: this field can be blank when validating a single primitive field\n\t// using validate.Field(...) as there is no way to extract its name\n\tStructNamespace() string\n\n\t// Field returns the field's name with the tag name taking precedence over the\n\t// field's actual name.\n\t//\n\t// `RegisterTagNameFunc` must be registered to get tag value.\n\t//\n\t// eg. JSON name \"fname\"\n\t// see StructField for comparison\n\tField() string\n\n\t// StructField returns the field's actual name from the struct, when able to determine.\n\t//\n\t// eg.  \"FirstName\"\n\t// see Field for comparison\n\tStructField() string\n\n\t// Value returns the actual field's value in case needed for creating the error\n\t// message\n\tValue() interface{}\n\n\t// Param returns the param value, in string form for comparison; this will also\n\t// help with generating an error message\n\tParam() string\n\n\t// Kind returns the Field's reflect Kind\n\t//\n\t// eg. time.Time's kind is a struct\n\tKind() reflect.Kind\n\n\t// Type returns the Field's reflect Type\n\t//\n\t// eg. time.Time's type is time.Time\n\tType() reflect.Type\n\n\t// Translate returns the FieldError's translated error\n\t// from the provided 'ut.Translator' and registered 'TranslationFunc'\n\t//\n\t// NOTE: if no registered translator can be found it returns the same as\n\t// calling fe.Error()\n\tTranslate(ut ut.Translator) string\n\n\t// Error returns the FieldError's message\n\tError() string\n}",
+          "doc": "FieldError contains all functions to get error details",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||FieldLevel",
+          "kind": "type",
+          "name": "FieldLevel",
+          "sig": "type FieldLevel interface {\n\n\t// Top returns the top level struct, if any\n\tTop() reflect.Value\n\n\t// Parent returns the current fields parent struct, if any or\n\t// the comparison value if called 'VarWithValue'\n\tParent() reflect.Value\n\n\t// Field returns current field for validation\n\tField() reflect.Value\n\n\t// FieldName returns the field's name with the tag\n\t// name taking precedence over the fields actual name.\n\tFieldName() string\n\n\t// StructFieldName returns the struct field's name\n\tStructFieldName() string\n\n\t// Param returns param for validation against current field\n\tParam() string\n\n\t// GetTag returns the current validations tag name\n\tGetTag() string\n\n\t// ExtractType gets the actual underlying type of field value.\n\t// It will dive into pointers, customTypes and return you the\n\t// underlying value and it's kind.\n\tExtractType(field reflect.Value) (value reflect.Value, kind reflect.Kind, nullable bool)\n\n\t// GetStructFieldOK traverses the parent struct to retrieve a specific field denoted by the provided namespace\n\t// in the param and returns the field, field kind and whether is was successful in retrieving\n\t// the field at all.\n\t//\n\t// NOTE: when not successful ok will be false, this can happen when a nested struct is nil and so the field\n\t// could not be retrieved because it didn't exist.\n\t//\n\t// Deprecated: Use GetStructFieldOK2() instead which also return if the value is nullable.\n\tGetStructFieldOK() (reflect.Value, reflect.Kind, bool)\n\n\t// GetStructFieldOKAdvanced is the same as GetStructFieldOK except that it accepts the parent struct to start looking for\n\t// the field and namespace allowing more extensibility for validators.\n\t//\n\t// Deprecated: Use GetStructFieldOKAdvanced2() instead which also return if the value is nullable.\n\tGetStructFieldOKAdvanced(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool)\n\n\t// GetStructFieldOK2 traverses the parent struct to retrieve a specific field denoted by the provided namespace\n\t// in the param and returns the field, field kind, if it's a nullable type and whether is was successful in retrieving\n\t// the field at all.\n\t//\n\t// NOTE: when not successful ok will be false, this can happen when a nested struct is nil and so the field\n\t// could not be retrieved because it didn't exist.\n\tGetStructFieldOK2() (reflect.Value, reflect.Kind, bool, bool)\n\n\t// GetStructFieldOKAdvanced2 is the same as GetStructFieldOK except that it accepts the parent struct to start looking for\n\t// the field and namespace allowing more extensibility for validators.\n\tGetStructFieldOKAdvanced2(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool, bool)\n}",
+          "doc": "FieldLevel contains all the information and helper functions\nto validate a field",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||FilterFunc",
+          "kind": "type",
+          "name": "FilterFunc",
+          "sig": "type FilterFunc func(ns []byte) bool",
+          "doc": "FilterFunc is the type used to filter fields using\nStructFiltered(...) function.\nreturning true results in the field being filtered/skipped from\nvalidation",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FilterFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||Func",
+          "kind": "type",
+          "name": "Func",
+          "sig": "type Func func(fl FieldLevel) bool",
+          "doc": "Func accepts a FieldLevel interface for all validation needs. The return\nvalue should be true when validation succeeds.",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Func"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||FuncCtx",
+          "kind": "type",
+          "name": "FuncCtx",
+          "sig": "type FuncCtx func(ctx context.Context, fl FieldLevel) bool",
+          "doc": "FuncCtx accepts a context.Context and FieldLevel interface for all\nvalidation needs. The return value should be true when validation succeeds.",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FuncCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||InvalidValidationError",
+          "kind": "type",
+          "name": "InvalidValidationError",
+          "sig": "type InvalidValidationError struct {\n\tType reflect.Type\n}",
+          "doc": "InvalidValidationError describes an invalid argument passed to\n`Struct`, `StructExcept`, StructPartial` or `Field`",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#InvalidValidationError"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||New",
+          "kind": "func",
+          "name": "New",
+          "sig": "func New(options ...Option) *Validate",
+          "doc": "New returns a new instance of 'validate' with sane defaults.\nValidate is designed to be thread-safe and used as a singleton instance.\nIt caches information about your struct and validations,\nin essence only parsing your validation tags once per struct type.\nUsing multiple instances neglects the benefit of caching.",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Validate",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#New"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||Option",
+          "kind": "type",
+          "name": "Option",
+          "sig": "type Option func(*Validate)",
+          "doc": "Option represents a configurations option to be applied to validator during initialization.",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Option"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||RegisterTranslationsFunc",
+          "kind": "type",
+          "name": "RegisterTranslationsFunc",
+          "sig": "type RegisterTranslationsFunc func(ut ut.Translator) error",
+          "doc": "RegisterTranslationsFunc allows for registering of translations\nfor a 'ut.Translator' for use within the 'TranslationFunc'",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#RegisterTranslationsFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||StructLevel",
+          "kind": "type",
+          "name": "StructLevel",
+          "sig": "type StructLevel interface {\n\n\t// Validator returns the main validation object, in case one wants to call validations internally.\n\t// this is so you don't have to use anonymous functions to get access to the validate\n\t// instance.\n\tValidator() *Validate\n\n\t// Top returns the top level struct, if any\n\tTop() reflect.Value\n\n\t// Parent returns the current fields parent struct, if any\n\tParent() reflect.Value\n\n\t// Current returns the current struct.\n\tCurrent() reflect.Value\n\n\t// ExtractType gets the actual underlying type of field value.\n\t// It will dive into pointers, customTypes and return you the\n\t// underlying value and its kind.\n\tExtractType(field reflect.Value) (value reflect.Value, kind reflect.Kind, nullable bool)\n\n\t// ReportError reports an error just by passing the field and tag information\n\t//\n\t// NOTES:\n\t//\n\t// fieldName and structFieldName get appended to the existing\n\t// namespace that validator is on. e.g. pass 'FirstName' or\n\t// 'Names[0]' depending on the nesting\n\t//\n\t// tag can be an existing validation tag or just something you make up\n\t// and process on the flip side it's up to you.\n\tReportError(field interface{}, fieldName, structFieldName string, tag, param string)\n\n\t// ReportValidationErrors reports an error just by passing ValidationErrors\n\t//\n\t// NOTES:\n\t//\n\t// relativeNamespace and relativeActualNamespace get appended to the\n\t// existing namespace that validator is on.\n\t// e.g. pass 'User.FirstName' or 'Users[0].FirstName' depending\n\t// on the nesting. most of the time they will be blank, unless you validate\n\t// at a level lower the current field depth\n\tReportValidationErrors(relativeNamespace, relativeActualNamespace string, errs ValidationErrors)\n}",
+          "doc": "StructLevel contains all the information and helper functions\nto validate a struct",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||StructLevelFunc",
+          "kind": "type",
+          "name": "StructLevelFunc",
+          "sig": "type StructLevelFunc func(sl StructLevel)",
+          "doc": "StructLevelFunc accepts all values needed for struct level validation",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevelFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||StructLevelFuncCtx",
+          "kind": "type",
+          "name": "StructLevelFuncCtx",
+          "sig": "type StructLevelFuncCtx func(ctx context.Context, sl StructLevel)",
+          "doc": "StructLevelFuncCtx accepts all values needed for struct level validation\nbut also allows passing of contextual validation information via context.Context.",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevelFuncCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||TagNameFunc",
+          "kind": "type",
+          "name": "TagNameFunc",
+          "sig": "type TagNameFunc func(field reflect.StructField) string",
+          "doc": "TagNameFunc allows for adding of a custom tag name parser",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#TagNameFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||TranslationFunc",
+          "kind": "type",
+          "name": "TranslationFunc",
+          "sig": "type TranslationFunc func(ut ut.Translator, fe FieldError) string",
+          "doc": "TranslationFunc is the function type used to register or override\ncustom translations",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#TranslationFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||Validate",
+          "kind": "type",
+          "name": "Validate",
+          "sig": "type Validate struct {\n\ttagName\t\t\tstring\n\tpool\t\t\t*sync.Pool\n\ttagNameFunc\t\tTagNameFunc\n\tstructLevelFuncs\tmap[reflect.Type]StructLevelFuncCtx\n\tcustomFuncs\t\tmap[reflect.Type]CustomTypeFunc\n\taliases\t\t\tmap[string]string\n\tvalidations\t\tmap[string]internalValidationFuncWrapper\n\ttransTagFunc\t\tmap[ut.Translator]map[string]TranslationFunc\t// map[\u003clocale\u003e]map[\u003ctag\u003e]TranslationFunc\n\trules\t\t\tmap[reflect.Type]map[string]string\n\ttagCache\t\t*tagCache\n\tstructCache\t\t*structCache\n\thasCustomFuncs\t\tbool\n\thasTagNameFunc\t\tbool\n\trequiredStructEnabled\tbool\n\tprivateFieldValidation\tbool\n\tomitBlankFieldNames\tbool\n}",
+          "doc": "Validate contains the validator settings and cache",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||ValidationErrors",
+          "kind": "type",
+          "name": "ValidationErrors",
+          "sig": "type ValidationErrors []FieldError",
+          "doc": "ValidationErrors is an array of FieldError's\nfor use in custom error messages post validation.",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#ValidationErrors"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||ValidationErrorsTranslations",
+          "kind": "type",
+          "name": "ValidationErrorsTranslations",
+          "sig": "type ValidationErrorsTranslations map[string]string",
+          "doc": "ValidationErrorsTranslations is the translation return type",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#ValidationErrorsTranslations"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||Valuer",
+          "kind": "type",
+          "name": "Valuer",
+          "sig": "type Valuer interface {\n\t// ValidatorValue returns the value that is supposed to be validated.\n\tValidatorValue() any\n}",
+          "doc": "Valuer is an interface that allows you to expose a method on a type\n(including generic types) that returns a value that is supposed to be validated.",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Valuer"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||WithPrivateFieldValidation",
+          "kind": "func",
+          "name": "WithPrivateFieldValidation",
+          "sig": "func WithPrivateFieldValidation() Option",
+          "doc": "WithPrivateFieldValidation activates validation for unexported fields via the use of the `unsafe` package.\n\nBy opting into this feature you are acknowledging that you are aware of the risks and accept any current or future\nconsequences of using this feature.",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#WithPrivateFieldValidation"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||WithRequiredStructEnabled",
+          "kind": "func",
+          "name": "WithRequiredStructEnabled",
+          "sig": "func WithRequiredStructEnabled() Option",
+          "doc": "WithRequiredStructEnabled enables required tag on non-pointer structs to be applied instead of ignored.\n\nThis was made opt-in behaviour in order to maintain backward compatibility with the behaviour previous\nto being able to apply struct level validations on struct fields directly.\n\nIt is recommended you enabled this as it will be the default behaviour in v11+",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#WithRequiredStructEnabled"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||WithTagNameFuncBlankOmit",
+          "kind": "func",
+          "name": "WithTagNameFuncBlankOmit",
+          "sig": "func WithTagNameFuncBlankOmit() Option",
+          "doc": "WithTagNameFuncBlankOmit makes a blank return from a RegisterTagNameFunc omit\nthe field from the error namespace instead of silently falling back to the\nstruct field name.\n\nThis was made opt-in behaviour to maintain backward compatibility with\nexisting callers that rely on the fallback for error namespaces.\n\nIt is recommended you enable this as it will be the default behaviour in v11+.",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#WithTagNameFuncBlankOmit"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/non-standard/validators",
+      "name": "validators",
+      "package_doc": "Package validators.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/non-standard/validators||NotBlank",
+          "kind": "func",
+          "name": "NotBlank",
+          "sig": "func NotBlank(fl validator.FieldLevel) bool",
+          "doc": "NotBlank is the validation function for validating if the current field\nhas a value or length greater than zero, or is not a space only string.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/non-standard/validators#NotBlank"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/ar",
+      "name": "ar",
+      "package_doc": "Package ar.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/ar||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/ar#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/de",
+      "name": "de",
+      "package_doc": "Package de.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/de||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/de#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/en",
+      "name": "en",
+      "package_doc": "Package en.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/en||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/en#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/es",
+      "name": "es",
+      "package_doc": "Package es.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/es||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/es#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/fa",
+      "name": "fa",
+      "package_doc": "Package fa.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/fa||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/fa#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/fr",
+      "name": "fr",
+      "package_doc": "Package fr.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/fr||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/fr#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/hy",
+      "name": "hy",
+      "package_doc": "Package hy.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/hy||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/hy#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/id",
+      "name": "id",
+      "package_doc": "Package id.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/id||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/id#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/it",
+      "name": "it",
+      "package_doc": "Package it.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/it||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/it#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/ja",
+      "name": "ja",
+      "package_doc": "Package ja.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/ja||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/ja#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/ko",
+      "name": "ko",
+      "package_doc": "Package ko.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/ko||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/ko#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/lv",
+      "name": "lv",
+      "package_doc": "Package lv.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/lv||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/lv#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/nl",
+      "name": "nl",
+      "package_doc": "Package nl.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/nl||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/nl#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/pl",
+      "name": "pl",
+      "package_doc": "Package pl.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/pl||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/pl#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/pt",
+      "name": "pt",
+      "package_doc": "Package pt.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/pt||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/pt#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/pt_BR",
+      "name": "pt_BR",
+      "package_doc": "Package pt_BR.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/pt_BR||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/pt_BR#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/ru",
+      "name": "ru",
+      "package_doc": "Package ru.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/ru||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/ru#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/th",
+      "name": "th",
+      "package_doc": "Package th.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/th||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/th#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/tr",
+      "name": "tr",
+      "package_doc": "Package tr.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/tr||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/tr#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/uk",
+      "name": "uk",
+      "package_doc": "Package uk.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/uk||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/uk#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/vi",
+      "name": "vi",
+      "package_doc": "Package vi.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/vi||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/vi#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/zh",
+      "name": "zh",
+      "package_doc": "Package zh.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/zh||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/zh#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/zh_tw",
+      "name": "zh_tw",
+      "package_doc": "Package zh_tw.",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/zh_tw||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations registers a set of default translations\nfor all built in tag's in validator; you may add your own as desired.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/zh_tw#RegisterDefaultTranslations"
+        }
+      ]
+    }
+  ]
+}

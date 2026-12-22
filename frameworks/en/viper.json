@@ -1,0 +1,3044 @@
+{
+  "module": "github.com/spf13/viper",
+  "version": "v1.21.0",
+  "license": "MIT",
+  "source": "https://github.com/spf13/viper",
+  "packages": [
+    {
+      "pkg": "github.com/spf13/viper",
+      "name": "viper",
+      "package_doc": "Package viper.",
+      "entries": [
+        {
+          "key": "github.com/spf13/viper|ConfigFileAlreadyExistsError|Error",
+          "kind": "method",
+          "recv": "ConfigFileAlreadyExistsError",
+          "name": "Error",
+          "sig": "func (ConfigFileAlreadyExistsError) Error() string",
+          "doc": "Error returns the formatted error when configuration already exists.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigFileAlreadyExistsError.Error"
+        },
+        {
+          "key": "github.com/spf13/viper|ConfigFileNotFoundError|Error",
+          "kind": "method",
+          "recv": "ConfigFileNotFoundError",
+          "name": "Error",
+          "sig": "func (ConfigFileNotFoundError) Error() string",
+          "doc": "Error returns the formatted configuration error.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigFileNotFoundError.Error"
+        },
+        {
+          "key": "github.com/spf13/viper|ConfigMarshalError|Error",
+          "kind": "method",
+          "recv": "ConfigMarshalError",
+          "name": "Error",
+          "sig": "func (ConfigMarshalError) Error() string",
+          "doc": "Error returns the formatted configuration error.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigMarshalError.Error"
+        },
+        {
+          "key": "github.com/spf13/viper|ConfigParseError|Error",
+          "kind": "method",
+          "recv": "ConfigParseError",
+          "name": "Error",
+          "sig": "func (ConfigParseError) Error() string",
+          "doc": "Error returns the formatted configuration error.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigParseError.Error"
+        },
+        {
+          "key": "github.com/spf13/viper|ConfigParseError|Unwrap",
+          "kind": "method",
+          "recv": "ConfigParseError",
+          "name": "Unwrap",
+          "sig": "func (ConfigParseError) Unwrap() error",
+          "doc": "Unwrap returns the wrapped error.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigParseError.Unwrap"
+        },
+        {
+          "key": "github.com/spf13/viper|DecoderRegistry|Decoder",
+          "kind": "method",
+          "recv": "DecoderRegistry",
+          "name": "Decoder",
+          "sig": "func (DecoderRegistry) Decoder(format string) (Decoder, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Decoder",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DecoderRegistry.Decoder"
+        },
+        {
+          "key": "github.com/spf13/viper|Decoder|Decode",
+          "kind": "method",
+          "recv": "Decoder",
+          "name": "Decode",
+          "sig": "func (Decoder) Decode(b []byte, v map[string]any) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Decoder.Decode"
+        },
+        {
+          "key": "github.com/spf13/viper|DefaultCodecRegistry|Decoder",
+          "kind": "method",
+          "recv": "DefaultCodecRegistry",
+          "name": "Decoder",
+          "sig": "func (*DefaultCodecRegistry) Decoder(format string) (Decoder, error)",
+          "doc": "Decoder implements the [DecoderRegistry] interface.\n\nFormat is case-insensitive.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Decoder",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DefaultCodecRegistry.Decoder"
+        },
+        {
+          "key": "github.com/spf13/viper|DefaultCodecRegistry|Encoder",
+          "kind": "method",
+          "recv": "DefaultCodecRegistry",
+          "name": "Encoder",
+          "sig": "func (*DefaultCodecRegistry) Encoder(format string) (Encoder, error)",
+          "doc": "Encoder implements the [EncoderRegistry] interface.\n\nFormat is case-insensitive.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Encoder",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DefaultCodecRegistry.Encoder"
+        },
+        {
+          "key": "github.com/spf13/viper|DefaultCodecRegistry|RegisterCodec",
+          "kind": "method",
+          "recv": "DefaultCodecRegistry",
+          "name": "RegisterCodec",
+          "sig": "func (*DefaultCodecRegistry) RegisterCodec(format string, codec Codec) error",
+          "doc": "RegisterCodec registers a custom [Codec].\n\nFormat is case-insensitive.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DefaultCodecRegistry.RegisterCodec"
+        },
+        {
+          "key": "github.com/spf13/viper|EncoderRegistry|Encoder",
+          "kind": "method",
+          "recv": "EncoderRegistry",
+          "name": "Encoder",
+          "sig": "func (EncoderRegistry) Encoder(format string) (Encoder, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Encoder",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#EncoderRegistry.Encoder"
+        },
+        {
+          "key": "github.com/spf13/viper|Encoder|Encode",
+          "kind": "method",
+          "recv": "Encoder",
+          "name": "Encode",
+          "sig": "func (Encoder) Encode(v map[string]any) ([]byte, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "byte",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Encoder.Encode"
+        },
+        {
+          "key": "github.com/spf13/viper|Finder|Find",
+          "kind": "method",
+          "recv": "Finder",
+          "name": "Find",
+          "sig": "func (Finder) Find(fsys afero.Fs) ([]string, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Finder.Find"
+        },
+        {
+          "key": "github.com/spf13/viper|FlagValueSet|VisitAll",
+          "kind": "method",
+          "recv": "FlagValueSet",
+          "name": "VisitAll",
+          "sig": "func (FlagValueSet) VisitAll(fn func(FlagValue))",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#FlagValueSet.VisitAll"
+        },
+        {
+          "key": "github.com/spf13/viper|FlagValue|HasChanged",
+          "kind": "method",
+          "recv": "FlagValue",
+          "name": "HasChanged",
+          "sig": "func (FlagValue) HasChanged() bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#FlagValue.HasChanged"
+        },
+        {
+          "key": "github.com/spf13/viper|FlagValue|Name",
+          "kind": "method",
+          "recv": "FlagValue",
+          "name": "Name",
+          "sig": "func (FlagValue) Name() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#FlagValue.Name"
+        },
+        {
+          "key": "github.com/spf13/viper|FlagValue|ValueString",
+          "kind": "method",
+          "recv": "FlagValue",
+          "name": "ValueString",
+          "sig": "func (FlagValue) ValueString() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#FlagValue.ValueString"
+        },
+        {
+          "key": "github.com/spf13/viper|FlagValue|ValueType",
+          "kind": "method",
+          "recv": "FlagValue",
+          "name": "ValueType",
+          "sig": "func (FlagValue) ValueType() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#FlagValue.ValueType"
+        },
+        {
+          "key": "github.com/spf13/viper|RemoteConfigError|Error",
+          "kind": "method",
+          "recv": "RemoteConfigError",
+          "name": "Error",
+          "sig": "func (RemoteConfigError) Error() string",
+          "doc": "Error returns the formatted remote provider error.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteConfigError.Error"
+        },
+        {
+          "key": "github.com/spf13/viper|RemoteProvider|Endpoint",
+          "kind": "method",
+          "recv": "RemoteProvider",
+          "name": "Endpoint",
+          "sig": "func (RemoteProvider) Endpoint() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteProvider.Endpoint"
+        },
+        {
+          "key": "github.com/spf13/viper|RemoteProvider|Path",
+          "kind": "method",
+          "recv": "RemoteProvider",
+          "name": "Path",
+          "sig": "func (RemoteProvider) Path() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteProvider.Path"
+        },
+        {
+          "key": "github.com/spf13/viper|RemoteProvider|Provider",
+          "kind": "method",
+          "recv": "RemoteProvider",
+          "name": "Provider",
+          "sig": "func (RemoteProvider) Provider() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteProvider.Provider"
+        },
+        {
+          "key": "github.com/spf13/viper|RemoteProvider|SecretKeyring",
+          "kind": "method",
+          "recv": "RemoteProvider",
+          "name": "SecretKeyring",
+          "sig": "func (RemoteProvider) SecretKeyring() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteProvider.SecretKeyring"
+        },
+        {
+          "key": "github.com/spf13/viper|RemoteResponse|Error",
+          "kind": "field",
+          "recv": "RemoteResponse",
+          "name": "Error",
+          "sig": "Error error",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "error",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteResponse.Error"
+        },
+        {
+          "key": "github.com/spf13/viper|RemoteResponse|Value",
+          "kind": "field",
+          "recv": "RemoteResponse",
+          "name": "Value",
+          "sig": "Value []byte",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "byte",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteResponse.Value"
+        },
+        {
+          "key": "github.com/spf13/viper|StringReplacer|Replace",
+          "kind": "method",
+          "recv": "StringReplacer",
+          "name": "Replace",
+          "sig": "func (StringReplacer) Replace(s string) string",
+          "doc": "Replace returns a copy of s with all replacements performed.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#StringReplacer.Replace"
+        },
+        {
+          "key": "github.com/spf13/viper|UnsupportedConfigError|Error",
+          "kind": "method",
+          "recv": "UnsupportedConfigError",
+          "name": "Error",
+          "sig": "func (UnsupportedConfigError) Error() string",
+          "doc": "Error returns the formatted configuration error.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#UnsupportedConfigError.Error"
+        },
+        {
+          "key": "github.com/spf13/viper|UnsupportedRemoteProviderError|Error",
+          "kind": "method",
+          "recv": "UnsupportedRemoteProviderError",
+          "name": "Error",
+          "sig": "func (UnsupportedRemoteProviderError) Error() string",
+          "doc": "Error returns the formatted remote provider error.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#UnsupportedRemoteProviderError.Error"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|AddConfigPath",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "AddConfigPath",
+          "sig": "func (*Viper) AddConfigPath(in string)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.AddConfigPath"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|AddRemoteProvider",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "AddRemoteProvider",
+          "sig": "func (*Viper) AddRemoteProvider(provider, endpoint, path string) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.AddRemoteProvider"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|AddSecureRemoteProvider",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "AddSecureRemoteProvider",
+          "sig": "func (*Viper) AddSecureRemoteProvider(provider, endpoint, path, secretkeyring string) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.AddSecureRemoteProvider"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|AllKeys",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "AllKeys",
+          "sig": "func (*Viper) AllKeys() []string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.AllKeys"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|AllSettings",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "AllSettings",
+          "sig": "func (*Viper) AllSettings() map[string]any",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "any",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.AllSettings"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|AllowEmptyEnv",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "AllowEmptyEnv",
+          "sig": "func (*Viper) AllowEmptyEnv(allowEmptyEnv bool)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.AllowEmptyEnv"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|AutomaticEnv",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "AutomaticEnv",
+          "sig": "func (*Viper) AutomaticEnv()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.AutomaticEnv"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|BindEnv",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "BindEnv",
+          "sig": "func (*Viper) BindEnv(input ...string) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.BindEnv"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|BindFlagValue",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "BindFlagValue",
+          "sig": "func (*Viper) BindFlagValue(key string, flag FlagValue) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.BindFlagValue"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|BindFlagValues",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "BindFlagValues",
+          "sig": "func (*Viper) BindFlagValues(flags FlagValueSet) (err error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.BindFlagValues"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|BindPFlag",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "BindPFlag",
+          "sig": "func (*Viper) BindPFlag(key string, flag *pflag.Flag) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.BindPFlag"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|BindPFlags",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "BindPFlags",
+          "sig": "func (*Viper) BindPFlags(flags *pflag.FlagSet) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.BindPFlags"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|ConfigFileUsed",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "ConfigFileUsed",
+          "sig": "func (*Viper) ConfigFileUsed() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.ConfigFileUsed"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|Debug",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "Debug",
+          "sig": "func (*Viper) Debug()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.Debug"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|DebugTo",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "DebugTo",
+          "sig": "func (*Viper) DebugTo(w io.Writer)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.DebugTo"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|Get",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "Get",
+          "sig": "func (*Viper) Get(key string) any",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "any",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.Get"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetBool",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetBool",
+          "sig": "func (*Viper) GetBool(key string) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetBool"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetDuration",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetDuration",
+          "sig": "func (*Viper) GetDuration(key string) time.Duration",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "time",
+              "name": "Duration",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetDuration"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetEnvPrefix",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetEnvPrefix",
+          "sig": "func (*Viper) GetEnvPrefix() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetEnvPrefix"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetFloat64",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetFloat64",
+          "sig": "func (*Viper) GetFloat64(key string) float64",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "float64",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetFloat64"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetInt",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetInt",
+          "sig": "func (*Viper) GetInt(key string) int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetInt"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetInt32",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetInt32",
+          "sig": "func (*Viper) GetInt32(key string) int32",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int32",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetInt32"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetInt64",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetInt64",
+          "sig": "func (*Viper) GetInt64(key string) int64",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int64",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetInt64"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetIntSlice",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetIntSlice",
+          "sig": "func (*Viper) GetIntSlice(key string) []int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetIntSlice"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetSizeInBytes",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetSizeInBytes",
+          "sig": "func (*Viper) GetSizeInBytes(key string) uint",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetSizeInBytes"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetString",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetString",
+          "sig": "func (*Viper) GetString(key string) string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetString"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetStringMap",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetStringMap",
+          "sig": "func (*Viper) GetStringMap(key string) map[string]any",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "any",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetStringMap"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetStringMapString",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetStringMapString",
+          "sig": "func (*Viper) GetStringMapString(key string) map[string]string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetStringMapString"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetStringMapStringSlice",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetStringMapStringSlice",
+          "sig": "func (*Viper) GetStringMapStringSlice(key string) map[string][]string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetStringMapStringSlice"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetStringSlice",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetStringSlice",
+          "sig": "func (*Viper) GetStringSlice(key string) []string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetStringSlice"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetTime",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetTime",
+          "sig": "func (*Viper) GetTime(key string) time.Time",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "time",
+              "name": "Time",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetTime"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetUint",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetUint",
+          "sig": "func (*Viper) GetUint(key string) uint",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetUint"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetUint16",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetUint16",
+          "sig": "func (*Viper) GetUint16(key string) uint16",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint16",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetUint16"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetUint32",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetUint32",
+          "sig": "func (*Viper) GetUint32(key string) uint32",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint32",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetUint32"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetUint64",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetUint64",
+          "sig": "func (*Viper) GetUint64(key string) uint64",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint64",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetUint64"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|GetUint8",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "GetUint8",
+          "sig": "func (*Viper) GetUint8(key string) uint8",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint8",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.GetUint8"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|InConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "InConfig",
+          "sig": "func (*Viper) InConfig(key string) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.InConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|IsSet",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "IsSet",
+          "sig": "func (*Viper) IsSet(key string) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.IsSet"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|MergeConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "MergeConfig",
+          "sig": "func (*Viper) MergeConfig(in io.Reader) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.MergeConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|MergeConfigMap",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "MergeConfigMap",
+          "sig": "func (*Viper) MergeConfigMap(cfg map[string]any) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.MergeConfigMap"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|MergeInConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "MergeInConfig",
+          "sig": "func (*Viper) MergeInConfig() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.MergeInConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|MustBindEnv",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "MustBindEnv",
+          "sig": "func (*Viper) MustBindEnv(input ...string)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.MustBindEnv"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|OnConfigChange",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "OnConfigChange",
+          "sig": "func (*Viper) OnConfigChange(run func(in fsnotify.Event))",
+          "doc": "OnConfigChange sets the event handler that is called when a config file changes.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.OnConfigChange"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|ReadConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "ReadConfig",
+          "sig": "func (*Viper) ReadConfig(in io.Reader) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.ReadConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|ReadInConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "ReadInConfig",
+          "sig": "func (*Viper) ReadInConfig() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.ReadInConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|ReadRemoteConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "ReadRemoteConfig",
+          "sig": "func (*Viper) ReadRemoteConfig() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.ReadRemoteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|RegisterAlias",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "RegisterAlias",
+          "sig": "func (*Viper) RegisterAlias(alias, key string)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.RegisterAlias"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SafeWriteConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SafeWriteConfig",
+          "sig": "func (*Viper) SafeWriteConfig() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SafeWriteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SafeWriteConfigAs",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SafeWriteConfigAs",
+          "sig": "func (*Viper) SafeWriteConfigAs(filename string) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SafeWriteConfigAs"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|Set",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "Set",
+          "sig": "func (*Viper) Set(key string, value any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.Set"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetConfigFile",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetConfigFile",
+          "sig": "func (*Viper) SetConfigFile(in string)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetConfigFile"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetConfigName",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetConfigName",
+          "sig": "func (*Viper) SetConfigName(in string)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetConfigName"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetConfigPermissions",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetConfigPermissions",
+          "sig": "func (*Viper) SetConfigPermissions(perm os.FileMode)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetConfigPermissions"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetConfigType",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetConfigType",
+          "sig": "func (*Viper) SetConfigType(in string)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetConfigType"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetDefault",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetDefault",
+          "sig": "func (*Viper) SetDefault(key string, value any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetDefault"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetEnvKeyReplacer",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetEnvKeyReplacer",
+          "sig": "func (*Viper) SetEnvKeyReplacer(r *strings.Replacer)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetEnvKeyReplacer"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetEnvPrefix",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetEnvPrefix",
+          "sig": "func (*Viper) SetEnvPrefix(in string)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetEnvPrefix"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetFs",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetFs",
+          "sig": "func (*Viper) SetFs(fs afero.Fs)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetFs"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|SetTypeByDefaultValue",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "SetTypeByDefaultValue",
+          "sig": "func (*Viper) SetTypeByDefaultValue(enable bool)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.SetTypeByDefaultValue"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|Sub",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "Sub",
+          "sig": "func (*Viper) Sub(key string) *Viper",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Viper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.Sub"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|Unmarshal",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "Unmarshal",
+          "sig": "func (*Viper) Unmarshal(rawVal any, opts ...DecoderConfigOption) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.Unmarshal"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|UnmarshalExact",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "UnmarshalExact",
+          "sig": "func (*Viper) UnmarshalExact(rawVal any, opts ...DecoderConfigOption) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.UnmarshalExact"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|UnmarshalKey",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "UnmarshalKey",
+          "sig": "func (*Viper) UnmarshalKey(key string, rawVal any, opts ...DecoderConfigOption) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.UnmarshalKey"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|WatchConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "WatchConfig",
+          "sig": "func (*Viper) WatchConfig()",
+          "doc": "WatchConfig starts watching a config file for changes.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.WatchConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|WatchRemoteConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "WatchRemoteConfig",
+          "sig": "func (*Viper) WatchRemoteConfig() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.WatchRemoteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|WatchRemoteConfigOnChannel",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "WatchRemoteConfigOnChannel",
+          "sig": "func (*Viper) WatchRemoteConfigOnChannel() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.WatchRemoteConfigOnChannel"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|WriteConfig",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "WriteConfig",
+          "sig": "func (*Viper) WriteConfig() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.WriteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|WriteConfigAs",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "WriteConfigAs",
+          "sig": "func (*Viper) WriteConfigAs(filename string) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.WriteConfigAs"
+        },
+        {
+          "key": "github.com/spf13/viper|Viper|WriteConfigTo",
+          "kind": "method",
+          "recv": "Viper",
+          "name": "WriteConfigTo",
+          "sig": "func (*Viper) WriteConfigTo(w io.Writer) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper.WriteConfigTo"
+        },
+        {
+          "key": "github.com/spf13/viper|combinedFinder|Find",
+          "kind": "method",
+          "recv": "combinedFinder",
+          "name": "Find",
+          "sig": "func (*combinedFinder) Find(fsys afero.Fs) ([]string, error)",
+          "doc": "Find implements the [Finder] interface.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#combinedFinder.Find"
+        },
+        {
+          "key": "github.com/spf13/viper|defaultRemoteProvider|Endpoint",
+          "kind": "method",
+          "recv": "defaultRemoteProvider",
+          "name": "Endpoint",
+          "sig": "func (defaultRemoteProvider) Endpoint() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#defaultRemoteProvider.Endpoint"
+        },
+        {
+          "key": "github.com/spf13/viper|defaultRemoteProvider|Path",
+          "kind": "method",
+          "recv": "defaultRemoteProvider",
+          "name": "Path",
+          "sig": "func (defaultRemoteProvider) Path() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#defaultRemoteProvider.Path"
+        },
+        {
+          "key": "github.com/spf13/viper|defaultRemoteProvider|Provider",
+          "kind": "method",
+          "recv": "defaultRemoteProvider",
+          "name": "Provider",
+          "sig": "func (defaultRemoteProvider) Provider() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#defaultRemoteProvider.Provider"
+        },
+        {
+          "key": "github.com/spf13/viper|defaultRemoteProvider|SecretKeyring",
+          "kind": "method",
+          "recv": "defaultRemoteProvider",
+          "name": "SecretKeyring",
+          "sig": "func (defaultRemoteProvider) SecretKeyring() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#defaultRemoteProvider.SecretKeyring"
+        },
+        {
+          "key": "github.com/spf13/viper|discardHandler|Enabled",
+          "kind": "method",
+          "recv": "discardHandler",
+          "name": "Enabled",
+          "sig": "func (*discardHandler) Enabled(_ context.Context, _ slog.Level) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#discardHandler.Enabled"
+        },
+        {
+          "key": "github.com/spf13/viper|discardHandler|Handle",
+          "kind": "method",
+          "recv": "discardHandler",
+          "name": "Handle",
+          "sig": "func (*discardHandler) Handle(_ context.Context, _ slog.Record) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#discardHandler.Handle"
+        },
+        {
+          "key": "github.com/spf13/viper|discardHandler|WithAttrs",
+          "kind": "method",
+          "recv": "discardHandler",
+          "name": "WithAttrs",
+          "sig": "func (*discardHandler) WithAttrs(_ []slog.Attr) slog.Handler",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "log/slog",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#discardHandler.WithAttrs"
+        },
+        {
+          "key": "github.com/spf13/viper|discardHandler|WithGroup",
+          "kind": "method",
+          "recv": "discardHandler",
+          "name": "WithGroup",
+          "sig": "func (*discardHandler) WithGroup(_ string) slog.Handler",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "log/slog",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#discardHandler.WithGroup"
+        },
+        {
+          "key": "github.com/spf13/viper|pflagValueSet|VisitAll",
+          "kind": "method",
+          "recv": "pflagValueSet",
+          "name": "VisitAll",
+          "sig": "func (pflagValueSet) VisitAll(fn func(flag FlagValue))",
+          "doc": "VisitAll iterates over all *pflag.Flag inside the *pflag.FlagSet.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#pflagValueSet.VisitAll"
+        },
+        {
+          "key": "github.com/spf13/viper|pflagValue|HasChanged",
+          "kind": "method",
+          "recv": "pflagValue",
+          "name": "HasChanged",
+          "sig": "func (pflagValue) HasChanged() bool",
+          "doc": "HasChanged returns whether the flag has changes or not.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#pflagValue.HasChanged"
+        },
+        {
+          "key": "github.com/spf13/viper|pflagValue|Name",
+          "kind": "method",
+          "recv": "pflagValue",
+          "name": "Name",
+          "sig": "func (pflagValue) Name() string",
+          "doc": "Name returns the name of the flag.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#pflagValue.Name"
+        },
+        {
+          "key": "github.com/spf13/viper|pflagValue|ValueString",
+          "kind": "method",
+          "recv": "pflagValue",
+          "name": "ValueString",
+          "sig": "func (pflagValue) ValueString() string",
+          "doc": "ValueString returns the value of the flag as a string.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#pflagValue.ValueString"
+        },
+        {
+          "key": "github.com/spf13/viper|pflagValue|ValueType",
+          "kind": "method",
+          "recv": "pflagValue",
+          "name": "ValueType",
+          "sig": "func (pflagValue) ValueType() string",
+          "doc": "ValueType returns the type of the flag as a string.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#pflagValue.ValueType"
+        },
+        {
+          "key": "github.com/spf13/viper||AddConfigPath",
+          "kind": "func",
+          "name": "AddConfigPath",
+          "sig": "func AddConfigPath(in string)",
+          "doc": "AddConfigPath adds a path for Viper to search for the config file in.\nCan be called multiple times to define multiple search paths.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#AddConfigPath"
+        },
+        {
+          "key": "github.com/spf13/viper||AddRemoteProvider",
+          "kind": "func",
+          "name": "AddRemoteProvider",
+          "sig": "func AddRemoteProvider(provider, endpoint, path string) error",
+          "doc": "AddRemoteProvider adds a remote configuration source.\nRemote Providers are searched in the order they are added.\nprovider is a string value: \"etcd\", \"etcd3\", \"consul\", \"firestore\" or \"nats\" are currently supported.\nendpoint is the url.  etcd requires http://ip:port, consul requires ip:port, nats requires nats://ip:port\npath is the path in the k/v store to retrieve configuration\nTo retrieve a config file called myapp.json from /configs/myapp.json\nyou should set path to /configs and set config name (SetConfigName()) to\n\"myapp\".",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#AddRemoteProvider"
+        },
+        {
+          "key": "github.com/spf13/viper||AddSecureRemoteProvider",
+          "kind": "func",
+          "name": "AddSecureRemoteProvider",
+          "sig": "func AddSecureRemoteProvider(provider, endpoint, path, secretkeyring string) error",
+          "doc": "AddSecureRemoteProvider adds a remote configuration source.\nSecure Remote Providers are searched in the order they are added.\nprovider is a string value: \"etcd\", \"etcd3\", \"consul\", \"firestore\" or \"nats\" are currently supported.\nendpoint is the url.  etcd requires http://ip:port  consul requires ip:port\nsecretkeyring is the filepath to your openpgp secret keyring.  e.g. /etc/secrets/myring.gpg\npath is the path in the k/v store to retrieve configuration\nTo retrieve a config file called myapp.json from /configs/myapp.json\nyou should set path to /configs and set config name (SetConfigName()) to\n\"myapp\".\nSecure Remote Providers are implemented with github.com/sagikazarmark/crypt.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#AddSecureRemoteProvider"
+        },
+        {
+          "key": "github.com/spf13/viper||AllKeys",
+          "kind": "func",
+          "name": "AllKeys",
+          "sig": "func AllKeys() []string",
+          "doc": "AllKeys returns all keys holding a value, regardless of where they are set.\nNested keys are returned with a v.keyDelim separator.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#AllKeys"
+        },
+        {
+          "key": "github.com/spf13/viper||AllSettings",
+          "kind": "func",
+          "name": "AllSettings",
+          "sig": "func AllSettings() map[string]any",
+          "doc": "AllSettings merges all settings and returns them as a map[string]any.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "any",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#AllSettings"
+        },
+        {
+          "key": "github.com/spf13/viper||AllowEmptyEnv",
+          "kind": "func",
+          "name": "AllowEmptyEnv",
+          "sig": "func AllowEmptyEnv(allowEmptyEnv bool)",
+          "doc": "AllowEmptyEnv tells Viper to consider set,\nbut empty environment variables as valid values instead of falling back.\nFor backward compatibility reasons this is false by default.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#AllowEmptyEnv"
+        },
+        {
+          "key": "github.com/spf13/viper||AutomaticEnv",
+          "kind": "func",
+          "name": "AutomaticEnv",
+          "sig": "func AutomaticEnv()",
+          "doc": "AutomaticEnv makes Viper check if environment variables match any of the existing keys\n(config, default or flags). If matching env vars are found, they are loaded into Viper.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#AutomaticEnv"
+        },
+        {
+          "key": "github.com/spf13/viper||BindEnv",
+          "kind": "func",
+          "name": "BindEnv",
+          "sig": "func BindEnv(input ...string) error",
+          "doc": "BindEnv binds a Viper key to a ENV variable.\nENV variables are case sensitive.\nIf only a key is provided, it will use the env key matching the key, uppercased.\nIf more arguments are provided, they will represent the env variable names that\nshould bind to this key and will be taken in the specified order.\nEnvPrefix will be used when set when env name is not provided.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#BindEnv"
+        },
+        {
+          "key": "github.com/spf13/viper||BindFlagValue",
+          "kind": "func",
+          "name": "BindFlagValue",
+          "sig": "func BindFlagValue(key string, flag FlagValue) error",
+          "doc": "BindFlagValue binds a specific key to a FlagValue.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#BindFlagValue"
+        },
+        {
+          "key": "github.com/spf13/viper||BindFlagValues",
+          "kind": "func",
+          "name": "BindFlagValues",
+          "sig": "func BindFlagValues(flags FlagValueSet) error",
+          "doc": "BindFlagValues binds a full FlagValue set to the configuration, using each flag's long\nname as the config key.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#BindFlagValues"
+        },
+        {
+          "key": "github.com/spf13/viper||BindPFlag",
+          "kind": "func",
+          "name": "BindPFlag",
+          "sig": "func BindPFlag(key string, flag *pflag.Flag) error",
+          "doc": "BindPFlag binds a specific key to a pflag (as used by cobra).\nExample (where serverCmd is a Cobra instance):\n\n\tserverCmd.Flags().Int(\"port\", 1138, \"Port to run Application server on\")\n\tViper.BindPFlag(\"port\", serverCmd.Flags().Lookup(\"port\"))",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#BindPFlag"
+        },
+        {
+          "key": "github.com/spf13/viper||BindPFlags",
+          "kind": "func",
+          "name": "BindPFlags",
+          "sig": "func BindPFlags(flags *pflag.FlagSet) error",
+          "doc": "BindPFlags binds a full flag set to the configuration, using each flag's long\nname as the config key.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#BindPFlags"
+        },
+        {
+          "key": "github.com/spf13/viper||Codec",
+          "kind": "type",
+          "name": "Codec",
+          "sig": "type Codec interface {\n\tEncoder\n\tDecoder\n}",
+          "doc": "Codec combines [Encoder] and [Decoder] interfaces.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Codec"
+        },
+        {
+          "key": "github.com/spf13/viper||CodecRegistry",
+          "kind": "type",
+          "name": "CodecRegistry",
+          "sig": "type CodecRegistry interface {\n\tEncoderRegistry\n\tDecoderRegistry\n}",
+          "doc": "[CodecRegistry] combines [EncoderRegistry] and [DecoderRegistry] interfaces.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#CodecRegistry"
+        },
+        {
+          "key": "github.com/spf13/viper||ConfigFileAlreadyExistsError",
+          "kind": "type",
+          "name": "ConfigFileAlreadyExistsError",
+          "sig": "type ConfigFileAlreadyExistsError string",
+          "doc": "ConfigFileAlreadyExistsError denotes failure to write new configuration file.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigFileAlreadyExistsError"
+        },
+        {
+          "key": "github.com/spf13/viper||ConfigFileNotFoundError",
+          "kind": "type",
+          "name": "ConfigFileNotFoundError",
+          "sig": "type ConfigFileNotFoundError struct {\n\tname, locations string\n}",
+          "doc": "ConfigFileNotFoundError denotes failing to find configuration file.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigFileNotFoundError"
+        },
+        {
+          "key": "github.com/spf13/viper||ConfigFileUsed",
+          "kind": "func",
+          "name": "ConfigFileUsed",
+          "sig": "func ConfigFileUsed() string",
+          "doc": "ConfigFileUsed returns the file used to populate the config registry.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigFileUsed"
+        },
+        {
+          "key": "github.com/spf13/viper||ConfigMarshalError",
+          "kind": "type",
+          "name": "ConfigMarshalError",
+          "sig": "type ConfigMarshalError struct {\n\terr error\n}",
+          "doc": "ConfigMarshalError happens when failing to marshal the configuration.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigMarshalError"
+        },
+        {
+          "key": "github.com/spf13/viper||ConfigParseError",
+          "kind": "type",
+          "name": "ConfigParseError",
+          "sig": "type ConfigParseError struct {\n\terr error\n}",
+          "doc": "ConfigParseError denotes failing to parse configuration file.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ConfigParseError"
+        },
+        {
+          "key": "github.com/spf13/viper||Debug",
+          "kind": "func",
+          "name": "Debug",
+          "sig": "func Debug()",
+          "doc": "Debug prints all configuration registries for debugging\npurposes.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Debug"
+        },
+        {
+          "key": "github.com/spf13/viper||DebugTo",
+          "kind": "func",
+          "name": "DebugTo",
+          "sig": "func DebugTo(w io.Writer)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DebugTo"
+        },
+        {
+          "key": "github.com/spf13/viper||DecodeHook",
+          "kind": "func",
+          "name": "DecodeHook",
+          "sig": "func DecodeHook(hook mapstructure.DecodeHookFunc) DecoderConfigOption",
+          "doc": "DecodeHook returns a DecoderConfigOption which overrides the default\nDecoderConfig.DecodeHook value, the default is:\n\n\t mapstructure.ComposeDecodeHookFunc(\n\t\t\tmapstructure.StringToTimeDurationHookFunc(),\n\t\t\tmapstructure.StringToSliceHookFunc(\",\"),\n\t\t)",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "DecoderConfigOption",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DecodeHook"
+        },
+        {
+          "key": "github.com/spf13/viper||Decoder",
+          "kind": "type",
+          "name": "Decoder",
+          "sig": "type Decoder interface {\n\tDecode(b []byte, v map[string]any) error\n}",
+          "doc": "Decoder decodes the contents of a byte slice into Viper's internal data structures.\nIt's primarily used for decoding contents of a file into a map[string]any.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Decoder"
+        },
+        {
+          "key": "github.com/spf13/viper||DecoderConfigOption",
+          "kind": "type",
+          "name": "DecoderConfigOption",
+          "sig": "type DecoderConfigOption func(*mapstructure.DecoderConfig)",
+          "doc": "A DecoderConfigOption can be passed to viper.Unmarshal to configure\nmapstructure.DecoderConfig options.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DecoderConfigOption"
+        },
+        {
+          "key": "github.com/spf13/viper||DecoderRegistry",
+          "kind": "type",
+          "name": "DecoderRegistry",
+          "sig": "type DecoderRegistry interface {\n\tDecoder(format string) (Decoder, error)\n}",
+          "doc": "DecoderRegistry returns an [Decoder] for a given format.\n\nFormat is case-insensitive.\n\n[DecoderRegistry] returns an error if no [Decoder] is registered for the format.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DecoderRegistry"
+        },
+        {
+          "key": "github.com/spf13/viper||DefaultCodecRegistry",
+          "kind": "type",
+          "name": "DefaultCodecRegistry",
+          "sig": "type DefaultCodecRegistry struct {\n\tcodecs\tmap[string]Codec\n\n\tmu\tsync.RWMutex\n\tonce\tsync.Once\n}",
+          "doc": "DefaultCodecRegistry is a simple implementation of [CodecRegistry] that allows registering custom [Codec]s.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#DefaultCodecRegistry"
+        },
+        {
+          "key": "github.com/spf13/viper||Encoder",
+          "kind": "type",
+          "name": "Encoder",
+          "sig": "type Encoder interface {\n\tEncode(v map[string]any) ([]byte, error)\n}",
+          "doc": "Encoder encodes Viper's internal data structures into a byte representation.\nIt's primarily used for encoding a map[string]any into a file format.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Encoder"
+        },
+        {
+          "key": "github.com/spf13/viper||EncoderRegistry",
+          "kind": "type",
+          "name": "EncoderRegistry",
+          "sig": "type EncoderRegistry interface {\n\tEncoder(format string) (Encoder, error)\n}",
+          "doc": "EncoderRegistry returns an [Encoder] for a given format.\n\nFormat is case-insensitive.\n\n[EncoderRegistry] returns an error if no [Encoder] is registered for the format.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#EncoderRegistry"
+        },
+        {
+          "key": "github.com/spf13/viper||EnvKeyReplacer",
+          "kind": "func",
+          "name": "EnvKeyReplacer",
+          "sig": "func EnvKeyReplacer(r StringReplacer) Option",
+          "doc": "EnvKeyReplacer sets a replacer used for mapping environment variables to internal keys.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#EnvKeyReplacer"
+        },
+        {
+          "key": "github.com/spf13/viper||ExperimentalBindStruct",
+          "kind": "func",
+          "name": "ExperimentalBindStruct",
+          "sig": "func ExperimentalBindStruct() Option",
+          "doc": "ExperimentalBindStruct tells Viper to use the new bind struct feature.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ExperimentalBindStruct"
+        },
+        {
+          "key": "github.com/spf13/viper||ExperimentalFinder",
+          "kind": "func",
+          "name": "ExperimentalFinder",
+          "sig": "func ExperimentalFinder() Option",
+          "doc": "ExperimentalFinder tells Viper to use the new Finder interface for finding configuration files.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ExperimentalFinder"
+        },
+        {
+          "key": "github.com/spf13/viper||Finder",
+          "kind": "type",
+          "name": "Finder",
+          "sig": "type Finder interface {\n\tFind(fsys afero.Fs) ([]string, error)\n}",
+          "doc": "Finder looks for files and directories in an [afero.Fs] filesystem.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Finder"
+        },
+        {
+          "key": "github.com/spf13/viper||Finders",
+          "kind": "func",
+          "name": "Finders",
+          "sig": "func Finders(finders ...Finder) Finder",
+          "doc": "Finders combines multiple finders into one.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Finder",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Finders"
+        },
+        {
+          "key": "github.com/spf13/viper||FlagValue",
+          "kind": "type",
+          "name": "FlagValue",
+          "sig": "type FlagValue interface {\n\tHasChanged() bool\n\tName() string\n\tValueString() string\n\tValueType() string\n}",
+          "doc": "FlagValue is an interface that users can implement\nto bind different flags to viper.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#FlagValue"
+        },
+        {
+          "key": "github.com/spf13/viper||FlagValueSet",
+          "kind": "type",
+          "name": "FlagValueSet",
+          "sig": "type FlagValueSet interface {\n\tVisitAll(fn func(FlagValue))\n}",
+          "doc": "FlagValueSet is an interface that users can implement\nto bind a set of flags to viper.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#FlagValueSet"
+        },
+        {
+          "key": "github.com/spf13/viper||Get",
+          "kind": "func",
+          "name": "Get",
+          "sig": "func Get(key string) any",
+          "doc": "Get can retrieve any value given the key to use.\nGet is case-insensitive for a key.\nGet has the behavior of returning the value associated with the first\nplace from where it is set. Viper will check in the following order:\noverride, flag, env, config file, key/value store, default\n\nGet returns an interface. For a specific value use one of the Get____ methods.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "any",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Get"
+        },
+        {
+          "key": "github.com/spf13/viper||GetBool",
+          "kind": "func",
+          "name": "GetBool",
+          "sig": "func GetBool(key string) bool",
+          "doc": "GetBool returns the value associated with the key as a boolean.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetBool"
+        },
+        {
+          "key": "github.com/spf13/viper||GetDuration",
+          "kind": "func",
+          "name": "GetDuration",
+          "sig": "func GetDuration(key string) time.Duration",
+          "doc": "GetDuration returns the value associated with the key as a duration.",
+          "results": [
+            {
+              "pkg": "time",
+              "name": "Duration",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetDuration"
+        },
+        {
+          "key": "github.com/spf13/viper||GetEnvPrefix",
+          "kind": "func",
+          "name": "GetEnvPrefix",
+          "sig": "func GetEnvPrefix() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetEnvPrefix"
+        },
+        {
+          "key": "github.com/spf13/viper||GetFloat64",
+          "kind": "func",
+          "name": "GetFloat64",
+          "sig": "func GetFloat64(key string) float64",
+          "doc": "GetFloat64 returns the value associated with the key as a float64.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "float64",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetFloat64"
+        },
+        {
+          "key": "github.com/spf13/viper||GetInt",
+          "kind": "func",
+          "name": "GetInt",
+          "sig": "func GetInt(key string) int",
+          "doc": "GetInt returns the value associated with the key as an integer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetInt"
+        },
+        {
+          "key": "github.com/spf13/viper||GetInt32",
+          "kind": "func",
+          "name": "GetInt32",
+          "sig": "func GetInt32(key string) int32",
+          "doc": "GetInt32 returns the value associated with the key as an integer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int32",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetInt32"
+        },
+        {
+          "key": "github.com/spf13/viper||GetInt64",
+          "kind": "func",
+          "name": "GetInt64",
+          "sig": "func GetInt64(key string) int64",
+          "doc": "GetInt64 returns the value associated with the key as an integer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int64",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetInt64"
+        },
+        {
+          "key": "github.com/spf13/viper||GetIntSlice",
+          "kind": "func",
+          "name": "GetIntSlice",
+          "sig": "func GetIntSlice(key string) []int",
+          "doc": "GetIntSlice returns the value associated with the key as a slice of int values.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetIntSlice"
+        },
+        {
+          "key": "github.com/spf13/viper||GetSizeInBytes",
+          "kind": "func",
+          "name": "GetSizeInBytes",
+          "sig": "func GetSizeInBytes(key string) uint",
+          "doc": "GetSizeInBytes returns the size of the value associated with the given key\nin bytes.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetSizeInBytes"
+        },
+        {
+          "key": "github.com/spf13/viper||GetString",
+          "kind": "func",
+          "name": "GetString",
+          "sig": "func GetString(key string) string",
+          "doc": "GetString returns the value associated with the key as a string.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetString"
+        },
+        {
+          "key": "github.com/spf13/viper||GetStringMap",
+          "kind": "func",
+          "name": "GetStringMap",
+          "sig": "func GetStringMap(key string) map[string]any",
+          "doc": "GetStringMap returns the value associated with the key as a map of interfaces.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "any",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetStringMap"
+        },
+        {
+          "key": "github.com/spf13/viper||GetStringMapString",
+          "kind": "func",
+          "name": "GetStringMapString",
+          "sig": "func GetStringMapString(key string) map[string]string",
+          "doc": "GetStringMapString returns the value associated with the key as a map of strings.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetStringMapString"
+        },
+        {
+          "key": "github.com/spf13/viper||GetStringMapStringSlice",
+          "kind": "func",
+          "name": "GetStringMapStringSlice",
+          "sig": "func GetStringMapStringSlice(key string) map[string][]string",
+          "doc": "GetStringMapStringSlice returns the value associated with the key as a map to a slice of strings.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetStringMapStringSlice"
+        },
+        {
+          "key": "github.com/spf13/viper||GetStringSlice",
+          "kind": "func",
+          "name": "GetStringSlice",
+          "sig": "func GetStringSlice(key string) []string",
+          "doc": "GetStringSlice returns the value associated with the key as a slice of strings.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetStringSlice"
+        },
+        {
+          "key": "github.com/spf13/viper||GetTime",
+          "kind": "func",
+          "name": "GetTime",
+          "sig": "func GetTime(key string) time.Time",
+          "doc": "GetTime returns the value associated with the key as time.",
+          "results": [
+            {
+              "pkg": "time",
+              "name": "Time",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetTime"
+        },
+        {
+          "key": "github.com/spf13/viper||GetUint",
+          "kind": "func",
+          "name": "GetUint",
+          "sig": "func GetUint(key string) uint",
+          "doc": "GetUint returns the value associated with the key as an unsigned integer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetUint"
+        },
+        {
+          "key": "github.com/spf13/viper||GetUint16",
+          "kind": "func",
+          "name": "GetUint16",
+          "sig": "func GetUint16(key string) uint16",
+          "doc": "GetUint16 returns the value associated with the key as an unsigned integer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint16",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetUint16"
+        },
+        {
+          "key": "github.com/spf13/viper||GetUint32",
+          "kind": "func",
+          "name": "GetUint32",
+          "sig": "func GetUint32(key string) uint32",
+          "doc": "GetUint32 returns the value associated with the key as an unsigned integer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint32",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetUint32"
+        },
+        {
+          "key": "github.com/spf13/viper||GetUint64",
+          "kind": "func",
+          "name": "GetUint64",
+          "sig": "func GetUint64(key string) uint64",
+          "doc": "GetUint64 returns the value associated with the key as an unsigned integer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint64",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetUint64"
+        },
+        {
+          "key": "github.com/spf13/viper||GetUint8",
+          "kind": "func",
+          "name": "GetUint8",
+          "sig": "func GetUint8(key string) uint8",
+          "doc": "GetUint8 returns the value associated with the key as an unsigned integer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint8",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetUint8"
+        },
+        {
+          "key": "github.com/spf13/viper||GetViper",
+          "kind": "func",
+          "name": "GetViper",
+          "sig": "func GetViper() *Viper",
+          "doc": "GetViper gets the global Viper instance.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Viper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#GetViper"
+        },
+        {
+          "key": "github.com/spf13/viper||InConfig",
+          "kind": "func",
+          "name": "InConfig",
+          "sig": "func InConfig(key string) bool",
+          "doc": "InConfig checks to see if the given key (or an alias) is in the config file.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#InConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||IsSet",
+          "kind": "func",
+          "name": "IsSet",
+          "sig": "func IsSet(key string) bool",
+          "doc": "IsSet checks to see if the key has been set in any of the data locations.\nIsSet is case-insensitive for a key.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#IsSet"
+        },
+        {
+          "key": "github.com/spf13/viper||KeyDelimiter",
+          "kind": "func",
+          "name": "KeyDelimiter",
+          "sig": "func KeyDelimiter(d string) Option",
+          "doc": "KeyDelimiter sets the delimiter used for determining key parts.\nBy default it's value is \".\".",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#KeyDelimiter"
+        },
+        {
+          "key": "github.com/spf13/viper||MergeConfig",
+          "kind": "func",
+          "name": "MergeConfig",
+          "sig": "func MergeConfig(in io.Reader) error",
+          "doc": "MergeConfig merges a new configuration with an existing config.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#MergeConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||MergeConfigMap",
+          "kind": "func",
+          "name": "MergeConfigMap",
+          "sig": "func MergeConfigMap(cfg map[string]any) error",
+          "doc": "MergeConfigMap merges the configuration from the map given with an existing config.\nNote that the map given may be modified.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#MergeConfigMap"
+        },
+        {
+          "key": "github.com/spf13/viper||MergeInConfig",
+          "kind": "func",
+          "name": "MergeInConfig",
+          "sig": "func MergeInConfig() error",
+          "doc": "MergeInConfig merges a new configuration with an existing config.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#MergeInConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||MustBindEnv",
+          "kind": "func",
+          "name": "MustBindEnv",
+          "sig": "func MustBindEnv(input ...string)",
+          "doc": "MustBindEnv wraps BindEnv in a panic.\nIf there is an error binding an environment variable, MustBindEnv will\npanic.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#MustBindEnv"
+        },
+        {
+          "key": "github.com/spf13/viper||New",
+          "kind": "func",
+          "name": "New",
+          "sig": "func New() *Viper",
+          "doc": "New returns an initialized Viper instance.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Viper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#New"
+        },
+        {
+          "key": "github.com/spf13/viper||NewCodecRegistry",
+          "kind": "func",
+          "name": "NewCodecRegistry",
+          "sig": "func NewCodecRegistry() *DefaultCodecRegistry",
+          "doc": "NewCodecRegistry returns a new [CodecRegistry], ready to accept custom [Codec]s.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "DefaultCodecRegistry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#NewCodecRegistry"
+        },
+        {
+          "key": "github.com/spf13/viper||NewWithOptions",
+          "kind": "func",
+          "name": "NewWithOptions",
+          "sig": "func NewWithOptions(opts ...Option) *Viper",
+          "doc": "NewWithOptions creates a new Viper instance.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Viper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#NewWithOptions"
+        },
+        {
+          "key": "github.com/spf13/viper||OnConfigChange",
+          "kind": "func",
+          "name": "OnConfigChange",
+          "sig": "func OnConfigChange(run func(in fsnotify.Event))",
+          "doc": "OnConfigChange sets the event handler that is called when a config file changes.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#OnConfigChange"
+        },
+        {
+          "key": "github.com/spf13/viper||Option",
+          "kind": "type",
+          "name": "Option",
+          "sig": "type Option interface {\n\tapply(v *Viper)\n}",
+          "doc": "Option configures Viper using the functional options paradigm popularized by Rob Pike and Dave Cheney.\nIf you're unfamiliar with this style,\nsee https://commandcenter.blogspot.com/2014/01/self-referential-functions-and-design.html and\nhttps://dave.cheney.net/2014/10/17/functional-options-for-friendly-apis.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Option"
+        },
+        {
+          "key": "github.com/spf13/viper||ReadConfig",
+          "kind": "func",
+          "name": "ReadConfig",
+          "sig": "func ReadConfig(in io.Reader) error",
+          "doc": "ReadConfig will read a configuration file, setting existing keys to nil if the\nkey does not exist in the file.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ReadConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||ReadInConfig",
+          "kind": "func",
+          "name": "ReadInConfig",
+          "sig": "func ReadInConfig() error",
+          "doc": "ReadInConfig will discover and load the configuration file from disk\nand key/value stores, searching in one of the defined paths.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ReadInConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||ReadRemoteConfig",
+          "kind": "func",
+          "name": "ReadRemoteConfig",
+          "sig": "func ReadRemoteConfig() error",
+          "doc": "ReadRemoteConfig attempts to get configuration from a remote source\nand read it in the remote configuration registry.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#ReadRemoteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||RegisterAlias",
+          "kind": "func",
+          "name": "RegisterAlias",
+          "sig": "func RegisterAlias(alias, key string)",
+          "doc": "RegisterAlias creates an alias that provides another accessor for the same key.\nThis enables one to change a name without breaking the application.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RegisterAlias"
+        },
+        {
+          "key": "github.com/spf13/viper||RemoteConfig",
+          "kind": "var",
+          "name": "RemoteConfig",
+          "sig": "var RemoteConfig remoteConfigFactory",
+          "doc": "RemoteConfig is optional, see the remote package.",
+          "var_type": {
+            "pkg": "github.com/spf13/viper",
+            "name": "remoteConfigFactory",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||RemoteConfigError",
+          "kind": "type",
+          "name": "RemoteConfigError",
+          "sig": "type RemoteConfigError string",
+          "doc": "RemoteConfigError denotes encountering an error while trying to\npull the configuration from the remote provider.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteConfigError"
+        },
+        {
+          "key": "github.com/spf13/viper||RemoteProvider",
+          "kind": "type",
+          "name": "RemoteProvider",
+          "sig": "type RemoteProvider interface {\n\tProvider() string\n\tEndpoint() string\n\tPath() string\n\tSecretKeyring() string\n}",
+          "doc": "RemoteProvider stores the configuration necessary\nto connect to a remote key/value store.\nOptional secretKeyring to unencrypt encrypted values\ncan be provided.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteProvider"
+        },
+        {
+          "key": "github.com/spf13/viper||RemoteResponse",
+          "kind": "type",
+          "name": "RemoteResponse",
+          "sig": "type RemoteResponse struct {\n\tValue\t[]byte\n\tError\terror\n}",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#RemoteResponse"
+        },
+        {
+          "key": "github.com/spf13/viper||Reset",
+          "kind": "func",
+          "name": "Reset",
+          "sig": "func Reset()",
+          "doc": "Reset is intended for testing, will reset all to default settings.\nIn the public interface for the viper package so applications\ncan use it in their testing as well.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Reset"
+        },
+        {
+          "key": "github.com/spf13/viper||SafeWriteConfig",
+          "kind": "func",
+          "name": "SafeWriteConfig",
+          "sig": "func SafeWriteConfig() error",
+          "doc": "SafeWriteConfig writes current configuration to file only if the file does not exist.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SafeWriteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||SafeWriteConfigAs",
+          "kind": "func",
+          "name": "SafeWriteConfigAs",
+          "sig": "func SafeWriteConfigAs(filename string) error",
+          "doc": "SafeWriteConfigAs writes current configuration to a given filename if it does not exist.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SafeWriteConfigAs"
+        },
+        {
+          "key": "github.com/spf13/viper||Set",
+          "kind": "func",
+          "name": "Set",
+          "sig": "func Set(key string, value any)",
+          "doc": "Set sets the value for the key in the override register.\nSet is case-insensitive for a key.\nWill be used instead of values obtained via\nflags, config file, ENV, default, or key/value store.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Set"
+        },
+        {
+          "key": "github.com/spf13/viper||SetConfigFile",
+          "kind": "func",
+          "name": "SetConfigFile",
+          "sig": "func SetConfigFile(in string)",
+          "doc": "SetConfigFile explicitly defines the path, name and extension of the config file.\nViper will use this and not check any of the config paths.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetConfigFile"
+        },
+        {
+          "key": "github.com/spf13/viper||SetConfigName",
+          "kind": "func",
+          "name": "SetConfigName",
+          "sig": "func SetConfigName(in string)",
+          "doc": "SetConfigName sets name for the config file.\nDoes not include extension.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetConfigName"
+        },
+        {
+          "key": "github.com/spf13/viper||SetConfigPermissions",
+          "kind": "func",
+          "name": "SetConfigPermissions",
+          "sig": "func SetConfigPermissions(perm os.FileMode)",
+          "doc": "SetConfigPermissions sets the permissions for the config file.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetConfigPermissions"
+        },
+        {
+          "key": "github.com/spf13/viper||SetConfigType",
+          "kind": "func",
+          "name": "SetConfigType",
+          "sig": "func SetConfigType(in string)",
+          "doc": "SetConfigType sets the type of the configuration returned by the\nremote source, e.g. \"json\".",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetConfigType"
+        },
+        {
+          "key": "github.com/spf13/viper||SetDefault",
+          "kind": "func",
+          "name": "SetDefault",
+          "sig": "func SetDefault(key string, value any)",
+          "doc": "SetDefault sets the default value for this key.\nSetDefault is case-insensitive for a key.\nDefault only used when no value is provided by the user via flag, config or ENV.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetDefault"
+        },
+        {
+          "key": "github.com/spf13/viper||SetEnvKeyReplacer",
+          "kind": "func",
+          "name": "SetEnvKeyReplacer",
+          "sig": "func SetEnvKeyReplacer(r *strings.Replacer)",
+          "doc": "SetEnvKeyReplacer sets the strings.Replacer on the viper object\nUseful for mapping an environmental variable to a key that does\nnot match it.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetEnvKeyReplacer"
+        },
+        {
+          "key": "github.com/spf13/viper||SetEnvPrefix",
+          "kind": "func",
+          "name": "SetEnvPrefix",
+          "sig": "func SetEnvPrefix(in string)",
+          "doc": "SetEnvPrefix defines a prefix that ENVIRONMENT variables will use.\nE.g. if your prefix is \"spf\", the env registry will look for env\nvariables that start with \"SPF_\".",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetEnvPrefix"
+        },
+        {
+          "key": "github.com/spf13/viper||SetFs",
+          "kind": "func",
+          "name": "SetFs",
+          "sig": "func SetFs(fs afero.Fs)",
+          "doc": "SetFs sets the filesystem to use to read configuration.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetFs"
+        },
+        {
+          "key": "github.com/spf13/viper||SetOptions",
+          "kind": "func",
+          "name": "SetOptions",
+          "sig": "func SetOptions(opts ...Option)",
+          "doc": "SetOptions sets the options on the global Viper instance.\n\nBe careful when using this function: subsequent calls may override options you set.\nIt's always better to use a local Viper instance.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetOptions"
+        },
+        {
+          "key": "github.com/spf13/viper||SetTypeByDefaultValue",
+          "kind": "func",
+          "name": "SetTypeByDefaultValue",
+          "sig": "func SetTypeByDefaultValue(enable bool)",
+          "doc": "SetTypeByDefaultValue enables or disables the inference of a key value's\ntype when the Get function is used based upon a key's default value as\nopposed to the value returned based on the normal fetch logic.\n\nFor example, if a key has a default value of []string{} and the same key\nis set via an environment variable to \"a b c\", a call to the Get function\nwould return a string slice for the key if the key's type is inferred by\nthe default value and the Get function would return:\n\n\t[]string {\"a\", \"b\", \"c\"}\n\nOtherwise the Get function would return:\n\n\t\"a b c\"",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SetTypeByDefaultValue"
+        },
+        {
+          "key": "github.com/spf13/viper||StringReplacer",
+          "kind": "type",
+          "name": "StringReplacer",
+          "sig": "type StringReplacer interface {\n\t// Replace returns a copy of s with all replacements performed.\n\tReplace(s string) string\n}",
+          "doc": "StringReplacer applies a set of replacements to a string.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#StringReplacer"
+        },
+        {
+          "key": "github.com/spf13/viper||Sub",
+          "kind": "func",
+          "name": "Sub",
+          "sig": "func Sub(key string) *Viper",
+          "doc": "Sub returns new Viper instance representing a sub tree of this instance.\nSub is case-insensitive for a key.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Viper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Sub"
+        },
+        {
+          "key": "github.com/spf13/viper||SupportedExts",
+          "kind": "var",
+          "name": "SupportedExts",
+          "sig": "var SupportedExts = []string{\"json\", \"toml\", \"yaml\", \"yml\", \"properties\", \"props\", \"prop\", \"hcl\", \"tfvars\", \"dotenv\", \"env\", \"ini\"}",
+          "doc": "SupportedExts are universally supported extensions.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SupportedExts"
+        },
+        {
+          "key": "github.com/spf13/viper||SupportedRemoteProviders",
+          "kind": "var",
+          "name": "SupportedRemoteProviders",
+          "sig": "var SupportedRemoteProviders = []string{\"etcd\", \"etcd3\", \"consul\", \"firestore\", \"nats\"}",
+          "doc": "SupportedRemoteProviders are universally supported remote providers.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#SupportedRemoteProviders"
+        },
+        {
+          "key": "github.com/spf13/viper||Unmarshal",
+          "kind": "func",
+          "name": "Unmarshal",
+          "sig": "func Unmarshal(rawVal any, opts ...DecoderConfigOption) error",
+          "doc": "Unmarshal unmarshals the config into a Struct. Make sure that the tags\non the fields of the structure are properly set.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Unmarshal"
+        },
+        {
+          "key": "github.com/spf13/viper||UnmarshalExact",
+          "kind": "func",
+          "name": "UnmarshalExact",
+          "sig": "func UnmarshalExact(rawVal any, opts ...DecoderConfigOption) error",
+          "doc": "UnmarshalExact unmarshals the config into a Struct, erroring if a field is nonexistent\nin the destination struct.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#UnmarshalExact"
+        },
+        {
+          "key": "github.com/spf13/viper||UnmarshalKey",
+          "kind": "func",
+          "name": "UnmarshalKey",
+          "sig": "func UnmarshalKey(key string, rawVal any, opts ...DecoderConfigOption) error",
+          "doc": "UnmarshalKey takes a single key and unmarshals it into a Struct.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#UnmarshalKey"
+        },
+        {
+          "key": "github.com/spf13/viper||UnsupportedConfigError",
+          "kind": "type",
+          "name": "UnsupportedConfigError",
+          "sig": "type UnsupportedConfigError string",
+          "doc": "UnsupportedConfigError denotes encountering an unsupported\nconfiguration filetype.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#UnsupportedConfigError"
+        },
+        {
+          "key": "github.com/spf13/viper||UnsupportedRemoteProviderError",
+          "kind": "type",
+          "name": "UnsupportedRemoteProviderError",
+          "sig": "type UnsupportedRemoteProviderError string",
+          "doc": "UnsupportedRemoteProviderError denotes encountering an unsupported remote\nprovider. Currently only etcd and Consul are supported.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#UnsupportedRemoteProviderError"
+        },
+        {
+          "key": "github.com/spf13/viper||Viper",
+          "kind": "type",
+          "name": "Viper",
+          "sig": "type Viper struct {\n\t// Delimiter that separates a list of keys\n\t// used to access a nested value in one go\n\tkeyDelim\tstring\n\n\t// A set of paths to look for the config file in\n\tconfigPaths\t[]string\n\n\t// The filesystem to read config from.\n\tfs\tafero.Fs\n\n\tfinder\tFinder\n\n\t// A set of remote providers to search for the configuration\n\tremoteProviders\t[]*defaultRemoteProvider\n\n\t// Name of file to look for inside the path\n\tconfigName\t\tstring\n\tconfigFile\t\tstring\n\tconfigType\t\tstring\n\tconfigPermissions\tos.FileMode\n\tenvPrefix\t\tstring\n\n\tautomaticEnvApplied\tbool\n\tenvKeyReplacer\t\tStringReplacer\n\tallowEmptyEnv\t\tbool\n\n\tparents\t\t[]string\n\tconfig\t\tmap[string]any\n\toverride\tmap[string]any\n\tdefaults\tmap[string]any\n\tkvstore\t\tmap[string]any\n\tpflags\t\tmap[string]FlagValue\n\tenv\t\tmap[string][]string\n\taliases\t\tmap[string]string\n\ttypeByDefValue\tbool\n\n\tonConfigChange\tfunc(fsnotify.Event)\n\n\tlogger\t*slog.Logger\n\n\tencoderRegistry\tEncoderRegistry\n\tdecoderRegistry\tDecoderRegistry\n\n\tdecodeHook\tmapstructure.DecodeHookFunc\n\n\texperimentalFinder\tbool\n\texperimentalBindStruct\tbool\n}",
+          "doc": "Viper is a prioritized configuration registry. It\nmaintains a set of configuration sources, fetches\nvalues to populate those, and provides them according\nto the source's priority.\nThe priority of the sources is the following:\n1. overrides\n2. flags\n3. env. variables\n4. config file\n5. key/value store\n6. defaults\n\nFor example, if values from the following sources were loaded:\n\n\tDefaults : {\n\t\t\"secret\": \"\",\n\t\t\"user\": \"default\",\n\t\t\"endpoint\": \"https://localhost\"\n\t}\n\tConfig : {\n\t\t\"user\": \"root\"\n\t\t\"secret\": \"defaultsecret\"\n\t}\n\tEnv : {\n\t\t\"secret\": \"somesecretkey\"\n\t}\n\nThe resulting config will have the following values:\n\n\t{\n\t\t\"secret\": \"somesecretkey\",\n\t\t\"user\": \"root\",\n\t\t\"endpoint\": \"https://localhost\"\n\t}\n\nNote: Vipers are not safe for concurrent Get() and Set() operations.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#Viper"
+        },
+        {
+          "key": "github.com/spf13/viper||WatchConfig",
+          "kind": "func",
+          "name": "WatchConfig",
+          "sig": "func WatchConfig()",
+          "doc": "WatchConfig starts watching a config file for changes.",
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WatchConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||WatchRemoteConfig",
+          "kind": "func",
+          "name": "WatchRemoteConfig",
+          "sig": "func WatchRemoteConfig() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WatchRemoteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||WithCodecRegistry",
+          "kind": "func",
+          "name": "WithCodecRegistry",
+          "sig": "func WithCodecRegistry(r CodecRegistry) Option",
+          "doc": "WithCodecRegistry sets a custom [EncoderRegistry] and [DecoderRegistry].",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WithCodecRegistry"
+        },
+        {
+          "key": "github.com/spf13/viper||WithDecodeHook",
+          "kind": "func",
+          "name": "WithDecodeHook",
+          "sig": "func WithDecodeHook(h mapstructure.DecodeHookFunc) Option",
+          "doc": "WithDecodeHook sets a default decode hook for mapstructure.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WithDecodeHook"
+        },
+        {
+          "key": "github.com/spf13/viper||WithDecoderRegistry",
+          "kind": "func",
+          "name": "WithDecoderRegistry",
+          "sig": "func WithDecoderRegistry(r DecoderRegistry) Option",
+          "doc": "WithDecoderRegistry sets a custom [DecoderRegistry].",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WithDecoderRegistry"
+        },
+        {
+          "key": "github.com/spf13/viper||WithEncoderRegistry",
+          "kind": "func",
+          "name": "WithEncoderRegistry",
+          "sig": "func WithEncoderRegistry(r EncoderRegistry) Option",
+          "doc": "WithEncoderRegistry sets a custom [EncoderRegistry].",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WithEncoderRegistry"
+        },
+        {
+          "key": "github.com/spf13/viper||WithFinder",
+          "kind": "func",
+          "name": "WithFinder",
+          "sig": "func WithFinder(f Finder) Option",
+          "doc": "WithFinder sets a custom [Finder].",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WithFinder"
+        },
+        {
+          "key": "github.com/spf13/viper||WithLogger",
+          "kind": "func",
+          "name": "WithLogger",
+          "sig": "func WithLogger(l *slog.Logger) Option",
+          "doc": "WithLogger sets a custom logger.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/viper",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WithLogger"
+        },
+        {
+          "key": "github.com/spf13/viper||WriteConfig",
+          "kind": "func",
+          "name": "WriteConfig",
+          "sig": "func WriteConfig() error",
+          "doc": "WriteConfig writes the current configuration to a file.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WriteConfig"
+        },
+        {
+          "key": "github.com/spf13/viper||WriteConfigAs",
+          "kind": "func",
+          "name": "WriteConfigAs",
+          "sig": "func WriteConfigAs(filename string) error",
+          "doc": "WriteConfigAs writes current configuration to a given filename.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WriteConfigAs"
+        },
+        {
+          "key": "github.com/spf13/viper||WriteConfigTo",
+          "kind": "func",
+          "name": "WriteConfigTo",
+          "sig": "func WriteConfigTo(w io.Writer) error",
+          "doc": "WriteConfigTo writes current configuration to an [io.Writer].",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/viper#WriteConfigTo"
+        }
+      ]
+    }
+  ]
+}

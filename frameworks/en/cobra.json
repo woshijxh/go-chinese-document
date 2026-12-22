@@ -1,0 +1,3530 @@
+{
+  "module": "github.com/spf13/cobra",
+  "version": "v1.10.2",
+  "license": "Apache-2.0",
+  "source": "https://github.com/spf13/cobra",
+  "packages": [
+    {
+      "pkg": "github.com/spf13/cobra",
+      "name": "cobra",
+      "package_doc": "Package cobra is a commander providing a simple interface to create powerful modern CLI interfaces.\nIn addition to providing an interface, Cobra simultaneously provides a controller to organize your application code.",
+      "entries": [
+        {
+          "key": "github.com/spf13/cobra|Command|AddCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "AddCommand",
+          "sig": "func (*Command) AddCommand(cmds ...*Command)",
+          "doc": "AddCommand adds one or more commands to this parent command.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.AddCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|AddGroup",
+          "kind": "method",
+          "recv": "Command",
+          "name": "AddGroup",
+          "sig": "func (*Command) AddGroup(groups ...*Group)",
+          "doc": "AddGroup adds one or more command groups to this parent command.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.AddGroup"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Aliases",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Aliases",
+          "sig": "Aliases []string",
+          "doc": "Aliases is an array of aliases that can be used instead of the first word in Use.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Aliases"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|AllChildCommandsHaveGroup",
+          "kind": "method",
+          "recv": "Command",
+          "name": "AllChildCommandsHaveGroup",
+          "sig": "func (*Command) AllChildCommandsHaveGroup() bool",
+          "doc": "AllChildCommandsHaveGroup returns if all subcommands are assigned to a group",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.AllChildCommandsHaveGroup"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Annotations",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Annotations",
+          "sig": "Annotations map[string]string",
+          "doc": "Annotations are key/value pairs that can be used by applications to identify or\ngroup commands or set special options.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Annotations"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ArgAliases",
+          "kind": "field",
+          "recv": "Command",
+          "name": "ArgAliases",
+          "sig": "ArgAliases []string",
+          "doc": "ArgAliases is List of aliases for ValidArgs.\nThese are not suggested to the user in the shell completion,\nbut accepted if entered manually.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ArgAliases"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Args",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Args",
+          "sig": "Args PositionalArgs",
+          "doc": "Expected arguments",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "PositionalArgs",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Args"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ArgsLenAtDash",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ArgsLenAtDash",
+          "sig": "func (*Command) ArgsLenAtDash() int",
+          "doc": "ArgsLenAtDash will return the length of c.Flags().Args at the moment\nwhen a -- was found during args parsing.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ArgsLenAtDash"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|BashCompletionFunction",
+          "kind": "field",
+          "recv": "Command",
+          "name": "BashCompletionFunction",
+          "sig": "BashCompletionFunction string",
+          "doc": "BashCompletionFunction is custom bash functions used by the legacy bash autocompletion generator.\nFor portability with other shells, it is recommended to instead use ValidArgsFunction",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.BashCompletionFunction"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|CalledAs",
+          "kind": "method",
+          "recv": "Command",
+          "name": "CalledAs",
+          "sig": "func (*Command) CalledAs() string",
+          "doc": "CalledAs returns the command name or alias that was used to invoke\nthis command or an empty string if the command has not been called.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.CalledAs"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|CommandPath",
+          "kind": "method",
+          "recv": "Command",
+          "name": "CommandPath",
+          "sig": "func (*Command) CommandPath() string",
+          "doc": "CommandPath returns the full path to this command.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.CommandPath"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|CommandPathPadding",
+          "kind": "method",
+          "recv": "Command",
+          "name": "CommandPathPadding",
+          "sig": "func (*Command) CommandPathPadding() int",
+          "doc": "CommandPathPadding return padding for the command path.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.CommandPathPadding"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Commands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Commands",
+          "sig": "func (*Command) Commands() []*Command",
+          "doc": "Commands returns a sorted slice of child commands.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Commands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|CompletionOptions",
+          "kind": "field",
+          "recv": "Command",
+          "name": "CompletionOptions",
+          "sig": "CompletionOptions CompletionOptions",
+          "doc": "CompletionOptions is a set of options to control the handling of shell completion",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "CompletionOptions",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.CompletionOptions"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ContainsGroup",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ContainsGroup",
+          "sig": "func (*Command) ContainsGroup(groupID string) bool",
+          "doc": "ContainsGroup return if groupID exists in the list of command groups.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ContainsGroup"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Context",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Context",
+          "sig": "func (*Command) Context() context.Context",
+          "doc": "Context returns underlying command context. If command was executed\nwith ExecuteContext or the context was set with SetContext, the\npreviously set context will be returned. Otherwise, nil is returned.\n\nNotice that a call to Execute and ExecuteC will replace a nil context of\na command with a context.Background, so a background context will be\nreturned by Context after one of these functions has been called.",
+          "results": [
+            {
+              "pkg": "context",
+              "name": "Context",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Context"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DebugFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "DebugFlags",
+          "sig": "func (*Command) DebugFlags()",
+          "doc": "DebugFlags used to determine which flags have been assigned to which commands\nand which persist.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DebugFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Deprecated",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Deprecated",
+          "sig": "Deprecated string",
+          "doc": "Deprecated defines, if this command is deprecated and should print this string when used.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Deprecated"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisableAutoGenTag",
+          "kind": "field",
+          "recv": "Command",
+          "name": "DisableAutoGenTag",
+          "sig": "DisableAutoGenTag bool",
+          "doc": "DisableAutoGenTag defines, if gen tag (\"Auto generated by spf13/cobra...\")\nwill be printed by generating docs for this command.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisableAutoGenTag"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisableFlagParsing",
+          "kind": "field",
+          "recv": "Command",
+          "name": "DisableFlagParsing",
+          "sig": "DisableFlagParsing bool",
+          "doc": "DisableFlagParsing disables the flag parsing.\nIf this is true all flags will be passed to the command as arguments.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisableFlagParsing"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisableFlagsInUseLine",
+          "kind": "field",
+          "recv": "Command",
+          "name": "DisableFlagsInUseLine",
+          "sig": "DisableFlagsInUseLine bool",
+          "doc": "DisableFlagsInUseLine will disable the addition of [flags] to the usage\nline of a command when printing help or generating docs",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisableFlagsInUseLine"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisableSuggestions",
+          "kind": "field",
+          "recv": "Command",
+          "name": "DisableSuggestions",
+          "sig": "DisableSuggestions bool",
+          "doc": "DisableSuggestions disables the suggestions based on Levenshtein distance\nthat go along with 'unknown command' messages.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisableSuggestions"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisplayName",
+          "kind": "method",
+          "recv": "Command",
+          "name": "DisplayName",
+          "sig": "func (*Command) DisplayName() string",
+          "doc": "DisplayName returns the name to display in help text. Returns command Name()\nIf CommandDisplayNameAnnoation is not set",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisplayName"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ErrOrStderr",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ErrOrStderr",
+          "sig": "func (*Command) ErrOrStderr() io.Writer",
+          "doc": "ErrOrStderr returns output to stderr",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "Writer",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ErrOrStderr"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ErrPrefix",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ErrPrefix",
+          "sig": "func (*Command) ErrPrefix() string",
+          "doc": "ErrPrefix return error message prefix for the command",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ErrPrefix"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Example",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Example",
+          "sig": "Example string",
+          "doc": "Example is examples of how to use the command.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Example"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Execute",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Execute",
+          "sig": "func (*Command) Execute() error",
+          "doc": "Execute uses the args (os.Args[1:] by default)\nand run through the command tree finding appropriate matches\nfor commands and then corresponding flags.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Execute"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ExecuteC",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ExecuteC",
+          "sig": "func (*Command) ExecuteC() (cmd *Command, err error)",
+          "doc": "ExecuteC executes the command.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ExecuteC"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ExecuteContext",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ExecuteContext",
+          "sig": "func (*Command) ExecuteContext(ctx context.Context) error",
+          "doc": "ExecuteContext is the same as Execute(), but sets the ctx on the command.\nRetrieve ctx by calling cmd.Context() inside your *Run lifecycle or ValidArgs\nfunctions.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ExecuteContext"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ExecuteContextC",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ExecuteContextC",
+          "sig": "func (*Command) ExecuteContextC(ctx context.Context) (*Command, error)",
+          "doc": "ExecuteContextC is the same as ExecuteC(), but sets the ctx on the command.\nRetrieve ctx by calling cmd.Context() inside your *Run lifecycle or ValidArgs\nfunctions.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ExecuteContextC"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|FParseErrWhitelist",
+          "kind": "field",
+          "recv": "Command",
+          "name": "FParseErrWhitelist",
+          "sig": "FParseErrWhitelist FParseErrWhitelist",
+          "doc": "FParseErrWhitelist flag parse errors to be ignored",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "FParseErrWhitelist",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.FParseErrWhitelist"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Find",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Find",
+          "sig": "func (*Command) Find(args []string) (*Command, []string, error)",
+          "doc": "Find the target command given the args and command tree\nMeant to be run on the highest node. Only searches down.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Find"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Flag",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Flag",
+          "sig": "func (*Command) Flag(name string) (flag *flag.Flag)",
+          "doc": "Flag climbs up the command tree looking for matching flag.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "Flag",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Flag"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|FlagErrorFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "FlagErrorFunc",
+          "sig": "func (*Command) FlagErrorFunc() (f func(*Command, error) error)",
+          "doc": "FlagErrorFunc returns either the function set by SetFlagErrorFunc for this\ncommand or a parent, or it returns a function which returns the original\nerror.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.FlagErrorFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Flags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Flags",
+          "sig": "func (*Command) Flags() *flag.FlagSet",
+          "doc": "Flags returns the complete FlagSet that applies\nto this command (local and persistent declared here and by all parents).",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Flags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenBashCompletion",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenBashCompletion",
+          "sig": "func (*Command) GenBashCompletion(w io.Writer) error",
+          "doc": "GenBashCompletion generates bash completion file and writes to the passed writer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenBashCompletion"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenBashCompletionFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenBashCompletionFile",
+          "sig": "func (*Command) GenBashCompletionFile(filename string) error",
+          "doc": "GenBashCompletionFile generates bash completion file.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenBashCompletionFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenBashCompletionFileV2",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenBashCompletionFileV2",
+          "sig": "func (*Command) GenBashCompletionFileV2(filename string, includeDesc bool) error",
+          "doc": "GenBashCompletionFileV2 generates Bash completion version 2.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenBashCompletionFileV2"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenBashCompletionV2",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenBashCompletionV2",
+          "sig": "func (*Command) GenBashCompletionV2(w io.Writer, includeDesc bool) error",
+          "doc": "GenBashCompletionV2 generates Bash completion file version 2\nand writes it to the passed writer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenBashCompletionV2"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenFishCompletion",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenFishCompletion",
+          "sig": "func (*Command) GenFishCompletion(w io.Writer, includeDesc bool) error",
+          "doc": "GenFishCompletion generates fish completion file and writes to the passed writer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenFishCompletion"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenFishCompletionFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenFishCompletionFile",
+          "sig": "func (*Command) GenFishCompletionFile(filename string, includeDesc bool) error",
+          "doc": "GenFishCompletionFile generates fish completion file.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenFishCompletionFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenPowerShellCompletion",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenPowerShellCompletion",
+          "sig": "func (*Command) GenPowerShellCompletion(w io.Writer) error",
+          "doc": "GenPowerShellCompletion generates powershell completion file without descriptions\nand writes it to the passed writer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenPowerShellCompletion"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenPowerShellCompletionFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenPowerShellCompletionFile",
+          "sig": "func (*Command) GenPowerShellCompletionFile(filename string) error",
+          "doc": "GenPowerShellCompletionFile generates powershell completion file without descriptions.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenPowerShellCompletionFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenPowerShellCompletionFileWithDesc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenPowerShellCompletionFileWithDesc",
+          "sig": "func (*Command) GenPowerShellCompletionFileWithDesc(filename string) error",
+          "doc": "GenPowerShellCompletionFileWithDesc generates powershell completion file with descriptions.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenPowerShellCompletionFileWithDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenPowerShellCompletionWithDesc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenPowerShellCompletionWithDesc",
+          "sig": "func (*Command) GenPowerShellCompletionWithDesc(w io.Writer) error",
+          "doc": "GenPowerShellCompletionWithDesc generates powershell completion file with descriptions\nand writes it to the passed writer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenPowerShellCompletionWithDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenZshCompletion",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenZshCompletion",
+          "sig": "func (*Command) GenZshCompletion(w io.Writer) error",
+          "doc": "GenZshCompletion generates zsh completion file including descriptions\nand writes it to the passed writer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenZshCompletion"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenZshCompletionFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenZshCompletionFile",
+          "sig": "func (*Command) GenZshCompletionFile(filename string) error",
+          "doc": "GenZshCompletionFile generates zsh completion file including descriptions.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenZshCompletionFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenZshCompletionFileNoDesc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenZshCompletionFileNoDesc",
+          "sig": "func (*Command) GenZshCompletionFileNoDesc(filename string) error",
+          "doc": "GenZshCompletionFileNoDesc generates zsh completion file without descriptions.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenZshCompletionFileNoDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenZshCompletionNoDesc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenZshCompletionNoDesc",
+          "sig": "func (*Command) GenZshCompletionNoDesc(w io.Writer) error",
+          "doc": "GenZshCompletionNoDesc generates zsh completion file without descriptions\nand writes it to the passed writer.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenZshCompletionNoDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GetFlagCompletionFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GetFlagCompletionFunc",
+          "sig": "func (*Command) GetFlagCompletionFunc(flagName string) (CompletionFunc, bool)",
+          "doc": "GetFlagCompletionFunc returns the completion function for the given flag of the command, if available.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "CompletionFunc",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GetFlagCompletionFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GlobalNormalizationFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GlobalNormalizationFunc",
+          "sig": "func (*Command) GlobalNormalizationFunc() func(f *flag.FlagSet, name string) flag.NormalizedName",
+          "doc": "GlobalNormalizationFunc returns the global normalization function or nil if it doesn't exist.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GlobalNormalizationFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GroupID",
+          "kind": "field",
+          "recv": "Command",
+          "name": "GroupID",
+          "sig": "GroupID string",
+          "doc": "The group id under which this subcommand is grouped in the 'help' output of its parent.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GroupID"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Groups",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Groups",
+          "sig": "func (*Command) Groups() []*Group",
+          "doc": "Groups returns a slice of child command groups.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Group",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Groups"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAlias",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAlias",
+          "sig": "func (*Command) HasAlias(s string) bool",
+          "doc": "HasAlias determines if a given string is an alias of the command.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAlias"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailableFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailableFlags",
+          "sig": "func (*Command) HasAvailableFlags() bool",
+          "doc": "HasAvailableFlags checks if the command contains any flags (local plus persistent from the entire\nstructure) which are not hidden or deprecated.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailableFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailableInheritedFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailableInheritedFlags",
+          "sig": "func (*Command) HasAvailableInheritedFlags() bool",
+          "doc": "HasAvailableInheritedFlags checks if the command has flags inherited from its parent command which are\nnot hidden or deprecated.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailableInheritedFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailableLocalFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailableLocalFlags",
+          "sig": "func (*Command) HasAvailableLocalFlags() bool",
+          "doc": "HasAvailableLocalFlags checks if the command has flags specifically declared locally which are not hidden\nor deprecated.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailableLocalFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailablePersistentFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailablePersistentFlags",
+          "sig": "func (*Command) HasAvailablePersistentFlags() bool",
+          "doc": "HasAvailablePersistentFlags checks if the command contains persistent flags which are not hidden or deprecated.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailablePersistentFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailableSubCommands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailableSubCommands",
+          "sig": "func (*Command) HasAvailableSubCommands() bool",
+          "doc": "HasAvailableSubCommands determines if a command has available sub commands that\nneed to be shown in the usage/help default template under 'available commands'.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailableSubCommands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasExample",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasExample",
+          "sig": "func (*Command) HasExample() bool",
+          "doc": "HasExample determines if the command has example.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasExample"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasFlags",
+          "sig": "func (*Command) HasFlags() bool",
+          "doc": "HasFlags checks if the command contains any flags (local plus persistent from the entire structure).",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasHelpSubCommands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasHelpSubCommands",
+          "sig": "func (*Command) HasHelpSubCommands() bool",
+          "doc": "HasHelpSubCommands determines if a command has any available 'help' sub commands\nthat need to be shown in the usage/help default template under 'additional help\ntopics'.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasHelpSubCommands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasInheritedFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasInheritedFlags",
+          "sig": "func (*Command) HasInheritedFlags() bool",
+          "doc": "HasInheritedFlags checks if the command has flags inherited from its parent command.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasInheritedFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasLocalFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasLocalFlags",
+          "sig": "func (*Command) HasLocalFlags() bool",
+          "doc": "HasLocalFlags checks if the command has flags specifically declared locally.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasLocalFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasParent",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasParent",
+          "sig": "func (*Command) HasParent() bool",
+          "doc": "HasParent determines if the command is a child command.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasParent"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasPersistentFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasPersistentFlags",
+          "sig": "func (*Command) HasPersistentFlags() bool",
+          "doc": "HasPersistentFlags checks if the command contains persistent flags.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasPersistentFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasSubCommands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasSubCommands",
+          "sig": "func (*Command) HasSubCommands() bool",
+          "doc": "HasSubCommands determines if the command has children commands.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasSubCommands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Help",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Help",
+          "sig": "func (*Command) Help() error",
+          "doc": "Help puts out the help for the command.\nUsed when a user calls help [command].\nCan be defined by user by overriding HelpFunc.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Help"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HelpFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HelpFunc",
+          "sig": "func (*Command) HelpFunc() func(*Command, []string)",
+          "doc": "HelpFunc returns either the function set by SetHelpFunc for this command\nor a parent, or it returns a function with default help behavior.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HelpFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HelpTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HelpTemplate",
+          "sig": "func (*Command) HelpTemplate() string",
+          "doc": "HelpTemplate return help template for the command.\nThis function is kept for backwards-compatibility reasons.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HelpTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Hidden",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Hidden",
+          "sig": "Hidden bool",
+          "doc": "Hidden defines, if this command is hidden and should NOT show up in the list of available commands.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Hidden"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InOrStdin",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InOrStdin",
+          "sig": "func (*Command) InOrStdin() io.Reader",
+          "doc": "InOrStdin returns input to stdin",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "Reader",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InOrStdin"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InheritedFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InheritedFlags",
+          "sig": "func (*Command) InheritedFlags() *flag.FlagSet",
+          "doc": "InheritedFlags returns all flags which were inherited from parent commands.\nThis function does not modify the flags of the current command, it's purpose is to return the current state.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InheritedFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InitDefaultCompletionCmd",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InitDefaultCompletionCmd",
+          "sig": "func (*Command) InitDefaultCompletionCmd(args ...string)",
+          "doc": "InitDefaultCompletionCmd adds a default 'completion' command to c.\nThis function will do nothing if any of the following is true:\n1- the feature has been explicitly disabled by the program,\n2- c has no subcommands (to avoid creating one),\n3- c already has a 'completion' command provided by the program.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InitDefaultCompletionCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InitDefaultHelpCmd",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InitDefaultHelpCmd",
+          "sig": "func (*Command) InitDefaultHelpCmd()",
+          "doc": "InitDefaultHelpCmd adds default help command to c.\nIt is called automatically by executing the c or by calling help and usage.\nIf c already has help command or c has no subcommands, it will do nothing.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InitDefaultHelpCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InitDefaultHelpFlag",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InitDefaultHelpFlag",
+          "sig": "func (*Command) InitDefaultHelpFlag()",
+          "doc": "InitDefaultHelpFlag adds default help flag to c.\nIt is called automatically by executing the c or by calling help and usage.\nIf c already has help flag, it will do nothing.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InitDefaultHelpFlag"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InitDefaultVersionFlag",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InitDefaultVersionFlag",
+          "sig": "func (*Command) InitDefaultVersionFlag()",
+          "doc": "InitDefaultVersionFlag adds default version flag to c.\nIt is called automatically by executing the c.\nIf c already has a version flag, it will do nothing.\nIf c.Version is empty, it will do nothing.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InitDefaultVersionFlag"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|IsAdditionalHelpTopicCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "IsAdditionalHelpTopicCommand",
+          "sig": "func (*Command) IsAdditionalHelpTopicCommand() bool",
+          "doc": "IsAdditionalHelpTopicCommand determines if a command is an additional\nhelp topic command; additional help topic command is determined by the\nfact that it is NOT runnable/hidden/deprecated, and has no sub commands that\nare runnable/hidden/deprecated.\nConcrete example: https://github.com/spf13/cobra/issues/393#issuecomment-282741924.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.IsAdditionalHelpTopicCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|IsAvailableCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "IsAvailableCommand",
+          "sig": "func (*Command) IsAvailableCommand() bool",
+          "doc": "IsAvailableCommand determines if a command is available as a non-help command\n(this includes all non deprecated/hidden commands).",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.IsAvailableCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|LocalFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "LocalFlags",
+          "sig": "func (*Command) LocalFlags() *flag.FlagSet",
+          "doc": "LocalFlags returns the local FlagSet specifically set in the current command.\nThis function does not modify the flags of the current command, it's purpose is to return the current state.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.LocalFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|LocalNonPersistentFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "LocalNonPersistentFlags",
+          "sig": "func (*Command) LocalNonPersistentFlags() *flag.FlagSet",
+          "doc": "LocalNonPersistentFlags are flags specific to this command which will NOT persist to subcommands.\nThis function does not modify the flags of the current command, it's purpose is to return the current state.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.LocalNonPersistentFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Long",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Long",
+          "sig": "Long string",
+          "doc": "Long is the long message shown in the 'help \u003cthis-command\u003e' output.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Long"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagCustom",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagCustom",
+          "sig": "func (*Command) MarkFlagCustom(name string, f string) error",
+          "doc": "MarkFlagCustom adds the BashCompCustom annotation to the named flag, if it exists.\nThe bash completion script will call the bash function f for the flag.\n\nThis will only work for bash completion.\nIt is recommended to instead use c.RegisterFlagCompletionFunc(...) which allows\nto register a Go function which will work across all shells.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagDirname",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagDirname",
+          "sig": "func (*Command) MarkFlagDirname(name string) error",
+          "doc": "MarkFlagDirname instructs the various shell completion implementations to\nlimit completions for the named flag to directory names.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagDirname"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagFilename",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagFilename",
+          "sig": "func (*Command) MarkFlagFilename(name string, extensions ...string) error",
+          "doc": "MarkFlagFilename instructs the various shell completion implementations to\nlimit completions for the named flag to the specified file extensions.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagFilename"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagRequired",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagRequired",
+          "sig": "func (*Command) MarkFlagRequired(name string) error",
+          "doc": "MarkFlagRequired instructs the various shell completion implementations to\nprioritize the named flag when performing completion,\nand causes your command to report an error if invoked without the flag.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagRequired"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagsMutuallyExclusive",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagsMutuallyExclusive",
+          "sig": "func (*Command) MarkFlagsMutuallyExclusive(flagNames ...string)",
+          "doc": "MarkFlagsMutuallyExclusive marks the given flags with annotations so that Cobra errors\nif the command is invoked with more than one flag from the given set of flags.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagsMutuallyExclusive"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagsOneRequired",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagsOneRequired",
+          "sig": "func (*Command) MarkFlagsOneRequired(flagNames ...string)",
+          "doc": "MarkFlagsOneRequired marks the given flags with annotations so that Cobra errors\nif the command is invoked without at least one flag from the given set of flags.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagsOneRequired"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagsRequiredTogether",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagsRequiredTogether",
+          "sig": "func (*Command) MarkFlagsRequiredTogether(flagNames ...string)",
+          "doc": "MarkFlagsRequiredTogether marks the given flags with annotations so that Cobra errors\nif the command is invoked with a subset (but not all) of the given flags.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagsRequiredTogether"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkPersistentFlagDirname",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkPersistentFlagDirname",
+          "sig": "func (*Command) MarkPersistentFlagDirname(name string) error",
+          "doc": "MarkPersistentFlagDirname instructs the various shell completion\nimplementations to limit completions for the named persistent flag to\ndirectory names.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkPersistentFlagDirname"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkPersistentFlagFilename",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkPersistentFlagFilename",
+          "sig": "func (*Command) MarkPersistentFlagFilename(name string, extensions ...string) error",
+          "doc": "MarkPersistentFlagFilename instructs the various shell completion\nimplementations to limit completions for the named persistent flag to the\nspecified file extensions.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkPersistentFlagFilename"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkPersistentFlagRequired",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkPersistentFlagRequired",
+          "sig": "func (*Command) MarkPersistentFlagRequired(name string) error",
+          "doc": "MarkPersistentFlagRequired instructs the various shell completion implementations to\nprioritize the named persistent flag when performing completion,\nand causes your command to report an error if invoked without the flag.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkPersistentFlagRequired"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkZshCompPositionalArgumentFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkZshCompPositionalArgumentFile",
+          "sig": "func (*Command) MarkZshCompPositionalArgumentFile(argPosition int, patterns ...string) error",
+          "doc": "MarkZshCompPositionalArgumentFile only worked for zsh and its behavior was\nnot consistent with Bash completion. It has therefore been disabled.\nInstead, when no other completion is specified, file completion is done by\ndefault for every argument. One can disable file completion on a per-argument\nbasis by using ValidArgsFunction and ShellCompDirectiveNoFileComp.\nTo achieve file extension filtering, one can use ValidArgsFunction and\nShellCompDirectiveFilterFileExt.\n\nDeprecated",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkZshCompPositionalArgumentFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkZshCompPositionalArgumentWords",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkZshCompPositionalArgumentWords",
+          "sig": "func (*Command) MarkZshCompPositionalArgumentWords(argPosition int, words ...string) error",
+          "doc": "MarkZshCompPositionalArgumentWords only worked for zsh. It has therefore\nbeen disabled.\nTo achieve the same behavior across all shells, one can use\nValidArgs (for the first argument only) or ValidArgsFunction for\nany argument (can include the first one also).\n\nDeprecated",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkZshCompPositionalArgumentWords"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Name",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Name",
+          "sig": "func (*Command) Name() string",
+          "doc": "Name returns the command's name: the first word in the use line.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Name"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|NameAndAliases",
+          "kind": "method",
+          "recv": "Command",
+          "name": "NameAndAliases",
+          "sig": "func (*Command) NameAndAliases() string",
+          "doc": "NameAndAliases returns a list of the command name and all aliases",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.NameAndAliases"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|NamePadding",
+          "kind": "method",
+          "recv": "Command",
+          "name": "NamePadding",
+          "sig": "func (*Command) NamePadding() int",
+          "doc": "NamePadding returns padding for the name.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.NamePadding"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|NonInheritedFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "NonInheritedFlags",
+          "sig": "func (*Command) NonInheritedFlags() *flag.FlagSet",
+          "doc": "NonInheritedFlags returns all flags which were not inherited from parent commands.\nThis function does not modify the flags of the current command, it's purpose is to return the current state.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.NonInheritedFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|OutOrStderr",
+          "kind": "method",
+          "recv": "Command",
+          "name": "OutOrStderr",
+          "sig": "func (*Command) OutOrStderr() io.Writer",
+          "doc": "OutOrStderr returns output to stderr",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "Writer",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.OutOrStderr"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|OutOrStdout",
+          "kind": "method",
+          "recv": "Command",
+          "name": "OutOrStdout",
+          "sig": "func (*Command) OutOrStdout() io.Writer",
+          "doc": "OutOrStdout returns output to stdout.",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "Writer",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.OutOrStdout"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Parent",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Parent",
+          "sig": "func (*Command) Parent() *Command",
+          "doc": "Parent returns a commands parent command.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Parent"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ParseFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ParseFlags",
+          "sig": "func (*Command) ParseFlags(args []string) error",
+          "doc": "ParseFlags parses persistent flag tree and local flags.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ParseFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "PersistentFlags",
+          "sig": "func (*Command) PersistentFlags() *flag.FlagSet",
+          "doc": "PersistentFlags returns the persistent FlagSet specifically set in the current command.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentPostRun",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PersistentPostRun",
+          "sig": "PersistentPostRun func(cmd *Command, args []string)",
+          "doc": "PersistentPostRun: children of this command will inherit and execute after PostRun.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentPostRun"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentPostRunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PersistentPostRunE",
+          "sig": "PersistentPostRunE func(cmd *Command, args []string) error",
+          "doc": "PersistentPostRunE: PersistentPostRun but returns an error.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentPostRunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentPreRun",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PersistentPreRun",
+          "sig": "PersistentPreRun func(cmd *Command, args []string)",
+          "doc": "The *Run functions are executed in the following order:\n  * PersistentPreRun()\n  * PreRun()\n  * Run()\n  * PostRun()\n  * PersistentPostRun()\nAll functions get the same args, the arguments after the command name.\nThe *PreRun and *PostRun functions will only be executed if the Run function of the current\ncommand has been declared.\n\nPersistentPreRun: children of this command will inherit and execute.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentPreRun"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentPreRunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PersistentPreRunE",
+          "sig": "PersistentPreRunE func(cmd *Command, args []string) error",
+          "doc": "PersistentPreRunE: PersistentPreRun but returns an error.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentPreRunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PostRun",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PostRun",
+          "sig": "PostRun func(cmd *Command, args []string)",
+          "doc": "PostRun: run after the Run command.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PostRun"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PostRunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PostRunE",
+          "sig": "PostRunE func(cmd *Command, args []string) error",
+          "doc": "PostRunE: PostRun but returns an error.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PostRunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PreRun",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PreRun",
+          "sig": "PreRun func(cmd *Command, args []string)",
+          "doc": "PreRun: children of this command will not inherit.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PreRun"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PreRunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PreRunE",
+          "sig": "PreRunE func(cmd *Command, args []string) error",
+          "doc": "PreRunE: PreRun but returns an error.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PreRunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Print",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Print",
+          "sig": "func (*Command) Print(i ...interface{})",
+          "doc": "Print is a convenience method to Print to the defined output, fallback to Stderr if not set.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Print"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PrintErr",
+          "kind": "method",
+          "recv": "Command",
+          "name": "PrintErr",
+          "sig": "func (*Command) PrintErr(i ...interface{})",
+          "doc": "PrintErr is a convenience method to Print to the defined Err output, fallback to Stderr if not set.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PrintErr"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PrintErrf",
+          "kind": "method",
+          "recv": "Command",
+          "name": "PrintErrf",
+          "sig": "func (*Command) PrintErrf(format string, i ...interface{})",
+          "doc": "PrintErrf is a convenience method to Printf to the defined Err output, fallback to Stderr if not set.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PrintErrf"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PrintErrln",
+          "kind": "method",
+          "recv": "Command",
+          "name": "PrintErrln",
+          "sig": "func (*Command) PrintErrln(i ...interface{})",
+          "doc": "PrintErrln is a convenience method to Println to the defined Err output, fallback to Stderr if not set.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PrintErrln"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Printf",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Printf",
+          "sig": "func (*Command) Printf(format string, i ...interface{})",
+          "doc": "Printf is a convenience method to Printf to the defined output, fallback to Stderr if not set.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Printf"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Println",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Println",
+          "sig": "func (*Command) Println(i ...interface{})",
+          "doc": "Println is a convenience method to Println to the defined output, fallback to Stderr if not set.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Println"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|RegisterFlagCompletionFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "RegisterFlagCompletionFunc",
+          "sig": "func (*Command) RegisterFlagCompletionFunc(flagName string, f CompletionFunc) error",
+          "doc": "RegisterFlagCompletionFunc should be called to register a function to provide completion for a flag.\n\nYou can use pre-defined completion functions such as [FixedCompletions] or [NoFileCompletions],\nor you can define your own.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.RegisterFlagCompletionFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|RemoveCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "RemoveCommand",
+          "sig": "func (*Command) RemoveCommand(cmds ...*Command)",
+          "doc": "RemoveCommand removes one or more commands from a parent command.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.RemoveCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ResetCommands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ResetCommands",
+          "sig": "func (*Command) ResetCommands()",
+          "doc": "ResetCommands delete parent, subcommand and help command from c.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ResetCommands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ResetFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ResetFlags",
+          "sig": "func (*Command) ResetFlags()",
+          "doc": "ResetFlags deletes all flags from command.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ResetFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Root",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Root",
+          "sig": "func (*Command) Root() *Command",
+          "doc": "Root finds root command.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Root"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Run",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Run",
+          "sig": "Run func(cmd *Command, args []string)",
+          "doc": "Run: Typically the actual work function. Most commands will only implement this.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Run"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|RunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "RunE",
+          "sig": "RunE func(cmd *Command, args []string) error",
+          "doc": "RunE: Run but returns an error.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.RunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Runnable",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Runnable",
+          "sig": "func (*Command) Runnable() bool",
+          "doc": "Runnable determines if the command is itself runnable.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Runnable"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetArgs",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetArgs",
+          "sig": "func (*Command) SetArgs(a []string)",
+          "doc": "SetArgs sets arguments for the command. It is set to os.Args[1:] by default, if desired, can be overridden\nparticularly useful when testing.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetCompletionCommandGroupID",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetCompletionCommandGroupID",
+          "sig": "func (*Command) SetCompletionCommandGroupID(groupID string)",
+          "doc": "SetCompletionCommandGroupID sets the group id of the completion command.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetCompletionCommandGroupID"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetContext",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetContext",
+          "sig": "func (*Command) SetContext(ctx context.Context)",
+          "doc": "SetContext sets context for the command. This context will be overwritten by\nCommand.ExecuteContext or Command.ExecuteContextC.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetContext"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetErr",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetErr",
+          "sig": "func (*Command) SetErr(newErr io.Writer)",
+          "doc": "SetErr sets the destination for error messages.\nIf newErr is nil, os.Stderr is used.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetErr"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetErrPrefix",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetErrPrefix",
+          "sig": "func (*Command) SetErrPrefix(s string)",
+          "doc": "SetErrPrefix sets error message prefix to be used. Application can use it to set custom prefix.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetErrPrefix"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetFlagErrorFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetFlagErrorFunc",
+          "sig": "func (*Command) SetFlagErrorFunc(f func(*Command, error) error)",
+          "doc": "SetFlagErrorFunc sets a function to generate an error when flag parsing\nfails.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetFlagErrorFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetGlobalNormalizationFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetGlobalNormalizationFunc",
+          "sig": "func (*Command) SetGlobalNormalizationFunc(n func(f *flag.FlagSet, name string) flag.NormalizedName)",
+          "doc": "SetGlobalNormalizationFunc sets a normalization function to all flag sets and also to child commands.\nThe user should not have a cyclic dependency on commands.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetGlobalNormalizationFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetHelpCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetHelpCommand",
+          "sig": "func (*Command) SetHelpCommand(cmd *Command)",
+          "doc": "SetHelpCommand sets help command.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetHelpCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetHelpCommandGroupID",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetHelpCommandGroupID",
+          "sig": "func (*Command) SetHelpCommandGroupID(groupID string)",
+          "doc": "SetHelpCommandGroupID sets the group id of the help command.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetHelpCommandGroupID"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetHelpFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetHelpFunc",
+          "sig": "func (*Command) SetHelpFunc(f func(*Command, []string))",
+          "doc": "SetHelpFunc sets help function. Can be defined by Application.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetHelpFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetHelpTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetHelpTemplate",
+          "sig": "func (*Command) SetHelpTemplate(s string)",
+          "doc": "SetHelpTemplate sets help template to be used. Application can use it to set custom template.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetHelpTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetIn",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetIn",
+          "sig": "func (*Command) SetIn(newIn io.Reader)",
+          "doc": "SetIn sets the source for input data\nIf newIn is nil, os.Stdin is used.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetIn"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetOut",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetOut",
+          "sig": "func (*Command) SetOut(newOut io.Writer)",
+          "doc": "SetOut sets the destination for usage messages.\nIf newOut is nil, os.Stdout is used.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetOut"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetOutput",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetOutput",
+          "sig": "func (*Command) SetOutput(output io.Writer)",
+          "doc": "SetOutput sets the destination for usage and error messages.\nIf output is nil, os.Stderr is used.\n\nDeprecated: Use SetOut and/or SetErr instead",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetOutput"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetUsageFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetUsageFunc",
+          "sig": "func (*Command) SetUsageFunc(f func(*Command) error)",
+          "doc": "SetUsageFunc sets usage function. Usage can be defined by application.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetUsageFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetUsageTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetUsageTemplate",
+          "sig": "func (*Command) SetUsageTemplate(s string)",
+          "doc": "SetUsageTemplate sets usage template. Can be defined by Application.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetUsageTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetVersionTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetVersionTemplate",
+          "sig": "func (*Command) SetVersionTemplate(s string)",
+          "doc": "SetVersionTemplate sets version template to be used. Application can use it to set custom template.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetVersionTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Short",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Short",
+          "sig": "Short string",
+          "doc": "Short is the short description shown in the 'help' output.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Short"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SilenceErrors",
+          "kind": "field",
+          "recv": "Command",
+          "name": "SilenceErrors",
+          "sig": "SilenceErrors bool",
+          "doc": "SilenceErrors is an option to quiet errors down stream.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SilenceErrors"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SilenceUsage",
+          "kind": "field",
+          "recv": "Command",
+          "name": "SilenceUsage",
+          "sig": "SilenceUsage bool",
+          "doc": "SilenceUsage is an option to silence usage when an error occurs.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SilenceUsage"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SuggestFor",
+          "kind": "field",
+          "recv": "Command",
+          "name": "SuggestFor",
+          "sig": "SuggestFor []string",
+          "doc": "SuggestFor is an array of command names for which this command will be suggested -\nsimilar to aliases but only suggests.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SuggestFor"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SuggestionsFor",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SuggestionsFor",
+          "sig": "func (*Command) SuggestionsFor(typedName string) []string",
+          "doc": "SuggestionsFor provides suggestions for the typedName.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SuggestionsFor"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SuggestionsMinimumDistance",
+          "kind": "field",
+          "recv": "Command",
+          "name": "SuggestionsMinimumDistance",
+          "sig": "SuggestionsMinimumDistance int",
+          "doc": "SuggestionsMinimumDistance defines minimum levenshtein distance to display suggestions.\nMust be \u003e 0.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "int",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SuggestionsMinimumDistance"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Traverse",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Traverse",
+          "sig": "func (*Command) Traverse(args []string) (*Command, []string, error)",
+          "doc": "Traverse the command tree to find the command, and parse args for\neach parent.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Traverse"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|TraverseChildren",
+          "kind": "field",
+          "recv": "Command",
+          "name": "TraverseChildren",
+          "sig": "TraverseChildren bool",
+          "doc": "TraverseChildren parses flags on all parents before executing child command.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.TraverseChildren"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Usage",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Usage",
+          "sig": "func (*Command) Usage() error",
+          "doc": "Usage puts out the usage for the command.\nUsed when a user provides invalid input.\nCan be defined by user by overriding UsageFunc.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Usage"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UsageFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UsageFunc",
+          "sig": "func (*Command) UsageFunc() (f func(*Command) error)",
+          "doc": "UsageFunc returns either the function set by SetUsageFunc for this command\nor a parent, or it returns a default usage function.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UsageFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UsagePadding",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UsagePadding",
+          "sig": "func (*Command) UsagePadding() int",
+          "doc": "UsagePadding return padding for the usage.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UsagePadding"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UsageString",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UsageString",
+          "sig": "func (*Command) UsageString() string",
+          "doc": "UsageString returns usage string.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UsageString"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UsageTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UsageTemplate",
+          "sig": "func (*Command) UsageTemplate() string",
+          "doc": "UsageTemplate returns usage template for the command.\nThis function is kept for backwards-compatibility reasons.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UsageTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Use",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Use",
+          "sig": "Use string",
+          "doc": "Use is the one-line usage message.\nRecommended syntax is as follows:\n  [ ] identifies an optional argument. Arguments that are not enclosed in brackets are required.\n  ... indicates that you can specify multiple values for the previous argument.\n  |   indicates mutually exclusive information. You can use the argument to the left of the separator or the\n      argument to the right of the separator. You cannot use both arguments in a single use of the command.\n  { } delimits a set of mutually exclusive arguments when one of the arguments is required. If the arguments are\n      optional, they are enclosed in brackets ([ ]).\nExample: add [-F file | -D dir]... [-f format] profile",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Use"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UseLine",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UseLine",
+          "sig": "func (*Command) UseLine() string",
+          "doc": "UseLine puts out the full usage for a given command (including parents).",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UseLine"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidArgs",
+          "kind": "field",
+          "recv": "Command",
+          "name": "ValidArgs",
+          "sig": "ValidArgs []Completion",
+          "doc": "ValidArgs is list of all valid non-flag arguments that are accepted in shell completions",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "Completion",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidArgsFunction",
+          "kind": "field",
+          "recv": "Command",
+          "name": "ValidArgsFunction",
+          "sig": "ValidArgsFunction CompletionFunc",
+          "doc": "ValidArgsFunction is an optional function that provides valid non-flag arguments for shell completion.\nIt is a dynamic version of using ValidArgs.\nOnly one of ValidArgs and ValidArgsFunction can be used for a command.",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "CompletionFunc",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidArgsFunction"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidateArgs",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ValidateArgs",
+          "sig": "func (*Command) ValidateArgs(args []string) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidateArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidateFlagGroups",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ValidateFlagGroups",
+          "sig": "func (*Command) ValidateFlagGroups() error",
+          "doc": "ValidateFlagGroups validates the mutuallyExclusive/oneRequired/requiredAsGroup logic and returns the\nfirst error encountered.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidateFlagGroups"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidateRequiredFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ValidateRequiredFlags",
+          "sig": "func (*Command) ValidateRequiredFlags() error",
+          "doc": "ValidateRequiredFlags validates all required flags are present and returns an error otherwise",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidateRequiredFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Version",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Version",
+          "sig": "Version string",
+          "doc": "Version defines the version for this command. If this value is non-empty and the command does not\ndefine a \"version\" flag, a \"version\" boolean flag will be added to the command and, if specified,\nwill print content of the \"Version\" variable. A shorthand \"v\" flag will also be added if the\ncommand does not define one.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Version"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|VersionTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "VersionTemplate",
+          "sig": "func (*Command) VersionTemplate() string",
+          "doc": "VersionTemplate return version template for the command.\nThis function is kept for backwards-compatibility reasons.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.VersionTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|VisitParents",
+          "kind": "method",
+          "recv": "Command",
+          "name": "VisitParents",
+          "sig": "func (*Command) VisitParents(fn func(*Command))",
+          "doc": "VisitParents visits all parents of the command and invokes fn on each parent.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.VisitParents"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|DefaultShellCompDirective",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "DefaultShellCompDirective",
+          "sig": "DefaultShellCompDirective *ShellCompDirective",
+          "doc": "DefaultShellCompDirective sets the ShellCompDirective that is returned\nif no special directive can be determined",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "ShellCompDirective",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.DefaultShellCompDirective"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|DisableDefaultCmd",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "DisableDefaultCmd",
+          "sig": "DisableDefaultCmd bool",
+          "doc": "DisableDefaultCmd prevents Cobra from creating a default 'completion' command",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.DisableDefaultCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|DisableDescriptions",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "DisableDescriptions",
+          "sig": "DisableDescriptions bool",
+          "doc": "DisableDescriptions turns off all completion descriptions for shells\nthat support them",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.DisableDescriptions"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|DisableNoDescFlag",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "DisableNoDescFlag",
+          "sig": "DisableNoDescFlag bool",
+          "doc": "DisableNoDescFlag prevents Cobra from creating the '--no-descriptions' flag\nfor shells that support completion descriptions",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.DisableNoDescFlag"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|HiddenDefaultCmd",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "HiddenDefaultCmd",
+          "sig": "HiddenDefaultCmd bool",
+          "doc": "HiddenDefaultCmd makes the default 'completion' command hidden",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.HiddenDefaultCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|SetDefaultShellCompDirective",
+          "kind": "method",
+          "recv": "CompletionOptions",
+          "name": "SetDefaultShellCompDirective",
+          "sig": "func (*CompletionOptions) SetDefaultShellCompDirective(directive ShellCompDirective)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.SetDefaultShellCompDirective"
+        },
+        {
+          "key": "github.com/spf13/cobra|Group|ID",
+          "kind": "field",
+          "recv": "Group",
+          "name": "ID",
+          "sig": "ID string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Group.ID"
+        },
+        {
+          "key": "github.com/spf13/cobra|Group|Title",
+          "kind": "field",
+          "recv": "Group",
+          "name": "Title",
+          "sig": "Title string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Group.Title"
+        },
+        {
+          "key": "github.com/spf13/cobra|SliceValue|GetSlice",
+          "kind": "method",
+          "recv": "SliceValue",
+          "name": "GetSlice",
+          "sig": "func (SliceValue) GetSlice() []string",
+          "doc": "GetSlice returns the flag value list as an array of strings.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#SliceValue.GetSlice"
+        },
+        {
+          "key": "github.com/spf13/cobra|commandSorterByName|Len",
+          "kind": "method",
+          "recv": "commandSorterByName",
+          "name": "Len",
+          "sig": "func (commandSorterByName) Len() int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#commandSorterByName.Len"
+        },
+        {
+          "key": "github.com/spf13/cobra|commandSorterByName|Less",
+          "kind": "method",
+          "recv": "commandSorterByName",
+          "name": "Less",
+          "sig": "func (commandSorterByName) Less(i, j int) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#commandSorterByName.Less"
+        },
+        {
+          "key": "github.com/spf13/cobra|commandSorterByName|Swap",
+          "kind": "method",
+          "recv": "commandSorterByName",
+          "name": "Swap",
+          "sig": "func (commandSorterByName) Swap(i, j int)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#commandSorterByName.Swap"
+        },
+        {
+          "key": "github.com/spf13/cobra|flagCompError|Error",
+          "kind": "method",
+          "recv": "flagCompError",
+          "name": "Error",
+          "sig": "func (*flagCompError) Error() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#flagCompError.Error"
+        },
+        {
+          "key": "github.com/spf13/cobra||AddTemplateFunc",
+          "kind": "func",
+          "name": "AddTemplateFunc",
+          "sig": "func AddTemplateFunc(name string, tmplFunc interface{})",
+          "doc": "AddTemplateFunc adds a template function that's available to Usage and Help\ntemplate generation.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#AddTemplateFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra||AddTemplateFuncs",
+          "kind": "func",
+          "name": "AddTemplateFuncs",
+          "sig": "func AddTemplateFuncs(tmplFuncs template.FuncMap)",
+          "doc": "AddTemplateFuncs adds multiple template functions that are available to Usage and\nHelp template generation.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#AddTemplateFuncs"
+        },
+        {
+          "key": "github.com/spf13/cobra||AppendActiveHelp",
+          "kind": "func",
+          "name": "AppendActiveHelp",
+          "sig": "func AppendActiveHelp(compArray []Completion, activeHelpStr string) []Completion",
+          "doc": "AppendActiveHelp adds the specified string to the specified array to be used as ActiveHelp.\nSuch strings will be processed by the completion script and will be shown as ActiveHelp\nto the user.\nThe array parameter should be the array that will contain the completions.\nThis function can be called multiple times before and/or after completions are added to\nthe array.  Each time this function is called with the same array, the new\nActiveHelp line will be shown below the previous ones when completion is triggered.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Completion",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#AppendActiveHelp"
+        },
+        {
+          "key": "github.com/spf13/cobra||ArbitraryArgs",
+          "kind": "func",
+          "name": "ArbitraryArgs",
+          "sig": "func ArbitraryArgs(cmd *Command, args []string) error",
+          "doc": "ArbitraryArgs never returns an error.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ArbitraryArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||BashCompCustom",
+          "kind": "const",
+          "name": "BashCompCustom",
+          "sig": "const BashCompCustom = \"cobra_annotation_bash_completion_custom\"",
+          "doc": "Annotations for Bash completion.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#BashCompCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra||BashCompFilenameExt",
+          "kind": "const",
+          "name": "BashCompFilenameExt",
+          "sig": "const BashCompFilenameExt = \"cobra_annotation_bash_completion_filename_extensions\"",
+          "doc": "Annotations for Bash completion.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#BashCompFilenameExt"
+        },
+        {
+          "key": "github.com/spf13/cobra||BashCompOneRequiredFlag",
+          "kind": "const",
+          "name": "BashCompOneRequiredFlag",
+          "sig": "const BashCompOneRequiredFlag = \"cobra_annotation_bash_completion_one_required_flag\"",
+          "doc": "Annotations for Bash completion.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#BashCompOneRequiredFlag"
+        },
+        {
+          "key": "github.com/spf13/cobra||BashCompSubdirsInDir",
+          "kind": "const",
+          "name": "BashCompSubdirsInDir",
+          "sig": "const BashCompSubdirsInDir = \"cobra_annotation_bash_completion_subdirs_in_dir\"",
+          "doc": "Annotations for Bash completion.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#BashCompSubdirsInDir"
+        },
+        {
+          "key": "github.com/spf13/cobra||CheckErr",
+          "kind": "func",
+          "name": "CheckErr",
+          "sig": "func CheckErr(msg interface{})",
+          "doc": "CheckErr prints the msg with the prefix 'Error:' and exits with error code 1. If the msg is nil, it does nothing.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CheckErr"
+        },
+        {
+          "key": "github.com/spf13/cobra||Command",
+          "kind": "type",
+          "name": "Command",
+          "sig": "type Command struct {\n\t// Use is the one-line usage message.\n\t// Recommended syntax is as follows:\n\t//   [ ] identifies an optional argument. Arguments that are not enclosed in brackets are required.\n\t//   ... indicates that you can specify multiple values for the previous argument.\n\t//   |   indicates mutually exclusive information. You can use the argument to the left of the separator or the\n\t//       argument to the right of the separator. You cannot use both arguments in a single use of the command.\n\t//   { } delimits a set of mutually exclusive arguments when one of the arguments is required. If the arguments are\n\t//       optional, they are enclosed in brackets ([ ]).\n\t// Example: add [-F file | -D dir]... [-f format] profile\n\tUse\tstring\n\n\t// Aliases is an array of aliases that can be used instead of the first word in Use.\n\tAliases\t[]string\n\n\t// SuggestFor is an array of command names for which this command will be suggested -\n\t// similar to aliases but only suggests.\n\tSuggestFor\t[]string\n\n\t// Short is the short description shown in the 'help' output.\n\tShort\tstring\n\n\t// The group id under which this subcommand is grouped in the 'help' output of its parent.\n\tGroupID\tstring\n\n\t// Long is the long message shown in the 'help \u003cthis-command\u003e' output.\n\tLong\tstring\n\n\t// Example is examples of how to use the command.\n\tExample\tstring\n\n\t// ValidArgs is list of all valid non-flag arguments that are accepted in shell completions\n\tValidArgs\t[]Completion\n\t// ValidArgsFunction is an optional function that provides valid non-flag arguments for shell completion.\n\t// It is a dynamic version of using ValidArgs.\n\t// Only one of ValidArgs and ValidArgsFunction can be used for a command.\n\tValidArgsFunction\tCompletionFunc\n\n\t// Expected arguments\n\tArgs\tPositionalArgs\n\n\t// ArgAliases is List of aliases for ValidArgs.\n\t// These are not suggested to the user in the shell completion,\n\t// but accepted if entered manually.\n\tArgAliases\t[]string\n\n\t// BashCompletionFunction is custom bash functions used by the legacy bash autocompletion generator.\n\t// For portability with other shells, it is recommended to instead use ValidArgsFunction\n\tBashCompletionFunction\tstring\n\n\t// Deprecated defines, if this command is deprecated and should print this string when used.\n\tDeprecated\tstring\n\n\t// Annotations are key/value pairs that can be used by applications to identify or\n\t// group commands or set special options.\n\tAnnotations\tmap[string]string\n\n\t// Version defines the version for this command. If this value is non-empty and the command does not\n\t// define a \"version\" flag, a \"version\" boolean flag will be added to the command and, if specified,\n\t// will print content of the \"Version\" variable. A shorthand \"v\" flag will also be added if the\n\t// command does not define one.\n\tVersion\tstring\n\n\t// The *Run functions are executed in the following order:\n\t//   * PersistentPreRun()\n\t//   * PreRun()\n\t//   * Run()\n\t//   * PostRun()\n\t//   * PersistentPostRun()\n\t// All functions get the same args, the arguments after the command name.\n\t// The *PreRun and *PostRun functions will only be executed if the Run function of the current\n\t// command has been declared.\n\t//\n\t// PersistentPreRun: children of this command will inherit and execute.\n\tPersistentPreRun\tfunc(cmd *Command, args []string)\n\t// PersistentPreRunE: PersistentPreRun but returns an error.\n\tPersistentPreRunE\tfunc(cmd *Command, args []string) error\n\t// PreRun: children of this command will not inherit.\n\tPreRun\tfunc(cmd *Command, args []string)\n\t// PreRunE: PreRun but returns an error.\n\tPreRunE\tfunc(cmd *Command, args []string) error\n\t// Run: Typically the actual work function. Most commands will only implement this.\n\tRun\tfunc(cmd *Command, args []string)\n\t// RunE: Run but returns an error.\n\tRunE\tfunc(cmd *Command, args []string) error\n\t// PostRun: run after the Run command.\n\tPostRun\tfunc(cmd *Command, args []string)\n\t// PostRunE: PostRun but returns an error.\n\tPostRunE\tfunc(cmd *Command, args []string) error\n\t// PersistentPostRun: children of this command will inherit and execute after PostRun.\n\tPersistentPostRun\tfunc(cmd *Command, args []string)\n\t// PersistentPostRunE: PersistentPostRun but returns an error.\n\tPersistentPostRunE\tfunc(cmd *Command, args []string) error\n\n\t// groups for subcommands\n\tcommandgroups\t[]*Group\n\n\t// args is actual args parsed from flags.\n\targs\t[]string\n\t// flagErrorBuf contains all error messages from pflag.\n\tflagErrorBuf\t*bytes.Buffer\n\t// flags is full set of flags.\n\tflags\t*flag.FlagSet\n\t// pflags contains persistent flags.\n\tpflags\t*flag.FlagSet\n\t// lflags contains local flags.\n\t// This field does not represent internal state, it's used as a cache to optimise LocalFlags function call\n\tlflags\t*flag.FlagSet\n\t// iflags contains inherited flags.\n\t// This field does not represent internal state, it's used as a cache to optimise InheritedFlags function call\n\tiflags\t*flag.FlagSet\n\t// parentsPflags is all persistent flags of cmd's parents.\n\tparentsPflags\t*flag.FlagSet\n\t// globNormFunc is the global normalization function\n\t// that we can use on every pflag set and children commands\n\tglobNormFunc\tfunc(f *flag.FlagSet, name string) flag.NormalizedName\n\n\t// usageFunc is usage func defined by user.\n\tusageFunc\tfunc(*Command) error\n\t// usageTemplate is usage template defined by user.\n\tusageTemplate\t*tmplFunc\n\t// flagErrorFunc is func defined by user and it's called when the parsing of\n\t// flags returns an error.\n\tflagErrorFunc\tfunc(*Command, error) error\n\t// helpTemplate is help template defined by user.\n\thelpTemplate\t*tmplFunc\n\t// helpFunc is help func defined by user.\n\thelpFunc\tfunc(*Command, []string)\n\t// helpCommand is command with usage 'help'. If it's not defined by user,\n\t// cobra uses default help command.\n\thelpCommand\t*Command\n\t// helpCommandGroupID is the group id for the helpCommand\n\thelpCommandGroupID\tstring\n\n\t// completionCommandGroupID is the group id for the completion command\n\tcompletionCommandGroupID\tstring\n\n\t// versionTemplate is the version template defined by user.\n\tversionTemplate\t*tmplFunc\n\n\t// errPrefix is the error message prefix defined by user.\n\terrPrefix\tstring\n\n\t// inReader is a reader defined by the user that replaces stdin\n\tinReader\tio.Reader\n\t// outWriter is a writer defined by the user that replaces stdout\n\toutWriter\tio.Writer\n\t// errWriter is a writer defined by the user that replaces stderr\n\terrWriter\tio.Writer\n\n\t// FParseErrWhitelist flag parse errors to be ignored\n\tFParseErrWhitelist\tFParseErrWhitelist\n\n\t// CompletionOptions is a set of options to control the handling of shell completion\n\tCompletionOptions\tCompletionOptions\n\n\t// commandsAreSorted defines, if command slice are sorted or not.\n\tcommandsAreSorted\tbool\n\t// commandCalledAs is the name or alias value used to call this command.\n\tcommandCalledAs\tstruct {\n\t\tname\tstring\n\t\tcalled\tbool\n\t}\n\n\tctx\tcontext.Context\n\n\t// commands is the list of commands supported by this program.\n\tcommands\t[]*Command\n\t// parent is a parent command for this command.\n\tparent\t*Command\n\t// Max lengths of commands' string lengths for use in padding.\n\tcommandsMaxUseLen\t\tint\n\tcommandsMaxCommandPathLen\tint\n\tcommandsMaxNameLen\t\tint\n\n\t// TraverseChildren parses flags on all parents before executing child command.\n\tTraverseChildren\tbool\n\n\t// Hidden defines, if this command is hidden and should NOT show up in the list of available commands.\n\tHidden\tbool\n\n\t// SilenceErrors is an option to quiet errors down stream.\n\tSilenceErrors\tbool\n\n\t// SilenceUsage is an option to silence usage when an error occurs.\n\tSilenceUsage\tbool\n\n\t// DisableFlagParsing disables the flag parsing.\n\t// If this is true all flags will be passed to the command as arguments.\n\tDisableFlagParsing\tbool\n\n\t// DisableAutoGenTag defines, if gen tag (\"Auto generated by spf13/cobra...\")\n\t// will be printed by generating docs for this command.\n\tDisableAutoGenTag\tbool\n\n\t// DisableFlagsInUseLine will disable the addition of [flags] to the usage\n\t// line of a command when printing help or generating docs\n\tDisableFlagsInUseLine\tbool\n\n\t// DisableSuggestions disables the suggestions based on Levenshtein distance\n\t// that go along with 'unknown command' messages.\n\tDisableSuggestions\tbool\n\n\t// SuggestionsMinimumDistance defines minimum levenshtein distance to display suggestions.\n\t// Must be \u003e 0.\n\tSuggestionsMinimumDistance\tint\n}",
+          "doc": "Command is just that, a command for your application.\nE.g.  'go run ...' - 'run' is the command. Cobra requires\nyou to define the usage and description as part of your command\ndefinition to ensure usability.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command"
+        },
+        {
+          "key": "github.com/spf13/cobra||CommandDisplayNameAnnotation",
+          "kind": "const",
+          "name": "CommandDisplayNameAnnotation",
+          "sig": "const CommandDisplayNameAnnotation = \"cobra_annotation_command_display_name\"",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CommandDisplayNameAnnotation"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompDebug",
+          "kind": "func",
+          "name": "CompDebug",
+          "sig": "func CompDebug(msg string, printToStdErr bool)",
+          "doc": "CompDebug prints the specified string to the same file as where the\ncompletion script prints its logs.\nNote that completion printouts should never be on stdout as they would\nbe wrongly interpreted as actual completion choices by the completion script.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompDebug"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompDebugln",
+          "kind": "func",
+          "name": "CompDebugln",
+          "sig": "func CompDebugln(msg string, printToStdErr bool)",
+          "doc": "CompDebugln prints the specified string with a newline at the end\nto the same file as where the completion script prints its logs.\nSuch logs are only printed when the user has set the environment\nvariable BASH_COMP_DEBUG_FILE to the path of some file to be used.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompDebugln"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompError",
+          "kind": "func",
+          "name": "CompError",
+          "sig": "func CompError(msg string)",
+          "doc": "CompError prints the specified completion message to stderr.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompError"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompErrorln",
+          "kind": "func",
+          "name": "CompErrorln",
+          "sig": "func CompErrorln(msg string)",
+          "doc": "CompErrorln prints the specified completion message to stderr with a newline at the end.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompErrorln"
+        },
+        {
+          "key": "github.com/spf13/cobra||Completion",
+          "kind": "type",
+          "name": "Completion",
+          "sig": "type Completion = string",
+          "doc": "Completion is a string that can be used for completions\n\ntwo formats are supported:\n  - the completion choice\n  - the completion choice with a textual description (separated by a TAB).\n\n[CompletionWithDesc] can be used to create a completion string with a textual description.\n\nNote: Go type alias is used to provide a more descriptive name in the documentation, but any string can be used.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Completion"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompletionFunc",
+          "kind": "type",
+          "name": "CompletionFunc",
+          "sig": "type CompletionFunc = func(cmd *Command, args []string, toComplete string) ([]Completion, ShellCompDirective)",
+          "doc": "CompletionFunc is a function that provides completion results.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompletionOptions",
+          "kind": "type",
+          "name": "CompletionOptions",
+          "sig": "type CompletionOptions struct {\n\t// DisableDefaultCmd prevents Cobra from creating a default 'completion' command\n\tDisableDefaultCmd\tbool\n\t// DisableNoDescFlag prevents Cobra from creating the '--no-descriptions' flag\n\t// for shells that support completion descriptions\n\tDisableNoDescFlag\tbool\n\t// DisableDescriptions turns off all completion descriptions for shells\n\t// that support them\n\tDisableDescriptions\tbool\n\t// HiddenDefaultCmd makes the default 'completion' command hidden\n\tHiddenDefaultCmd\tbool\n\t// DefaultShellCompDirective sets the ShellCompDirective that is returned\n\t// if no special directive can be determined\n\tDefaultShellCompDirective\t*ShellCompDirective\n}",
+          "doc": "CompletionOptions are the options to control shell completion",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompletionWithDesc",
+          "kind": "func",
+          "name": "CompletionWithDesc",
+          "sig": "func CompletionWithDesc(choice string, description string) Completion",
+          "doc": "CompletionWithDesc returns a [Completion] with a description by using the TAB delimited format.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Completion",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionWithDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra||EnableCaseInsensitive",
+          "kind": "var",
+          "name": "EnableCaseInsensitive",
+          "sig": "var EnableCaseInsensitive = defaultCaseInsensitive",
+          "doc": "EnableCaseInsensitive allows case-insensitive commands names. (case sensitive by default)",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#EnableCaseInsensitive"
+        },
+        {
+          "key": "github.com/spf13/cobra||EnableCommandSorting",
+          "kind": "var",
+          "name": "EnableCommandSorting",
+          "sig": "var EnableCommandSorting = defaultCommandSorting",
+          "doc": "EnableCommandSorting controls sorting of the slice of commands, which is turned on by default.\nTo disable sorting, set it to false.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#EnableCommandSorting"
+        },
+        {
+          "key": "github.com/spf13/cobra||EnablePrefixMatching",
+          "kind": "var",
+          "name": "EnablePrefixMatching",
+          "sig": "var EnablePrefixMatching = defaultPrefixMatching",
+          "doc": "EnablePrefixMatching allows setting automatic prefix matching. Automatic prefix matching can be a dangerous thing\nto automatically enable in CLI tools.\nSet this to true to enable it.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#EnablePrefixMatching"
+        },
+        {
+          "key": "github.com/spf13/cobra||EnableTraverseRunHooks",
+          "kind": "var",
+          "name": "EnableTraverseRunHooks",
+          "sig": "var EnableTraverseRunHooks = defaultTraverseRunHooks",
+          "doc": "EnableTraverseRunHooks executes persistent pre-run and post-run hooks from all parents.\nBy default this is disabled, which means only the first run hook to be found is executed.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#EnableTraverseRunHooks"
+        },
+        {
+          "key": "github.com/spf13/cobra||Eq",
+          "kind": "func",
+          "name": "Eq",
+          "sig": "func Eq(a interface{}, b interface{}) bool",
+          "doc": "Eq takes two types and checks whether they are equal. Supported types are int and string. Unsupported types will panic.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Eq"
+        },
+        {
+          "key": "github.com/spf13/cobra||ExactArgs",
+          "kind": "func",
+          "name": "ExactArgs",
+          "sig": "func ExactArgs(n int) PositionalArgs",
+          "doc": "ExactArgs returns an error if there are not exactly n args.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ExactArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||ExactValidArgs",
+          "kind": "func",
+          "name": "ExactValidArgs",
+          "sig": "func ExactValidArgs(n int) PositionalArgs",
+          "doc": "ExactValidArgs returns an error if there are not exactly N positional args OR\nthere are any positional args that are not in the `ValidArgs` field of `Command`\n\nDeprecated: use MatchAll(ExactArgs(n), OnlyValidArgs) instead",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ExactValidArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||FParseErrWhitelist",
+          "kind": "type",
+          "name": "FParseErrWhitelist",
+          "sig": "type FParseErrWhitelist flag.ParseErrorsAllowlist",
+          "doc": "FParseErrWhitelist configures Flag parse errors to be ignored",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#FParseErrWhitelist"
+        },
+        {
+          "key": "github.com/spf13/cobra||FixedCompletions",
+          "kind": "func",
+          "name": "FixedCompletions",
+          "sig": "func FixedCompletions(choices []Completion, directive ShellCompDirective) CompletionFunc",
+          "doc": "FixedCompletions can be used to create a completion function which always\nreturns the same results.\n\nThis method returns a function that satisfies [CompletionFunc]\nIt can be used with [Command.RegisterFlagCompletionFunc] and for [Command.ValidArgsFunction].",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "CompletionFunc",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#FixedCompletions"
+        },
+        {
+          "key": "github.com/spf13/cobra||FlagSetByCobraAnnotation",
+          "kind": "const",
+          "name": "FlagSetByCobraAnnotation",
+          "sig": "const FlagSetByCobraAnnotation = \"cobra_annotation_flag_set_by_cobra\"",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#FlagSetByCobraAnnotation"
+        },
+        {
+          "key": "github.com/spf13/cobra||GetActiveHelpConfig",
+          "kind": "func",
+          "name": "GetActiveHelpConfig",
+          "sig": "func GetActiveHelpConfig(cmd *Command) string",
+          "doc": "GetActiveHelpConfig returns the value of the ActiveHelp environment variable\n\u003cPROGRAM\u003e_ACTIVE_HELP where \u003cPROGRAM\u003e is the name of the root command in upper\ncase, with all non-ASCII-alphanumeric characters replaced by `_`.\nIt will always return \"0\" if the global environment variable COBRA_ACTIVE_HELP\nis set to \"0\".",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#GetActiveHelpConfig"
+        },
+        {
+          "key": "github.com/spf13/cobra||Group",
+          "kind": "type",
+          "name": "Group",
+          "sig": "type Group struct {\n\tID\tstring\n\tTitle\tstring\n}",
+          "doc": "Group Structure to manage groups for commands",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Group"
+        },
+        {
+          "key": "github.com/spf13/cobra||Gt",
+          "kind": "func",
+          "name": "Gt",
+          "sig": "func Gt(a interface{}, b interface{}) bool",
+          "doc": "Gt takes two types and checks whether the first type is greater than the second. In case of types Arrays, Chans,\nMaps and Slices, Gt will compare their lengths. Ints are compared directly while strings are first parsed as\nints and then compared.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Gt"
+        },
+        {
+          "key": "github.com/spf13/cobra||MarkFlagCustom",
+          "kind": "func",
+          "name": "MarkFlagCustom",
+          "sig": "func MarkFlagCustom(flags *pflag.FlagSet, name string, f string) error",
+          "doc": "MarkFlagCustom adds the BashCompCustom annotation to the named flag, if it exists.\nThe bash completion script will call the bash function f for the flag.\n\nThis will only work for bash completion.\nIt is recommended to instead use c.RegisterFlagCompletionFunc(...) which allows\nto register a Go function which will work across all shells.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MarkFlagCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra||MarkFlagDirname",
+          "kind": "func",
+          "name": "MarkFlagDirname",
+          "sig": "func MarkFlagDirname(flags *pflag.FlagSet, name string) error",
+          "doc": "MarkFlagDirname instructs the various shell completion implementations to\nlimit completions for the named flag to directory names.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MarkFlagDirname"
+        },
+        {
+          "key": "github.com/spf13/cobra||MarkFlagFilename",
+          "kind": "func",
+          "name": "MarkFlagFilename",
+          "sig": "func MarkFlagFilename(flags *pflag.FlagSet, name string, extensions ...string) error",
+          "doc": "MarkFlagFilename instructs the various shell completion implementations to\nlimit completions for the named flag to the specified file extensions.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MarkFlagFilename"
+        },
+        {
+          "key": "github.com/spf13/cobra||MarkFlagRequired",
+          "kind": "func",
+          "name": "MarkFlagRequired",
+          "sig": "func MarkFlagRequired(flags *pflag.FlagSet, name string) error",
+          "doc": "MarkFlagRequired instructs the various shell completion implementations to\nprioritize the named flag when performing completion,\nand causes your command to report an error if invoked without the flag.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MarkFlagRequired"
+        },
+        {
+          "key": "github.com/spf13/cobra||MatchAll",
+          "kind": "func",
+          "name": "MatchAll",
+          "sig": "func MatchAll(pargs ...PositionalArgs) PositionalArgs",
+          "doc": "MatchAll allows combining several PositionalArgs to work in concert.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MatchAll"
+        },
+        {
+          "key": "github.com/spf13/cobra||MaximumNArgs",
+          "kind": "func",
+          "name": "MaximumNArgs",
+          "sig": "func MaximumNArgs(n int) PositionalArgs",
+          "doc": "MaximumNArgs returns an error if there are more than N args.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MaximumNArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||MinimumNArgs",
+          "kind": "func",
+          "name": "MinimumNArgs",
+          "sig": "func MinimumNArgs(n int) PositionalArgs",
+          "doc": "MinimumNArgs returns an error if there is not at least N args.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MinimumNArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||MousetrapDisplayDuration",
+          "kind": "var",
+          "name": "MousetrapDisplayDuration",
+          "sig": "var MousetrapDisplayDuration = 5 * time.Second",
+          "doc": "MousetrapDisplayDuration controls how long the MousetrapHelpText message is displayed on Windows\nif the CLI is started from explorer.exe. Set to 0 to wait for the return key to be pressed.\nTo disable the mousetrap, just set MousetrapHelpText to blank string (\"\").\nWorks only on Microsoft Windows.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MousetrapDisplayDuration"
+        },
+        {
+          "key": "github.com/spf13/cobra||MousetrapHelpText",
+          "kind": "var",
+          "name": "MousetrapHelpText",
+          "sig": "var MousetrapHelpText = `This is a command line tool.\n\nYou need to open cmd.exe and run it from there.\n`",
+          "doc": "MousetrapHelpText enables an information splash screen on Windows\nif the CLI is started from explorer.exe.\nTo disable the mousetrap, just set this variable to blank string (\"\").\nWorks only on Microsoft Windows.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MousetrapHelpText"
+        },
+        {
+          "key": "github.com/spf13/cobra||NoArgs",
+          "kind": "func",
+          "name": "NoArgs",
+          "sig": "func NoArgs(cmd *Command, args []string) error",
+          "doc": "NoArgs returns an error if any args are included.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#NoArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||NoFileCompletions",
+          "kind": "func",
+          "name": "NoFileCompletions",
+          "sig": "func NoFileCompletions(cmd *Command, args []string, toComplete string) ([]Completion, ShellCompDirective)",
+          "doc": "NoFileCompletions can be used to disable file completion for commands that should\nnot trigger file completions.\n\nThis method satisfies [CompletionFunc].\nIt can be used with [Command.RegisterFlagCompletionFunc] and for [Command.ValidArgsFunction].",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Completion",
+              "ptr": false
+            },
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "ShellCompDirective",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#NoFileCompletions"
+        },
+        {
+          "key": "github.com/spf13/cobra||OnFinalize",
+          "kind": "func",
+          "name": "OnFinalize",
+          "sig": "func OnFinalize(y ...func())",
+          "doc": "OnFinalize sets the passed functions to be run when each command's\nExecute method is terminated.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#OnFinalize"
+        },
+        {
+          "key": "github.com/spf13/cobra||OnInitialize",
+          "kind": "func",
+          "name": "OnInitialize",
+          "sig": "func OnInitialize(y ...func())",
+          "doc": "OnInitialize sets the passed functions to be run when each command's\nExecute method is called.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#OnInitialize"
+        },
+        {
+          "key": "github.com/spf13/cobra||OnlyValidArgs",
+          "kind": "func",
+          "name": "OnlyValidArgs",
+          "sig": "func OnlyValidArgs(cmd *Command, args []string) error",
+          "doc": "OnlyValidArgs returns an error if there are any positional args that are not in\nthe `ValidArgs` field of `Command`",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#OnlyValidArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||PositionalArgs",
+          "kind": "type",
+          "name": "PositionalArgs",
+          "sig": "type PositionalArgs func(cmd *Command, args []string) error",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#PositionalArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||RangeArgs",
+          "kind": "func",
+          "name": "RangeArgs",
+          "sig": "func RangeArgs(min int, max int) PositionalArgs",
+          "doc": "RangeArgs returns an error if the number of args is not within the expected range.",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#RangeArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirective",
+          "kind": "type",
+          "name": "ShellCompDirective",
+          "sig": "type ShellCompDirective int",
+          "doc": "ShellCompDirective is a bit map representing the different behaviors the shell\ncan be instructed to have once completions have been provided.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirective"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveDefault",
+          "kind": "const",
+          "name": "ShellCompDirectiveDefault",
+          "sig": "const ShellCompDirectiveDefault ShellCompDirective = 0",
+          "doc": "ShellCompDirectiveDefault indicates to let the shell perform its default\nbehavior after completions have been provided.\nThis one must be last to avoid messing up the iota count.",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "ShellCompDirective",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveDefault"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveError",
+          "kind": "const",
+          "name": "ShellCompDirectiveError",
+          "sig": "const ShellCompDirectiveError ShellCompDirective = 1 \u003c\u003c iota",
+          "doc": "ShellCompDirectiveError indicates an error occurred and completions should be ignored.",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "ShellCompDirective",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveError"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveFilterDirs",
+          "kind": "const",
+          "name": "ShellCompDirectiveFilterDirs",
+          "sig": "const ShellCompDirectiveFilterDirs",
+          "doc": "ShellCompDirectiveFilterDirs indicates that only directory names should\nbe provided in file completion.  To request directory names within another\ndirectory, the returned completions should specify the directory within\nwhich to search.  The BashCompSubdirsInDir annotation can be used to\nobtain the same behavior but only for flags.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveFilterDirs"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveFilterFileExt",
+          "kind": "const",
+          "name": "ShellCompDirectiveFilterFileExt",
+          "sig": "const ShellCompDirectiveFilterFileExt",
+          "doc": "ShellCompDirectiveFilterFileExt indicates that the provided completions\nshould be used as file extension filters.\nFor flags, using Command.MarkFlagFilename() and Command.MarkPersistentFlagFilename()\nis a shortcut to using this directive explicitly.  The BashCompFilenameExt\nannotation can also be used to obtain the same behavior for flags.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveFilterFileExt"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveKeepOrder",
+          "kind": "const",
+          "name": "ShellCompDirectiveKeepOrder",
+          "sig": "const ShellCompDirectiveKeepOrder",
+          "doc": "ShellCompDirectiveKeepOrder indicates that the shell should preserve the order\nin which the completions are provided",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveKeepOrder"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveNoFileComp",
+          "kind": "const",
+          "name": "ShellCompDirectiveNoFileComp",
+          "sig": "const ShellCompDirectiveNoFileComp",
+          "doc": "ShellCompDirectiveNoFileComp indicates that the shell should not provide\nfile completion even when no completion is provided.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveNoFileComp"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveNoSpace",
+          "kind": "const",
+          "name": "ShellCompDirectiveNoSpace",
+          "sig": "const ShellCompDirectiveNoSpace",
+          "doc": "ShellCompDirectiveNoSpace indicates that the shell should not add a space\nafter the completion even if there is a single completion provided.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveNoSpace"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompNoDescRequestCmd",
+          "kind": "const",
+          "name": "ShellCompNoDescRequestCmd",
+          "sig": "const ShellCompNoDescRequestCmd = \"__completeNoDesc\"",
+          "doc": "ShellCompNoDescRequestCmd is the name of the hidden command that is used to request\ncompletion results without their description.  It is used by the shell completion scripts.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompNoDescRequestCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompRequestCmd",
+          "kind": "const",
+          "name": "ShellCompRequestCmd",
+          "sig": "const ShellCompRequestCmd = \"__complete\"",
+          "doc": "ShellCompRequestCmd is the name of the hidden command that is used to request\ncompletion results from the program.  It is used by the shell completion scripts.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompRequestCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra||SliceValue",
+          "kind": "type",
+          "name": "SliceValue",
+          "sig": "type SliceValue interface {\n\t// GetSlice returns the flag value list as an array of strings.\n\tGetSlice() []string\n}",
+          "doc": "SliceValue is a reduced version of [pflag.SliceValue]. It is used to detect\nflags that accept multiple values and therefore can provide completion\nmultiple times.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#SliceValue"
+        },
+        {
+          "key": "github.com/spf13/cobra||WriteStringAndCheck",
+          "kind": "func",
+          "name": "WriteStringAndCheck",
+          "sig": "func WriteStringAndCheck(b io.StringWriter, s string)",
+          "doc": "WriteStringAndCheck writes a string into a buffer, and checks if the error is not nil.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#WriteStringAndCheck"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/spf13/cobra/doc",
+      "name": "doc",
+      "package_doc": "Package doc.",
+      "entries": [
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Date",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Date",
+          "sig": "Date *time.Time",
+          "doc": "",
+          "var_type": {
+            "pkg": "time",
+            "name": "Time",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Date"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Manual",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Manual",
+          "sig": "Manual string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Manual"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Section",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Section",
+          "sig": "Section string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Section"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Source",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Source",
+          "sig": "Source string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Source"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Title",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Title",
+          "sig": "Title string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Title"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManTreeOptions|CommandSeparator",
+          "kind": "field",
+          "recv": "GenManTreeOptions",
+          "name": "CommandSeparator",
+          "sig": "CommandSeparator string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeOptions.CommandSeparator"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManTreeOptions|Header",
+          "kind": "field",
+          "recv": "GenManTreeOptions",
+          "name": "Header",
+          "sig": "Header *GenManHeader",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra/doc",
+            "name": "GenManHeader",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeOptions.Header"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManTreeOptions|Path",
+          "kind": "field",
+          "recv": "GenManTreeOptions",
+          "name": "Path",
+          "sig": "Path string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeOptions.Path"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|byName|Len",
+          "kind": "method",
+          "recv": "byName",
+          "name": "Len",
+          "sig": "func (byName) Len() int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#byName.Len"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|byName|Less",
+          "kind": "method",
+          "recv": "byName",
+          "name": "Less",
+          "sig": "func (byName) Less(i, j int) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#byName.Less"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|byName|Swap",
+          "kind": "method",
+          "recv": "byName",
+          "name": "Swap",
+          "sig": "func (byName) Swap(i, j int)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#byName.Swap"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMan",
+          "kind": "func",
+          "name": "GenMan",
+          "sig": "func GenMan(cmd *cobra.Command, header *GenManHeader, w io.Writer) error",
+          "doc": "GenMan will generate a man page for the given command and write it to\nw. The header argument may be nil, however obviously w may not.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMan"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenManHeader",
+          "kind": "type",
+          "name": "GenManHeader",
+          "sig": "type GenManHeader struct {\n\tTitle\tstring\n\tSection\tstring\n\tDate\t*time.Time\n\tdate\tstring\n\tSource\tstring\n\tManual\tstring\n}",
+          "doc": "GenManHeader is a lot like the .TH header at the start of man pages. These\ninclude the title, section, date, source, and manual. We will use the\ncurrent time if Date is unset and will use \"Auto generated by spf13/cobra\"\nif the Source is unset.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenManTree",
+          "kind": "func",
+          "name": "GenManTree",
+          "sig": "func GenManTree(cmd *cobra.Command, header *GenManHeader, dir string) error",
+          "doc": "GenManTree will generate a man page for this command and all descendants\nin the directory given. The header may be nil. This function may not work\ncorrectly if your command names have `-` in them. If you have `cmd` with two\nsubcmds, `sub` and `sub-third`, and `sub` has a subcommand called `third`\nit is undefined which help output will be in the file `cmd-sub-third.1`.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTree"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenManTreeFromOpts",
+          "kind": "func",
+          "name": "GenManTreeFromOpts",
+          "sig": "func GenManTreeFromOpts(cmd *cobra.Command, opts GenManTreeOptions) error",
+          "doc": "GenManTreeFromOpts generates a man page for the command and all descendants.\nThe pages are written to the opts.Path directory.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeFromOpts"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenManTreeOptions",
+          "kind": "type",
+          "name": "GenManTreeOptions",
+          "sig": "type GenManTreeOptions struct {\n\tHeader\t\t\t*GenManHeader\n\tPath\t\t\tstring\n\tCommandSeparator\tstring\n}",
+          "doc": "GenManTreeOptions is the options for generating the man pages.\nUsed only in GenManTreeFromOpts.",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeOptions"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMarkdown",
+          "kind": "func",
+          "name": "GenMarkdown",
+          "sig": "func GenMarkdown(cmd *cobra.Command, w io.Writer) error",
+          "doc": "GenMarkdown creates markdown output.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMarkdown"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMarkdownCustom",
+          "kind": "func",
+          "name": "GenMarkdownCustom",
+          "sig": "func GenMarkdownCustom(cmd *cobra.Command, w io.Writer, linkHandler func(string) string) error",
+          "doc": "GenMarkdownCustom creates custom markdown output.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMarkdownCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMarkdownTree",
+          "kind": "func",
+          "name": "GenMarkdownTree",
+          "sig": "func GenMarkdownTree(cmd *cobra.Command, dir string) error",
+          "doc": "GenMarkdownTree will generate a markdown page for this command and all\ndescendants in the directory given. The header may be nil.\nThis function may not work correctly if your command names have `-` in them.\nIf you have `cmd` with two subcmds, `sub` and `sub-third`,\nand `sub` has a subcommand called `third`, it is undefined which\nhelp output will be in the file `cmd-sub-third.1`.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMarkdownTree"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMarkdownTreeCustom",
+          "kind": "func",
+          "name": "GenMarkdownTreeCustom",
+          "sig": "func GenMarkdownTreeCustom(cmd *cobra.Command, dir string, filePrepender, linkHandler func(string) string) error",
+          "doc": "GenMarkdownTreeCustom is the same as GenMarkdownTree, but\nwith custom filePrepender and linkHandler.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMarkdownTreeCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenReST",
+          "kind": "func",
+          "name": "GenReST",
+          "sig": "func GenReST(cmd *cobra.Command, w io.Writer) error",
+          "doc": "GenReST creates reStructured Text output.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenReST"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenReSTCustom",
+          "kind": "func",
+          "name": "GenReSTCustom",
+          "sig": "func GenReSTCustom(cmd *cobra.Command, w io.Writer, linkHandler func(string, string) string) error",
+          "doc": "GenReSTCustom creates custom reStructured Text output.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenReSTCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenReSTTree",
+          "kind": "func",
+          "name": "GenReSTTree",
+          "sig": "func GenReSTTree(cmd *cobra.Command, dir string) error",
+          "doc": "GenReSTTree will generate a ReST page for this command and all\ndescendants in the directory given.\nThis function may not work correctly if your command names have `-` in them.\nIf you have `cmd` with two subcmds, `sub` and `sub-third`,\nand `sub` has a subcommand called `third`, it is undefined which\nhelp output will be in the file `cmd-sub-third.1`.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenReSTTree"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenReSTTreeCustom",
+          "kind": "func",
+          "name": "GenReSTTreeCustom",
+          "sig": "func GenReSTTreeCustom(cmd *cobra.Command, dir string, filePrepender func(string) string, linkHandler func(string, string) string) error",
+          "doc": "GenReSTTreeCustom is the same as GenReSTTree, but\nwith custom filePrepender and linkHandler.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenReSTTreeCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenYaml",
+          "kind": "func",
+          "name": "GenYaml",
+          "sig": "func GenYaml(cmd *cobra.Command, w io.Writer) error",
+          "doc": "GenYaml creates yaml output.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenYaml"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenYamlCustom",
+          "kind": "func",
+          "name": "GenYamlCustom",
+          "sig": "func GenYamlCustom(cmd *cobra.Command, w io.Writer, linkHandler func(string) string) error",
+          "doc": "GenYamlCustom creates custom yaml output.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenYamlCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenYamlTree",
+          "kind": "func",
+          "name": "GenYamlTree",
+          "sig": "func GenYamlTree(cmd *cobra.Command, dir string) error",
+          "doc": "GenYamlTree creates yaml structured ref files for this command and all descendants\nin the directory given. This function may not work\ncorrectly if your command names have `-` in them. If you have `cmd` with two\nsubcmds, `sub` and `sub-third`, and `sub` has a subcommand called `third`\nit is undefined which help output will be in the file `cmd-sub-third.1`.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenYamlTree"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenYamlTreeCustom",
+          "kind": "func",
+          "name": "GenYamlTreeCustom",
+          "sig": "func GenYamlTreeCustom(cmd *cobra.Command, dir string, filePrepender, linkHandler func(string) string) error",
+          "doc": "GenYamlTreeCustom creates yaml structured ref files.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenYamlTreeCustom"
+        }
+      ]
+    }
+  ]
+}

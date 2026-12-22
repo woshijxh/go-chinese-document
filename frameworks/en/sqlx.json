@@ -1,0 +1,3826 @@
+{
+  "module": "github.com/jmoiron/sqlx",
+  "version": "v1.4.0",
+  "license": "MIT",
+  "source": "https://github.com/jmoiron/sqlx",
+  "packages": [
+    {
+      "pkg": "github.com/jmoiron/sqlx",
+      "name": "sqlx",
+      "package_doc": "Package sqlx provides general purpose extensions to database/sql.\n\nIt is intended to seamlessly wrap database/sql and provide convenience\nmethods which are useful in the development of database driven applications.\nNone of the underlying database/sql methods are changed.  Instead all extended\nbehavior is implemented through new methods defined on wrapper types.\n\nAdditions include scanning into structs, named query support, rebinding\nqueries for different drivers, convenient shorthands for common error handling\nand more.",
+      "entries": [
+        {
+          "key": "github.com/jmoiron/sqlx|ColScanner|Columns",
+          "kind": "method",
+          "recv": "ColScanner",
+          "name": "Columns",
+          "sig": "func (ColScanner) Columns() ([]string, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ColScanner.Columns"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|ColScanner|Err",
+          "kind": "method",
+          "recv": "ColScanner",
+          "name": "Err",
+          "sig": "func (ColScanner) Err() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ColScanner.Err"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|ColScanner|Scan",
+          "kind": "method",
+          "recv": "ColScanner",
+          "name": "Scan",
+          "sig": "func (ColScanner) Scan(dest ...interface{}) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ColScanner.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|BeginTxx",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "BeginTxx",
+          "sig": "func (*Conn) BeginTxx(ctx context.Context, opts *sql.TxOptions) (*Tx, error)",
+          "doc": "BeginTxx begins a transaction and returns an *sqlx.Tx instead of an\n*sql.Tx.\n\nThe provided context is used until the transaction is committed or rolled\nback. If the context is canceled, the sql package will roll back the\ntransaction. Tx.Commit will return an error if the context provided to\nBeginxContext is canceled.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.BeginTxx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|Conn",
+          "kind": "field",
+          "recv": "Conn",
+          "name": "Conn",
+          "sig": "*sql.Conn",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "Conn",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.Conn"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|GetContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "GetContext",
+          "sig": "func (*Conn) GetContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "GetContext using this Conn.\nAny placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|Mapper",
+          "kind": "field",
+          "recv": "Conn",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|PreparexContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "PreparexContext",
+          "sig": "func (*Conn) PreparexContext(ctx context.Context, query string) (*Stmt, error)",
+          "doc": "PreparexContext returns an sqlx.Stmt instead of a sql.Stmt.\n\nThe provided context is used for the preparation of the statement, not for\nthe execution of the statement.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.PreparexContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|QueryRowxContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "QueryRowxContext",
+          "sig": "func (*Conn) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "QueryRowxContext queries the database and returns an *sqlx.Row.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|QueryxContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "QueryxContext",
+          "sig": "func (*Conn) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "QueryxContext queries the database and returns an *sqlx.Rows.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|Rebind",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "Rebind",
+          "sig": "func (*Conn) Rebind(query string) string",
+          "doc": "Rebind a query within a Conn's bindvar type.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.Rebind"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|SelectContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "SelectContext",
+          "sig": "func (*Conn) SelectContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "SelectContext using this Conn.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|BeginTxx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "BeginTxx",
+          "sig": "func (*DB) BeginTxx(ctx context.Context, opts *sql.TxOptions) (*Tx, error)",
+          "doc": "BeginTxx begins a transaction and returns an *sqlx.Tx instead of an\n*sql.Tx.\n\nThe provided context is used until the transaction is committed or rolled\nback. If the context is canceled, the sql package will roll back the\ntransaction. Tx.Commit will return an error if the context provided to\nBeginxContext is canceled.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.BeginTxx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Beginx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Beginx",
+          "sig": "func (*DB) Beginx() (*Tx, error)",
+          "doc": "Beginx begins a transaction and returns an *sqlx.Tx instead of an *sql.Tx.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Beginx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|BindNamed",
+          "kind": "method",
+          "recv": "DB",
+          "name": "BindNamed",
+          "sig": "func (*DB) BindNamed(query string, arg interface{}) (string, []interface{}, error)",
+          "doc": "BindNamed binds a query using the DB driver's bindvar type.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.BindNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Connx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Connx",
+          "sig": "func (*DB) Connx(ctx context.Context) (*Conn, error)",
+          "doc": "Connx returns an *sqlx.Conn instead of an *sql.Conn.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Conn",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Connx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|DB",
+          "kind": "field",
+          "recv": "DB",
+          "name": "DB",
+          "sig": "*sql.DB",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "DB",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.DB"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|DriverName",
+          "kind": "method",
+          "recv": "DB",
+          "name": "DriverName",
+          "sig": "func (*DB) DriverName() string",
+          "doc": "DriverName returns the driverName passed to the Open function for this DB.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.DriverName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Get",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Get",
+          "sig": "func (*DB) Get(dest interface{}, query string, args ...interface{}) error",
+          "doc": "Get using this DB.\nAny placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|GetContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "GetContext",
+          "sig": "func (*DB) GetContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "GetContext using this DB.\nAny placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Mapper",
+          "kind": "field",
+          "recv": "DB",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MapperFunc",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MapperFunc",
+          "sig": "func (*DB) MapperFunc(mf func(string) string)",
+          "doc": "MapperFunc sets a new mapper for this db using the default sqlx struct tag\nand the provided mapper function.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MapperFunc"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MustBegin",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MustBegin",
+          "sig": "func (*DB) MustBegin() *Tx",
+          "doc": "MustBegin starts a transaction, and panics on error.  Returns an *sqlx.Tx instead\nof an *sql.Tx.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MustBegin"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MustBeginTx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MustBeginTx",
+          "sig": "func (*DB) MustBeginTx(ctx context.Context, opts *sql.TxOptions) *Tx",
+          "doc": "MustBeginTx starts a transaction, and panics on error.  Returns an *sqlx.Tx instead\nof an *sql.Tx.\n\nThe provided context is used until the transaction is committed or rolled\nback. If the context is canceled, the sql package will roll back the\ntransaction. Tx.Commit will return an error if the context provided to\nMustBeginContext is canceled.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MustBeginTx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MustExec",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MustExec",
+          "sig": "func (*DB) MustExec(query string, args ...interface{}) sql.Result",
+          "doc": "MustExec (panic) runs MustExec using this database.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MustExecContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MustExecContext",
+          "sig": "func (*DB) MustExecContext(ctx context.Context, query string, args ...interface{}) sql.Result",
+          "doc": "MustExecContext (panic) runs MustExec using this database.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|NamedExec",
+          "kind": "method",
+          "recv": "DB",
+          "name": "NamedExec",
+          "sig": "func (*DB) NamedExec(query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExec using this DB.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.NamedExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|NamedExecContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "NamedExecContext",
+          "sig": "func (*DB) NamedExecContext(ctx context.Context, query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExecContext using this DB.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.NamedExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|NamedQuery",
+          "kind": "method",
+          "recv": "DB",
+          "name": "NamedQuery",
+          "sig": "func (*DB) NamedQuery(query string, arg interface{}) (*Rows, error)",
+          "doc": "NamedQuery using this DB.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.NamedQuery"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|NamedQueryContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "NamedQueryContext",
+          "sig": "func (*DB) NamedQueryContext(ctx context.Context, query string, arg interface{}) (*Rows, error)",
+          "doc": "NamedQueryContext using this DB.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.NamedQueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|PrepareNamed",
+          "kind": "method",
+          "recv": "DB",
+          "name": "PrepareNamed",
+          "sig": "func (*DB) PrepareNamed(query string) (*NamedStmt, error)",
+          "doc": "PrepareNamed returns an sqlx.NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.PrepareNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|PrepareNamedContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "PrepareNamedContext",
+          "sig": "func (*DB) PrepareNamedContext(ctx context.Context, query string) (*NamedStmt, error)",
+          "doc": "PrepareNamedContext returns an sqlx.NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.PrepareNamedContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Preparex",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Preparex",
+          "sig": "func (*DB) Preparex(query string) (*Stmt, error)",
+          "doc": "Preparex returns an sqlx.Stmt instead of a sql.Stmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Preparex"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|PreparexContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "PreparexContext",
+          "sig": "func (*DB) PreparexContext(ctx context.Context, query string) (*Stmt, error)",
+          "doc": "PreparexContext returns an sqlx.Stmt instead of a sql.Stmt.\n\nThe provided context is used for the preparation of the statement, not for\nthe execution of the statement.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.PreparexContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|QueryRowx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "QueryRowx",
+          "sig": "func (*DB) QueryRowx(query string, args ...interface{}) *Row",
+          "doc": "QueryRowx queries the database and returns an *sqlx.Row.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|QueryRowxContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "QueryRowxContext",
+          "sig": "func (*DB) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "QueryRowxContext queries the database and returns an *sqlx.Row.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Queryx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Queryx",
+          "sig": "func (*DB) Queryx(query string, args ...interface{}) (*Rows, error)",
+          "doc": "Queryx queries the database and returns an *sqlx.Rows.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|QueryxContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "QueryxContext",
+          "sig": "func (*DB) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "QueryxContext queries the database and returns an *sqlx.Rows.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Rebind",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Rebind",
+          "sig": "func (*DB) Rebind(query string) string",
+          "doc": "Rebind transforms a query from QUESTION to the DB driver's bindvar type.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Rebind"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Select",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Select",
+          "sig": "func (*DB) Select(dest interface{}, query string, args ...interface{}) error",
+          "doc": "Select using this DB.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|SelectContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "SelectContext",
+          "sig": "func (*DB) SelectContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "SelectContext using this DB.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Unsafe",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Unsafe",
+          "sig": "func (*DB) Unsafe() *DB",
+          "doc": "Unsafe returns a version of DB which will silently succeed to scan when\ncolumns in the SQL result have no fields in the destination struct.\nsqlx.Stmt and sqlx.Tx which are created from this DB will inherit its\nsafety behavior.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Unsafe"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|ExecerContext|ExecContext",
+          "kind": "method",
+          "recv": "ExecerContext",
+          "name": "ExecContext",
+          "sig": "func (ExecerContext) ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ExecerContext.ExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Execer|Exec",
+          "kind": "method",
+          "recv": "Execer",
+          "name": "Exec",
+          "sig": "func (Execer) Exec(query string, args ...interface{}) (sql.Result, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Execer.Exec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Close",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Close",
+          "sig": "func (*NamedStmt) Close() error",
+          "doc": "Close closes the named statement.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Close"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Exec",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Exec",
+          "sig": "func (*NamedStmt) Exec(arg interface{}) (sql.Result, error)",
+          "doc": "Exec executes a named statement using the struct passed.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Exec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|ExecContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "ExecContext",
+          "sig": "func (*NamedStmt) ExecContext(ctx context.Context, arg interface{}) (sql.Result, error)",
+          "doc": "ExecContext executes a named statement using the struct passed.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.ExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Get",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Get",
+          "sig": "func (*NamedStmt) Get(dest interface{}, arg interface{}) error",
+          "doc": "Get using this NamedStmt\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|GetContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "GetContext",
+          "sig": "func (*NamedStmt) GetContext(ctx context.Context, dest interface{}, arg interface{}) error",
+          "doc": "GetContext using this NamedStmt\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|MustExec",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "MustExec",
+          "sig": "func (*NamedStmt) MustExec(arg interface{}) sql.Result",
+          "doc": "MustExec execs a NamedStmt, panicing on error\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|MustExecContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "MustExecContext",
+          "sig": "func (*NamedStmt) MustExecContext(ctx context.Context, arg interface{}) sql.Result",
+          "doc": "MustExecContext execs a NamedStmt, panicing on error\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Params",
+          "kind": "field",
+          "recv": "NamedStmt",
+          "name": "Params",
+          "sig": "Params []string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Params"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Query",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Query",
+          "sig": "func (*NamedStmt) Query(arg interface{}) (*sql.Rows, error)",
+          "doc": "Query executes a named statement using the struct argument, returning rows.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Query"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryContext",
+          "sig": "func (*NamedStmt) QueryContext(ctx context.Context, arg interface{}) (*sql.Rows, error)",
+          "doc": "QueryContext executes a named statement using the struct argument, returning rows.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryRow",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryRow",
+          "sig": "func (*NamedStmt) QueryRow(arg interface{}) *Row",
+          "doc": "QueryRow executes a named statement against the database.  Because sqlx cannot\ncreate a *sql.Row with an error condition pre-set for binding errors, sqlx\nreturns a *sqlx.Row instead.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryRow"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryRowContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryRowContext",
+          "sig": "func (*NamedStmt) QueryRowContext(ctx context.Context, arg interface{}) *Row",
+          "doc": "QueryRowContext executes a named statement against the database.  Because sqlx cannot\ncreate a *sql.Row with an error condition pre-set for binding errors, sqlx\nreturns a *sqlx.Row instead.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryRowContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryRowx",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryRowx",
+          "sig": "func (*NamedStmt) QueryRowx(arg interface{}) *Row",
+          "doc": "QueryRowx this NamedStmt.  Because of limitations with QueryRow, this is\nan alias for QueryRow.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryRowxContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryRowxContext",
+          "sig": "func (*NamedStmt) QueryRowxContext(ctx context.Context, arg interface{}) *Row",
+          "doc": "QueryRowxContext this NamedStmt.  Because of limitations with QueryRow, this is\nan alias for QueryRow.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryString",
+          "kind": "field",
+          "recv": "NamedStmt",
+          "name": "QueryString",
+          "sig": "QueryString string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryString"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Queryx",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Queryx",
+          "sig": "func (*NamedStmt) Queryx(arg interface{}) (*Rows, error)",
+          "doc": "Queryx using this NamedStmt\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryxContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryxContext",
+          "sig": "func (*NamedStmt) QueryxContext(ctx context.Context, arg interface{}) (*Rows, error)",
+          "doc": "QueryxContext using this NamedStmt\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Select",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Select",
+          "sig": "func (*NamedStmt) Select(dest interface{}, arg interface{}) error",
+          "doc": "Select using this NamedStmt\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|SelectContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "SelectContext",
+          "sig": "func (*NamedStmt) SelectContext(ctx context.Context, dest interface{}, arg interface{}) error",
+          "doc": "SelectContext using this NamedStmt\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Stmt",
+          "kind": "field",
+          "recv": "NamedStmt",
+          "name": "Stmt",
+          "sig": "Stmt *Stmt",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx",
+            "name": "Stmt",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Stmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Unsafe",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Unsafe",
+          "sig": "func (*NamedStmt) Unsafe() *NamedStmt",
+          "doc": "Unsafe creates an unsafe version of the NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Unsafe"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|PreparerContext|PrepareContext",
+          "kind": "method",
+          "recv": "PreparerContext",
+          "name": "PrepareContext",
+          "sig": "func (PreparerContext) PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#PreparerContext.PrepareContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Preparer|Prepare",
+          "kind": "method",
+          "recv": "Preparer",
+          "name": "Prepare",
+          "sig": "func (Preparer) Prepare(query string) (*sql.Stmt, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Preparer.Prepare"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|QueryerContext|QueryContext",
+          "kind": "method",
+          "recv": "QueryerContext",
+          "name": "QueryContext",
+          "sig": "func (QueryerContext) QueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QueryerContext.QueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|QueryerContext|QueryRowxContext",
+          "kind": "method",
+          "recv": "QueryerContext",
+          "name": "QueryRowxContext",
+          "sig": "func (QueryerContext) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QueryerContext.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|QueryerContext|QueryxContext",
+          "kind": "method",
+          "recv": "QueryerContext",
+          "name": "QueryxContext",
+          "sig": "func (QueryerContext) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QueryerContext.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Queryer|Query",
+          "kind": "method",
+          "recv": "Queryer",
+          "name": "Query",
+          "sig": "func (Queryer) Query(query string, args ...interface{}) (*sql.Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Queryer.Query"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Queryer|QueryRowx",
+          "kind": "method",
+          "recv": "Queryer",
+          "name": "QueryRowx",
+          "sig": "func (Queryer) QueryRowx(query string, args ...interface{}) *Row",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Queryer.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Queryer|Queryx",
+          "kind": "method",
+          "recv": "Queryer",
+          "name": "Queryx",
+          "sig": "func (Queryer) Queryx(query string, args ...interface{}) (*Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Queryer.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|MapScan",
+          "kind": "method",
+          "recv": "Rows",
+          "name": "MapScan",
+          "sig": "func (*Rows) MapScan(dest map[string]interface{}) error",
+          "doc": "MapScan using this Rows.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.MapScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|Mapper",
+          "kind": "field",
+          "recv": "Rows",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|Rows",
+          "kind": "field",
+          "recv": "Rows",
+          "name": "Rows",
+          "sig": "*sql.Rows",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "Rows",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.Rows"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|SliceScan",
+          "kind": "method",
+          "recv": "Rows",
+          "name": "SliceScan",
+          "sig": "func (*Rows) SliceScan() ([]interface{}, error)",
+          "doc": "SliceScan using this Rows.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.SliceScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|StructScan",
+          "kind": "method",
+          "recv": "Rows",
+          "name": "StructScan",
+          "sig": "func (*Rows) StructScan(dest interface{}) error",
+          "doc": "StructScan is like sql.Rows.Scan, but scans a single Row into a single Struct.\nUse this and iterate over Rows manually when the memory load of Select() might be\nprohibitive.  *Rows.StructScan caches the reflect work of matching up column\npositions to fields to avoid that overhead per scan, which means it is not safe\nto run StructScan on the same Rows instance with different struct types.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.StructScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|ColumnTypes",
+          "kind": "method",
+          "recv": "Row",
+          "name": "ColumnTypes",
+          "sig": "func (*Row) ColumnTypes() ([]*sql.ColumnType, error)",
+          "doc": "ColumnTypes returns the underlying sql.Rows.ColumnTypes(), or the deferred error",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "ColumnType",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.ColumnTypes"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|Columns",
+          "kind": "method",
+          "recv": "Row",
+          "name": "Columns",
+          "sig": "func (*Row) Columns() ([]string, error)",
+          "doc": "Columns returns the underlying sql.Rows.Columns(), or the deferred error usually\nreturned by Row.Scan()",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.Columns"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|Err",
+          "kind": "method",
+          "recv": "Row",
+          "name": "Err",
+          "sig": "func (*Row) Err() error",
+          "doc": "Err returns the error encountered while scanning.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.Err"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|MapScan",
+          "kind": "method",
+          "recv": "Row",
+          "name": "MapScan",
+          "sig": "func (*Row) MapScan(dest map[string]interface{}) error",
+          "doc": "MapScan using this Rows.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.MapScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|Mapper",
+          "kind": "field",
+          "recv": "Row",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|Scan",
+          "kind": "method",
+          "recv": "Row",
+          "name": "Scan",
+          "sig": "func (*Row) Scan(dest ...interface{}) error",
+          "doc": "Scan is a fixed implementation of sql.Row.Scan, which does not discard the\nunderlying error from the internal rows object if it exists.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|SliceScan",
+          "kind": "method",
+          "recv": "Row",
+          "name": "SliceScan",
+          "sig": "func (*Row) SliceScan() ([]interface{}, error)",
+          "doc": "SliceScan using this Rows.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.SliceScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|StructScan",
+          "kind": "method",
+          "recv": "Row",
+          "name": "StructScan",
+          "sig": "func (*Row) StructScan(dest interface{}) error",
+          "doc": "StructScan a single Row into dest.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.StructScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Get",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "Get",
+          "sig": "func (*Stmt) Get(dest interface{}, args ...interface{}) error",
+          "doc": "Get using the prepared statement.\nAny placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|GetContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "GetContext",
+          "sig": "func (*Stmt) GetContext(ctx context.Context, dest interface{}, args ...interface{}) error",
+          "doc": "GetContext using the prepared statement.\nAny placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Mapper",
+          "kind": "field",
+          "recv": "Stmt",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|MustExec",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "MustExec",
+          "sig": "func (*Stmt) MustExec(args ...interface{}) sql.Result",
+          "doc": "MustExec (panic) using this statement.  Note that the query portion of the error\noutput will be blank, as Stmt does not expose its query.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|MustExecContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "MustExecContext",
+          "sig": "func (*Stmt) MustExecContext(ctx context.Context, args ...interface{}) sql.Result",
+          "doc": "MustExecContext (panic) using this statement.  Note that the query portion of\nthe error output will be blank, as Stmt does not expose its query.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|QueryRowx",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "QueryRowx",
+          "sig": "func (*Stmt) QueryRowx(args ...interface{}) *Row",
+          "doc": "QueryRowx using this statement.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|QueryRowxContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "QueryRowxContext",
+          "sig": "func (*Stmt) QueryRowxContext(ctx context.Context, args ...interface{}) *Row",
+          "doc": "QueryRowxContext using this statement.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Queryx",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "Queryx",
+          "sig": "func (*Stmt) Queryx(args ...interface{}) (*Rows, error)",
+          "doc": "Queryx using this statement.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|QueryxContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "QueryxContext",
+          "sig": "func (*Stmt) QueryxContext(ctx context.Context, args ...interface{}) (*Rows, error)",
+          "doc": "QueryxContext using this statement.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Select",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "Select",
+          "sig": "func (*Stmt) Select(dest interface{}, args ...interface{}) error",
+          "doc": "Select using the prepared statement.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|SelectContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "SelectContext",
+          "sig": "func (*Stmt) SelectContext(ctx context.Context, dest interface{}, args ...interface{}) error",
+          "doc": "SelectContext using the prepared statement.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Stmt",
+          "kind": "field",
+          "recv": "Stmt",
+          "name": "Stmt",
+          "sig": "*sql.Stmt",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "Stmt",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Stmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Unsafe",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "Unsafe",
+          "sig": "func (*Stmt) Unsafe() *Stmt",
+          "doc": "Unsafe returns a version of Stmt which will silently succeed to scan when\ncolumns in the SQL result have no fields in the destination struct.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Unsafe"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|BindNamed",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "BindNamed",
+          "sig": "func (*Tx) BindNamed(query string, arg interface{}) (string, []interface{}, error)",
+          "doc": "BindNamed binds a query within a transaction's bindvar type.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.BindNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|DriverName",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "DriverName",
+          "sig": "func (*Tx) DriverName() string",
+          "doc": "DriverName returns the driverName used by the DB which began this transaction.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.DriverName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Get",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Get",
+          "sig": "func (*Tx) Get(dest interface{}, query string, args ...interface{}) error",
+          "doc": "Get within a transaction.\nAny placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|GetContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "GetContext",
+          "sig": "func (*Tx) GetContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "GetContext within a transaction and context.\nAny placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Mapper",
+          "kind": "field",
+          "recv": "Tx",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|MustExec",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "MustExec",
+          "sig": "func (*Tx) MustExec(query string, args ...interface{}) sql.Result",
+          "doc": "MustExec runs MustExec within a transaction.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|MustExecContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "MustExecContext",
+          "sig": "func (*Tx) MustExecContext(ctx context.Context, query string, args ...interface{}) sql.Result",
+          "doc": "MustExecContext runs MustExecContext within a transaction.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedExec",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedExec",
+          "sig": "func (*Tx) NamedExec(query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExec a named query within a transaction.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedExecContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedExecContext",
+          "sig": "func (*Tx) NamedExecContext(ctx context.Context, query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExecContext using this Tx.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedQuery",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedQuery",
+          "sig": "func (*Tx) NamedQuery(query string, arg interface{}) (*Rows, error)",
+          "doc": "NamedQuery within a transaction.\nAny named placeholder parameters are replaced with fields from arg.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedQuery"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedStmt",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedStmt",
+          "sig": "func (*Tx) NamedStmt(stmt *NamedStmt) *NamedStmt",
+          "doc": "NamedStmt returns a version of the prepared statement which runs within a transaction.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedStmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedStmtContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedStmtContext",
+          "sig": "func (*Tx) NamedStmtContext(ctx context.Context, stmt *NamedStmt) *NamedStmt",
+          "doc": "NamedStmtContext returns a version of the prepared statement which runs\nwithin a transaction.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedStmtContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|PrepareNamed",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "PrepareNamed",
+          "sig": "func (*Tx) PrepareNamed(query string) (*NamedStmt, error)",
+          "doc": "PrepareNamed returns an sqlx.NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.PrepareNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|PrepareNamedContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "PrepareNamedContext",
+          "sig": "func (*Tx) PrepareNamedContext(ctx context.Context, query string) (*NamedStmt, error)",
+          "doc": "PrepareNamedContext returns an sqlx.NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.PrepareNamedContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Preparex",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Preparex",
+          "sig": "func (*Tx) Preparex(query string) (*Stmt, error)",
+          "doc": "Preparex  a statement within a transaction.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Preparex"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|PreparexContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "PreparexContext",
+          "sig": "func (*Tx) PreparexContext(ctx context.Context, query string) (*Stmt, error)",
+          "doc": "PreparexContext returns an sqlx.Stmt instead of a sql.Stmt.\n\nThe provided context is used for the preparation of the statement, not for\nthe execution of the statement.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.PreparexContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|QueryRowx",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "QueryRowx",
+          "sig": "func (*Tx) QueryRowx(query string, args ...interface{}) *Row",
+          "doc": "QueryRowx within a transaction.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|QueryRowxContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "QueryRowxContext",
+          "sig": "func (*Tx) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "QueryRowxContext within a transaction and context.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Queryx",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Queryx",
+          "sig": "func (*Tx) Queryx(query string, args ...interface{}) (*Rows, error)",
+          "doc": "Queryx within a transaction.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|QueryxContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "QueryxContext",
+          "sig": "func (*Tx) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "QueryxContext within a transaction and context.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Rebind",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Rebind",
+          "sig": "func (*Tx) Rebind(query string) string",
+          "doc": "Rebind a query within a transaction's bindvar type.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Rebind"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Select",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Select",
+          "sig": "func (*Tx) Select(dest interface{}, query string, args ...interface{}) error",
+          "doc": "Select within a transaction.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|SelectContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "SelectContext",
+          "sig": "func (*Tx) SelectContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "SelectContext within a transaction and context.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Stmtx",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Stmtx",
+          "sig": "func (*Tx) Stmtx(stmt interface{}) *Stmt",
+          "doc": "Stmtx returns a version of the prepared statement which runs within a transaction.  Provided\nstmt can be either *sql.Stmt or *sqlx.Stmt.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Stmtx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|StmtxContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "StmtxContext",
+          "sig": "func (*Tx) StmtxContext(ctx context.Context, stmt interface{}) *Stmt",
+          "doc": "StmtxContext returns a version of the prepared statement which runs within a\ntransaction. Provided stmt can be either *sql.Stmt or *sqlx.Stmt.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.StmtxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Tx",
+          "kind": "field",
+          "recv": "Tx",
+          "name": "Tx",
+          "sig": "*sql.Tx",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "Tx",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Tx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Unsafe",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Unsafe",
+          "sig": "func (*Tx) Unsafe() *Tx",
+          "doc": "Unsafe returns a version of Tx which will silently succeed to scan when\ncolumns in the SQL result have no fields in the destination struct.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Unsafe"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|Exec",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "Exec",
+          "sig": "func (*qStmt) Exec(query string, args ...interface{}) (sql.Result, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.Exec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|ExecContext",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "ExecContext",
+          "sig": "func (*qStmt) ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.ExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|Query",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "Query",
+          "sig": "func (*qStmt) Query(query string, args ...interface{}) (*sql.Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.Query"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|QueryContext",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "QueryContext",
+          "sig": "func (*qStmt) QueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.QueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|QueryRowx",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "QueryRowx",
+          "sig": "func (*qStmt) QueryRowx(query string, args ...interface{}) *Row",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|QueryRowxContext",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "QueryRowxContext",
+          "sig": "func (*qStmt) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|Queryx",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "Queryx",
+          "sig": "func (*qStmt) Queryx(query string, args ...interface{}) (*Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|QueryxContext",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "QueryxContext",
+          "sig": "func (*qStmt) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||AT",
+          "kind": "const",
+          "name": "AT",
+          "sig": "const AT",
+          "doc": "Bindvar types supported by Rebind, BindMap and BindStruct.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#AT"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||BindDriver",
+          "kind": "func",
+          "name": "BindDriver",
+          "sig": "func BindDriver(driverName string, bindType int)",
+          "doc": "BindDriver sets the BindType for driverName to bindType.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#BindDriver"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||BindNamed",
+          "kind": "func",
+          "name": "BindNamed",
+          "sig": "func BindNamed(bindType int, query string, arg interface{}) (string, []interface{}, error)",
+          "doc": "BindNamed binds a struct or a map to a query with named parameters.\nDEPRECATED: use sqlx.Named` instead of this, it may be removed in future.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#BindNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||BindType",
+          "kind": "func",
+          "name": "BindType",
+          "sig": "func BindType(driverName string) int",
+          "doc": "BindType returns the bindtype for a given database given a drivername.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#BindType"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||ColScanner",
+          "kind": "type",
+          "name": "ColScanner",
+          "sig": "type ColScanner interface {\n\tColumns() ([]string, error)\n\tScan(dest ...interface{}) error\n\tErr() error\n}",
+          "doc": "ColScanner is an interface used by MapScan and SliceScan",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ColScanner"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Conn",
+          "kind": "type",
+          "name": "Conn",
+          "sig": "type Conn struct {\n\t*sql.Conn\n\tdriverName\tstring\n\tunsafe\t\tbool\n\tMapper\t\t*reflectx.Mapper\n}",
+          "doc": "Conn is a wrapper around sql.Conn with extra functionality",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Connect",
+          "kind": "func",
+          "name": "Connect",
+          "sig": "func Connect(driverName, dataSourceName string) (*DB, error)",
+          "doc": "Connect to a database and verify with a ping.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Connect"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||ConnectContext",
+          "kind": "func",
+          "name": "ConnectContext",
+          "sig": "func ConnectContext(ctx context.Context, driverName, dataSourceName string) (*DB, error)",
+          "doc": "ConnectContext to a database and verify with a ping.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ConnectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||DB",
+          "kind": "type",
+          "name": "DB",
+          "sig": "type DB struct {\n\t*sql.DB\n\tdriverName\tstring\n\tunsafe\t\tbool\n\tMapper\t\t*reflectx.Mapper\n}",
+          "doc": "DB is a wrapper around sql.DB which keeps track of the driverName upon Open,\nused mostly to automatically bind named queries using the right bindvars.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||DOLLAR",
+          "kind": "const",
+          "name": "DOLLAR",
+          "sig": "const DOLLAR",
+          "doc": "Bindvar types supported by Rebind, BindMap and BindStruct.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DOLLAR"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Execer",
+          "kind": "type",
+          "name": "Execer",
+          "sig": "type Execer interface {\n\tExec(query string, args ...interface{}) (sql.Result, error)\n}",
+          "doc": "Execer is an interface used by MustExec and LoadFile",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Execer"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||ExecerContext",
+          "kind": "type",
+          "name": "ExecerContext",
+          "sig": "type ExecerContext interface {\n\tExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error)\n}",
+          "doc": "ExecerContext is an interface used by MustExecContext and LoadFileContext",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ExecerContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Ext",
+          "kind": "type",
+          "name": "Ext",
+          "sig": "type Ext interface {\n\tbinder\n\tQueryer\n\tExecer\n}",
+          "doc": "Ext is a union interface which can bind, query, and exec, used by\nNamedQuery and NamedExec.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Ext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||ExtContext",
+          "kind": "type",
+          "name": "ExtContext",
+          "sig": "type ExtContext interface {\n\tbinder\n\tQueryerContext\n\tExecerContext\n}",
+          "doc": "ExtContext is a union interface which can bind, query, and exec, with Context\nused by NamedQueryContext and NamedExecContext.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ExtContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Get",
+          "kind": "func",
+          "name": "Get",
+          "sig": "func Get(q Queryer, dest interface{}, query string, args ...interface{}) error",
+          "doc": "Get does a QueryRow using the provided Queryer, and scans the resulting row\nto dest.  If dest is scannable, the result must only have one column.  Otherwise,\nStructScan is used.  Get will return sql.ErrNoRows like row.Scan would.\nAny placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||GetContext",
+          "kind": "func",
+          "name": "GetContext",
+          "sig": "func GetContext(ctx context.Context, q QueryerContext, dest interface{}, query string, args ...interface{}) error",
+          "doc": "GetContext does a QueryRow using the provided Queryer, and scans the\nresulting row to dest.  If dest is scannable, the result must only have one\ncolumn. Otherwise, StructScan is used.  Get will return sql.ErrNoRows like\nrow.Scan would. Any placeholder parameters are replaced with supplied args.\nAn error is returned if the result set is empty.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||In",
+          "kind": "func",
+          "name": "In",
+          "sig": "func In(query string, args ...interface{}) (string, []interface{}, error)",
+          "doc": "In expands slice values in args, returning the modified query string\nand a new arg list that can be executed by a database. The `query` should\nuse the `?` bindVar.  The return value uses the `?` bindVar.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#In"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||LoadFile",
+          "kind": "func",
+          "name": "LoadFile",
+          "sig": "func LoadFile(e Execer, path string) (*sql.Result, error)",
+          "doc": "LoadFile exec's every statement in a file (as a single call to Exec).\nLoadFile may return a nil *sql.Result if errors are encountered locating or\nreading the file at path.  LoadFile reads the entire file into memory, so it\nis not suitable for loading large data dumps, but can be useful for initializing\nschemas or loading indexes.\n\nFIXME: this does not really work with multi-statement files for mattn/go-sqlite3\nor the go-mysql-driver/mysql drivers;  pq seems to be an exception here.  Detecting\nthis by requiring something with DriverName() and then attempting to split the\nqueries will be difficult to get right, and its current driver-specific behavior\nis deemed at least not complex in its incorrectness.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#LoadFile"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||LoadFileContext",
+          "kind": "func",
+          "name": "LoadFileContext",
+          "sig": "func LoadFileContext(ctx context.Context, e ExecerContext, path string) (*sql.Result, error)",
+          "doc": "LoadFileContext exec's every statement in a file (as a single call to Exec).\nLoadFileContext may return a nil *sql.Result if errors are encountered\nlocating or reading the file at path.  LoadFile reads the entire file into\nmemory, so it is not suitable for loading large data dumps, but can be useful\nfor initializing schemas or loading indexes.\n\nFIXME: this does not really work with multi-statement files for mattn/go-sqlite3\nor the go-mysql-driver/mysql drivers;  pq seems to be an exception here.  Detecting\nthis by requiring something with DriverName() and then attempting to split the\nqueries will be difficult to get right, and its current driver-specific behavior\nis deemed at least not complex in its incorrectness.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#LoadFileContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MapScan",
+          "kind": "func",
+          "name": "MapScan",
+          "sig": "func MapScan(r ColScanner, dest map[string]interface{}) error",
+          "doc": "MapScan scans a single Row into the dest map[string]interface{}.\nUse this to get results for SQL that might not be under your control\n(for instance, if you're building an interface for an SQL server that\nexecutes SQL from input).  Please do not use this as a primary interface!\nThis will modify the map sent to it in place, so reuse the same map with\ncare.  Columns which occur more than once in the result will overwrite\neach other!",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MapScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MustConnect",
+          "kind": "func",
+          "name": "MustConnect",
+          "sig": "func MustConnect(driverName, dataSourceName string) *DB",
+          "doc": "MustConnect connects to a database and panics on error.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MustConnect"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MustExec",
+          "kind": "func",
+          "name": "MustExec",
+          "sig": "func MustExec(e Execer, query string, args ...interface{}) sql.Result",
+          "doc": "MustExec execs the query using e and panics if there was an error.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MustExecContext",
+          "kind": "func",
+          "name": "MustExecContext",
+          "sig": "func MustExecContext(ctx context.Context, e ExecerContext, query string, args ...interface{}) sql.Result",
+          "doc": "MustExecContext execs the query using e and panics if there was an error.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MustOpen",
+          "kind": "func",
+          "name": "MustOpen",
+          "sig": "func MustOpen(driverName, dataSourceName string) *DB",
+          "doc": "MustOpen is the same as sql.Open, but returns an *sqlx.DB instead and panics on error.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MustOpen"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NAMED",
+          "kind": "const",
+          "name": "NAMED",
+          "sig": "const NAMED",
+          "doc": "Bindvar types supported by Rebind, BindMap and BindStruct.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NAMED"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NameMapper",
+          "kind": "var",
+          "name": "NameMapper",
+          "sig": "var NameMapper = strings.ToLower",
+          "doc": "NameMapper is used to map column names to struct field names.  By default,\nit uses strings.ToLower to lowercase struct field names.  It can be set\nto whatever you want, but it is encouraged to be set before sqlx is used\nas name-to-field mappings are cached after first use on a type.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NameMapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Named",
+          "kind": "func",
+          "name": "Named",
+          "sig": "func Named(query string, arg interface{}) (string, []interface{}, error)",
+          "doc": "Named takes a query using named parameters and an argument and\nreturns a new query with a list of args that can be executed by\na database.  The return value uses the `?` bindvar.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Named"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedExec",
+          "kind": "func",
+          "name": "NamedExec",
+          "sig": "func NamedExec(e Ext, query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExec uses BindStruct to get a query executable by the driver and\nthen runs Exec on the result.  Returns an error from the binding\nor the query execution itself.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedExecContext",
+          "kind": "func",
+          "name": "NamedExecContext",
+          "sig": "func NamedExecContext(ctx context.Context, e ExtContext, query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExecContext uses BindStruct to get a query executable by the driver and\nthen runs Exec on the result.  Returns an error from the binding\nor the query execution itself.",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedQuery",
+          "kind": "func",
+          "name": "NamedQuery",
+          "sig": "func NamedQuery(e Ext, query string, arg interface{}) (*Rows, error)",
+          "doc": "NamedQuery binds a named query and then runs Query on the result using the\nprovided Ext (sqlx.Tx, sqlx.Db).  It works with both structs and with\nmap[string]interface{} types.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedQuery"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedQueryContext",
+          "kind": "func",
+          "name": "NamedQueryContext",
+          "sig": "func NamedQueryContext(ctx context.Context, e ExtContext, query string, arg interface{}) (*Rows, error)",
+          "doc": "NamedQueryContext binds a named query and then runs Query on the result using the\nprovided Ext (sqlx.Tx, sqlx.Db).  It works with both structs and with\nmap[string]interface{} types.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedQueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedStmt",
+          "kind": "type",
+          "name": "NamedStmt",
+          "sig": "type NamedStmt struct {\n\tParams\t\t[]string\n\tQueryString\tstring\n\tStmt\t\t*Stmt\n}",
+          "doc": "NamedStmt is a prepared statement that executes named queries.  Prepare it\nhow you would execute a NamedQuery, but pass in a struct or map when executing.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NewDb",
+          "kind": "func",
+          "name": "NewDb",
+          "sig": "func NewDb(db *sql.DB, driverName string) *DB",
+          "doc": "NewDb returns a new sqlx DB wrapper for a pre-existing *sql.DB.  The\ndriverName of the original database is required for named query support.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NewDb"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Open",
+          "kind": "func",
+          "name": "Open",
+          "sig": "func Open(driverName, dataSourceName string) (*DB, error)",
+          "doc": "Open is the same as sql.Open, but returns an *sqlx.DB instead.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Open"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Preparer",
+          "kind": "type",
+          "name": "Preparer",
+          "sig": "type Preparer interface {\n\tPrepare(query string) (*sql.Stmt, error)\n}",
+          "doc": "Preparer is an interface used by Preparex.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Preparer"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||PreparerContext",
+          "kind": "type",
+          "name": "PreparerContext",
+          "sig": "type PreparerContext interface {\n\tPrepareContext(ctx context.Context, query string) (*sql.Stmt, error)\n}",
+          "doc": "PreparerContext is an interface used by PreparexContext.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#PreparerContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Preparex",
+          "kind": "func",
+          "name": "Preparex",
+          "sig": "func Preparex(p Preparer, query string) (*Stmt, error)",
+          "doc": "Preparex prepares a statement.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Preparex"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||PreparexContext",
+          "kind": "func",
+          "name": "PreparexContext",
+          "sig": "func PreparexContext(ctx context.Context, p PreparerContext, query string) (*Stmt, error)",
+          "doc": "PreparexContext prepares a statement.\n\nThe provided context is used for the preparation of the statement, not for\nthe execution of the statement.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#PreparexContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||QUESTION",
+          "kind": "const",
+          "name": "QUESTION",
+          "sig": "const QUESTION",
+          "doc": "Bindvar types supported by Rebind, BindMap and BindStruct.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QUESTION"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Queryer",
+          "kind": "type",
+          "name": "Queryer",
+          "sig": "type Queryer interface {\n\tQuery(query string, args ...interface{}) (*sql.Rows, error)\n\tQueryx(query string, args ...interface{}) (*Rows, error)\n\tQueryRowx(query string, args ...interface{}) *Row\n}",
+          "doc": "Queryer is an interface used by Get and Select",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Queryer"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||QueryerContext",
+          "kind": "type",
+          "name": "QueryerContext",
+          "sig": "type QueryerContext interface {\n\tQueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error)\n\tQueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)\n\tQueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row\n}",
+          "doc": "QueryerContext is an interface used by GetContext and SelectContext",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QueryerContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Rebind",
+          "kind": "func",
+          "name": "Rebind",
+          "sig": "func Rebind(bindType int, query string) string",
+          "doc": "Rebind a query from the default bindtype (QUESTION) to the target bindtype.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rebind"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Row",
+          "kind": "type",
+          "name": "Row",
+          "sig": "type Row struct {\n\terr\terror\n\tunsafe\tbool\n\trows\t*sql.Rows\n\tMapper\t*reflectx.Mapper\n}",
+          "doc": "Row is a reimplementation of sql.Row in order to gain access to the underlying\nsql.Rows.Columns() data, necessary for StructScan.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Rows",
+          "kind": "type",
+          "name": "Rows",
+          "sig": "type Rows struct {\n\t*sql.Rows\n\tunsafe\tbool\n\tMapper\t*reflectx.Mapper\n\t// these fields cache memory use for a rows during iteration w/ structScan\n\tstarted\tbool\n\tfields\t[][]int\n\tvalues\t[]interface{}\n}",
+          "doc": "Rows is a wrapper around sql.Rows which caches costly reflect operations\nduring a looped StructScan",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Select",
+          "kind": "func",
+          "name": "Select",
+          "sig": "func Select(q Queryer, dest interface{}, query string, args ...interface{}) error",
+          "doc": "Select executes a query using the provided Queryer, and StructScans each row\ninto dest, which must be a slice.  If the slice elements are scannable, then\nthe result set must have only one column.  Otherwise, StructScan is used.\nThe *sql.Rows are closed automatically.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||SelectContext",
+          "kind": "func",
+          "name": "SelectContext",
+          "sig": "func SelectContext(ctx context.Context, q QueryerContext, dest interface{}, query string, args ...interface{}) error",
+          "doc": "SelectContext executes a query using the provided Queryer, and StructScans\neach row into dest, which must be a slice.  If the slice elements are\nscannable, then the result set must have only one column.  Otherwise,\nStructScan is used. The *sql.Rows are closed automatically.\nAny placeholder parameters are replaced with supplied args.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||SliceScan",
+          "kind": "func",
+          "name": "SliceScan",
+          "sig": "func SliceScan(r ColScanner) ([]interface{}, error)",
+          "doc": "SliceScan a row, returning a []interface{} with values similar to MapScan.\nThis function is primarily intended for use where the number of columns\nis not known.  Because you can pass an []interface{} directly to Scan,\nit's recommended that you do that as it will not have to allocate new\nslices per row.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#SliceScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Stmt",
+          "kind": "type",
+          "name": "Stmt",
+          "sig": "type Stmt struct {\n\t*sql.Stmt\n\tunsafe\tbool\n\tMapper\t*reflectx.Mapper\n}",
+          "doc": "Stmt is an sqlx wrapper around sql.Stmt with extra functionality",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||StructScan",
+          "kind": "func",
+          "name": "StructScan",
+          "sig": "func StructScan(rows rowsi, dest interface{}) error",
+          "doc": "StructScan all rows from an sql.Rows or an sqlx.Rows into the dest slice.\nStructScan will scan in the entire rows result, so if you do not want to\nallocate structs for the entire result, use Queryx and see sqlx.Rows.StructScan.\nIf rows is sqlx.Rows, it will use its mapper, otherwise it will use the default.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#StructScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Tx",
+          "kind": "type",
+          "name": "Tx",
+          "sig": "type Tx struct {\n\t*sql.Tx\n\tdriverName\tstring\n\tunsafe\t\tbool\n\tMapper\t\t*reflectx.Mapper\n}",
+          "doc": "Tx is an sqlx wrapper around sql.Tx with extra functionality",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||UNKNOWN",
+          "kind": "const",
+          "name": "UNKNOWN",
+          "sig": "const UNKNOWN = iota",
+          "doc": "Bindvar types supported by Rebind, BindMap and BindStruct.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#UNKNOWN"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/jmoiron/sqlx/reflectx",
+      "name": "reflectx",
+      "package_doc": "Package reflectx implements extensions to the standard reflect lib suitable\nfor implementing marshalling and unmarshalling packages.  The main Mapper type\nallows for Go-compatible named attribute access, including accessing embedded\nstruct attributes and the ability to use  functions and struct tags to\ncustomize field names.",
+      "entries": [
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Children",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Children",
+          "sig": "Children []*FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Children"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Embedded",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Embedded",
+          "sig": "Embedded bool",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Embedded"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Field",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Field",
+          "sig": "Field reflect.StructField",
+          "doc": "",
+          "var_type": {
+            "pkg": "reflect",
+            "name": "StructField",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Field"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Index",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Index",
+          "sig": "Index []int",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "int",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Index"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Name",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Name",
+          "sig": "Name string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Name"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Options",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Options",
+          "sig": "Options map[string]string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Options"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Parent",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Parent",
+          "sig": "Parent *FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Parent"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Path",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Path",
+          "sig": "Path string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Path"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Zero",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Zero",
+          "sig": "Zero reflect.Value",
+          "doc": "",
+          "var_type": {
+            "pkg": "reflect",
+            "name": "Value",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Zero"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|FieldByName",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "FieldByName",
+          "sig": "func (*Mapper) FieldByName(v reflect.Value, name string) reflect.Value",
+          "doc": "FieldByName returns a field by its mapped name as a reflect.Value.\nPanics if v's Kind is not Struct or v is not Indirectable to a struct Kind.\nReturns zero Value if the name is not found.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.FieldByName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|FieldMap",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "FieldMap",
+          "sig": "func (*Mapper) FieldMap(v reflect.Value) map[string]reflect.Value",
+          "doc": "FieldMap returns the mapper's mapping of field names to reflect values.  Panics\nif v's Kind is not Struct, or v is not Indirectable to a struct kind.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.FieldMap"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|FieldsByName",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "FieldsByName",
+          "sig": "func (*Mapper) FieldsByName(v reflect.Value, names []string) []reflect.Value",
+          "doc": "FieldsByName returns a slice of values corresponding to the slice of names\nfor the value.  Panics if v's Kind is not Struct or v is not Indirectable\nto a struct Kind.  Returns zero Value for each name not found.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.FieldsByName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|TraversalsByName",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "TraversalsByName",
+          "sig": "func (*Mapper) TraversalsByName(t reflect.Type, names []string) [][]int",
+          "doc": "TraversalsByName returns a slice of int slices which represent the struct\ntraversals for each mapped name.  Panics if t is not a struct or Indirectable\nto a struct.  Returns empty int slice for each name not found.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.TraversalsByName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|TraversalsByNameFunc",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "TraversalsByNameFunc",
+          "sig": "func (*Mapper) TraversalsByNameFunc(t reflect.Type, names []string, fn func(int, []int) error) error",
+          "doc": "TraversalsByNameFunc traverses the mapped names and calls fn with the index of\neach name and the struct traversal represented by that name. Panics if t is not\na struct or Indirectable to a struct. Returns the first error returned by fn or nil.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.TraversalsByNameFunc"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|TypeMap",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "TypeMap",
+          "sig": "func (*Mapper) TypeMap(t reflect.Type) *StructMap",
+          "doc": "TypeMap returns a mapping of field strings to int slices representing\nthe traversal down the struct to reach the field.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "StructMap",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.TypeMap"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|GetByPath",
+          "kind": "method",
+          "recv": "StructMap",
+          "name": "GetByPath",
+          "sig": "func (StructMap) GetByPath(path string) *FieldInfo",
+          "doc": "GetByPath returns a *FieldInfo for a given string path.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "FieldInfo",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.GetByPath"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|GetByTraversal",
+          "kind": "method",
+          "recv": "StructMap",
+          "name": "GetByTraversal",
+          "sig": "func (StructMap) GetByTraversal(index []int) *FieldInfo",
+          "doc": "GetByTraversal returns a *FieldInfo for a given integer path.  It is\nanalogous to reflect.FieldByIndex, but using the cached traversal\nrather than re-executing the reflect machinery each time.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "FieldInfo",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.GetByTraversal"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|Index",
+          "kind": "field",
+          "recv": "StructMap",
+          "name": "Index",
+          "sig": "Index []*FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.Index"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|Names",
+          "kind": "field",
+          "recv": "StructMap",
+          "name": "Names",
+          "sig": "Names map[string]*FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.Names"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|Paths",
+          "kind": "field",
+          "recv": "StructMap",
+          "name": "Paths",
+          "sig": "Paths map[string]*FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.Paths"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|Tree",
+          "kind": "field",
+          "recv": "StructMap",
+          "name": "Tree",
+          "sig": "Tree *FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.Tree"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||Deref",
+          "kind": "func",
+          "name": "Deref",
+          "sig": "func Deref(t reflect.Type) reflect.Type",
+          "doc": "Deref is Indirect for reflect.Types",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Type",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Deref"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||FieldByIndexes",
+          "kind": "func",
+          "name": "FieldByIndexes",
+          "sig": "func FieldByIndexes(v reflect.Value, indexes []int) reflect.Value",
+          "doc": "FieldByIndexes returns a value for the field given by the struct traversal\nfor the given value.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldByIndexes"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||FieldByIndexesReadOnly",
+          "kind": "func",
+          "name": "FieldByIndexesReadOnly",
+          "sig": "func FieldByIndexesReadOnly(v reflect.Value, indexes []int) reflect.Value",
+          "doc": "FieldByIndexesReadOnly returns a value for a particular struct traversal,\nbut is not concerned with allocating nil pointers because the value is\ngoing to be used for reading and not setting.",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldByIndexesReadOnly"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||FieldInfo",
+          "kind": "type",
+          "name": "FieldInfo",
+          "sig": "type FieldInfo struct {\n\tIndex\t\t[]int\n\tPath\t\tstring\n\tField\t\treflect.StructField\n\tZero\t\treflect.Value\n\tName\t\tstring\n\tOptions\t\tmap[string]string\n\tEmbedded\tbool\n\tChildren\t[]*FieldInfo\n\tParent\t\t*FieldInfo\n}",
+          "doc": "A FieldInfo is metadata for a struct field.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||Mapper",
+          "kind": "type",
+          "name": "Mapper",
+          "sig": "type Mapper struct {\n\tcache\t\tmap[reflect.Type]*StructMap\n\ttagName\t\tstring\n\ttagMapFunc\tfunc(string) string\n\tmapFunc\t\tfunc(string) string\n\tmutex\t\tsync.Mutex\n}",
+          "doc": "Mapper is a general purpose mapper of names to struct fields.  A Mapper\nbehaves like most marshallers in the standard library, obeying a field tag\nfor name mapping but also providing a basic transform function.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||NewMapper",
+          "kind": "func",
+          "name": "NewMapper",
+          "sig": "func NewMapper(tagName string) *Mapper",
+          "doc": "NewMapper returns a new mapper using the tagName as its struct field tag.\nIf tagName is the empty string, it is ignored.",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "Mapper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#NewMapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||NewMapperFunc",
+          "kind": "func",
+          "name": "NewMapperFunc",
+          "sig": "func NewMapperFunc(tagName string, f func(string) string) *Mapper",
+          "doc": "NewMapperFunc returns a new mapper which optionally obeys a field tag and\na struct field name mapper func given by f.  Tags will take precedence, but\nfor any other field, the mapped name will be f(field.Name)",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "Mapper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#NewMapperFunc"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||NewMapperTagFunc",
+          "kind": "func",
+          "name": "NewMapperTagFunc",
+          "sig": "func NewMapperTagFunc(tagName string, mapFunc, tagMapFunc func(string) string) *Mapper",
+          "doc": "NewMapperTagFunc returns a new mapper which contains a mapper for field names\nAND a mapper for tag values.  This is useful for tags like json which can\nhave values like \"name,omitempty\".",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "Mapper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#NewMapperTagFunc"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||StructMap",
+          "kind": "type",
+          "name": "StructMap",
+          "sig": "type StructMap struct {\n\tTree\t*FieldInfo\n\tIndex\t[]*FieldInfo\n\tPaths\tmap[string]*FieldInfo\n\tNames\tmap[string]*FieldInfo\n}",
+          "doc": "A StructMap is an index of field metadata for a struct.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/jmoiron/sqlx/types",
+      "name": "types",
+      "package_doc": "Package types provides some useful types which implement the `sql.Scanner`\nand `driver.Valuer` interfaces, suitable for use as scan and value targets with\ndatabase/sql.",
+      "entries": [
+        {
+          "key": "github.com/jmoiron/sqlx/types|BitBool|Scan",
+          "kind": "method",
+          "recv": "BitBool",
+          "name": "Scan",
+          "sig": "func (*BitBool) Scan(src interface{}) error",
+          "doc": "Scan implements the sql.Scanner interface,\nand turns the bitfield incoming from MySQL into a BitBool",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#BitBool.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|BitBool|Value",
+          "kind": "method",
+          "recv": "BitBool",
+          "name": "Value",
+          "sig": "func (BitBool) Value() (driver.Value, error)",
+          "doc": "Value implements the driver.Valuer interface,\nand turns the BitBool into a bitfield (BIT(1)) for MySQL storage.",
+          "results": [
+            {
+              "pkg": "database/sql/driver",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#BitBool.Value"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|GzippedText|Scan",
+          "kind": "method",
+          "recv": "GzippedText",
+          "name": "Scan",
+          "sig": "func (*GzippedText) Scan(src interface{}) error",
+          "doc": "Scan implements the sql.Scanner interface, ungzipping the value coming off\nthe wire and storing the raw result in the GzippedText.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#GzippedText.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|GzippedText|Value",
+          "kind": "method",
+          "recv": "GzippedText",
+          "name": "Value",
+          "sig": "func (GzippedText) Value() (driver.Value, error)",
+          "doc": "Value implements the driver.Valuer interface, gzipping the raw value of\nthis GzippedText.",
+          "results": [
+            {
+              "pkg": "database/sql/driver",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#GzippedText.Value"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|MarshalJSON",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "MarshalJSON",
+          "sig": "func (JSONText) MarshalJSON() ([]byte, error)",
+          "doc": "MarshalJSON returns the *j as the JSON encoding of j.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "byte",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.MarshalJSON"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|Scan",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "Scan",
+          "sig": "func (*JSONText) Scan(src interface{}) error",
+          "doc": "Scan stores the src in *j.  No validation is done.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|String",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "String",
+          "sig": "func (JSONText) String() string",
+          "doc": "String supports pretty printing for JSONText types.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.String"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|Unmarshal",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "Unmarshal",
+          "sig": "func (*JSONText) Unmarshal(v interface{}) error",
+          "doc": "Unmarshal unmarshal's the json in j to v, as in json.Unmarshal.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.Unmarshal"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|UnmarshalJSON",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "UnmarshalJSON",
+          "sig": "func (*JSONText) UnmarshalJSON(data []byte) error",
+          "doc": "UnmarshalJSON sets *j to a copy of data",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.UnmarshalJSON"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|Value",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "Value",
+          "sig": "func (JSONText) Value() (driver.Value, error)",
+          "doc": "Value returns j as a value.  This does a validating unmarshal into another\nRawMessage.  If j is invalid json, it returns an error.",
+          "results": [
+            {
+              "pkg": "database/sql/driver",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.Value"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|NullJSONText|JSONText",
+          "kind": "field",
+          "recv": "NullJSONText",
+          "name": "JSONText",
+          "sig": "JSONText",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/types",
+            "name": "JSONText",
+            "ptr": false
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText.JSONText"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|NullJSONText|Scan",
+          "kind": "method",
+          "recv": "NullJSONText",
+          "name": "Scan",
+          "sig": "func (*NullJSONText) Scan(value interface{}) error",
+          "doc": "Scan implements the Scanner interface.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|NullJSONText|Valid",
+          "kind": "field",
+          "recv": "NullJSONText",
+          "name": "Valid",
+          "sig": "Valid bool",
+          "doc": "Valid is true if JSONText is not NULL",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText.Valid"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|NullJSONText|Value",
+          "kind": "method",
+          "recv": "NullJSONText",
+          "name": "Value",
+          "sig": "func (NullJSONText) Value() (driver.Value, error)",
+          "doc": "Value implements the driver Valuer interface.",
+          "results": [
+            {
+              "pkg": "database/sql/driver",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText.Value"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types||BitBool",
+          "kind": "type",
+          "name": "BitBool",
+          "sig": "type BitBool bool",
+          "doc": "BitBool is an implementation of a bool for the MySQL type BIT(1).\nThis type allows you to avoid wasting an entire byte for MySQL's boolean type TINYINT.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#BitBool"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types||GzippedText",
+          "kind": "type",
+          "name": "GzippedText",
+          "sig": "type GzippedText []byte",
+          "doc": "GzippedText is a []byte which transparently gzips data being submitted to\na database and ungzips data being Scanned from a database.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#GzippedText"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types||JSONText",
+          "kind": "type",
+          "name": "JSONText",
+          "sig": "type JSONText json.RawMessage",
+          "doc": "JSONText is a json.RawMessage, which is a []byte underneath.\nValue() validates the json format in the source, and returns an error if\nthe json is not valid.  Scan does no validation.  JSONText additionally\nimplements `Unmarshal`, which unmarshals the json within to an interface{}",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types||NullJSONText",
+          "kind": "type",
+          "name": "NullJSONText",
+          "sig": "type NullJSONText struct {\n\tJSONText\n\tValid\tbool\t// Valid is true if JSONText is not NULL\n}",
+          "doc": "NullJSONText represents a JSONText that may be null.\nNullJSONText implements the scanner interface so\nit can be used as a scan destination, similar to NullString.",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText"
+        }
+      ]
+    }
+  ]
+}
