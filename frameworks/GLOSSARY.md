@@ -429,6 +429,48 @@ Use the terms in the official `goravel/docs` `zh_CN` guide:
 | RESP | RESP |
 | server | 服务端 |
 
+## MongoDB Go driver v2
+
+| English | Chinese |
+| --- | --- |
+| client | 客户端 |
+| database | 数据库 |
+| collection | 集合 |
+| document | 文档 |
+| BSON | BSON |
+| filter | 过滤器 |
+| update | 更新 |
+| pipeline | 管道 |
+| aggregation | 聚合 |
+| cursor | 游标 |
+| batch | 批处理 |
+| session | 会话 |
+| transaction | 事务 |
+| change stream | 变更流 |
+| watch | 监视 |
+| index | 索引 |
+| bulk write | 批量写入 |
+| find | 查找 |
+| count | 计数 |
+| distinct | 去重 |
+| option / options | 选项 |
+| decimal128 | Decimal128 |
+| ObjectID | ObjectID |
+| timestamp | 时间戳 |
+| write concern | 写关注 |
+| read concern | 读关注 |
+| read preference | 读偏好 |
+| replica set | 副本集 |
+| sharded cluster | 分片集群 |
+| GridFS | GridFS |
+| bucket | 桶 |
+| compression | 压缩 |
+| server | 服务端 |
+| deployment | 部署 |
+| command | 命令 |
+| namespace | 命名空间 |
+| connection pool | 连接池 |
+
 ## General
 
 - Keep `Deprecated:` as `已弃用：`.
