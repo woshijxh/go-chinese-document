@@ -264,6 +264,35 @@ Use the terms in the official `goravel/docs` `zh_CN` guide:
 | method not allowed | 方法不允许 |
 | route matching | 路由匹配 |
 
+## Fiber
+
+| English | Chinese |
+| --- | --- |
+| app | 应用 |
+| router | 路由器 |
+| route | 路由 |
+| handler | 处理器 |
+| middleware | 中间件 |
+| context | 上下文 |
+| group | 分组 |
+| static files | 静态文件 |
+| template | 模板 |
+| view engine | 视图引擎 |
+| cookie | Cookie |
+| session | 会话 |
+| flash message | 闪存消息 |
+| websocket | WebSocket |
+| server-sent events | 服务器发送事件 |
+| caching | 缓存 |
+| rate limiter | 速率限制器 |
+| request ID | 请求 ID |
+| compress | 压缩 |
+| cors | CORS |
+| csrf | CSRF |
+| key | 键 |
+| value | 值 |
+| mount | 挂载 |
+
 ## General
 
 - Keep `Deprecated:` as `已弃用：`.
