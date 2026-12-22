@@ -293,6 +293,31 @@ Use the terms in the official `goravel/docs` `zh_CN` guide:
 | value | 值 |
 | mount | 挂载 |
 
+## Hertz
+
+| English | Chinese |
+| --- | --- |
+| engine | 引擎 |
+| router | 路由器 |
+| route | 路由 |
+| handler | 处理器 |
+| middleware | 中间件 |
+| context | 上下文 |
+| group | 分组 |
+| binder / bind | 绑定器 / 绑定 |
+| request | 请求 |
+| response | 响应 |
+| parameter | 参数 |
+| static files | 静态文件 |
+| template | 模板 |
+| render | 渲染 |
+| redirect | 重定向 |
+| streaming | 流式传输 |
+| client | 客户端 |
+| protocol | 协议 |
+| server | 服务端 |
+| error handling | 错误处理 |
+
 ## General
 
 - Keep `Deprecated:` as `已弃用：`.
