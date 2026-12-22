@@ -96,7 +96,11 @@ fn parse_spec(tokens: &[Token<'_>], i: usize) -> Option<(Import, usize)> {
         return None;
     }
     let path = unquote(token.text)?;
-    let alias = alias.unwrap_or_else(|| default_alias(&path));
+    let alias = alias.unwrap_or_else(|| {
+        crate::data::package_name(&path)
+            .map(str::to_string)
+            .unwrap_or_else(|| default_alias(&path))
+    });
     Some((Import { alias, path }, j + 1))
 }
 

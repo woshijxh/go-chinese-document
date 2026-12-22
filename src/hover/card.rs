@@ -30,7 +30,12 @@ pub fn render(entry: &Entry) -> String {
         entry.pkg
     );
     let footer = if entry.pkg.contains('.') {
-        format!("[完整文档]({}) · 机器翻译（框架源码 MIT）", entry.url)
+        let license = if entry.license.is_empty() {
+            "开源许可见 NOTICE".to_string()
+        } else {
+            format!("框架源码 {}", entry.license)
+        };
+        format!("[完整文档]({}) · 机器翻译（{license}）", entry.url)
     } else {
         format!(
             "[完整文档]({}) · 开源来源：[SMILEWYH/go-docs-zh](https://github.com/SMILEWYH/go-docs-zh)（BSD-3） · [本页译文]({translation})",
@@ -161,7 +166,38 @@ mod tests {
         let entry = find("github.com/gin-gonic/gin", "", "Default").expect("missing gin.Default");
         let md = render(entry);
         assert!(md.contains("### 中文文档 · 第三方包 · github.com/gin-gonic/gin · 函数"), "card:\n{md}");
-        assert!(md.contains("机器翻译"), "card:\n{md}");
+        assert!(md.contains("机器翻译（框架源码 MIT）"), "card:\n{md}");
+    }
+
+    fn third_party_entry(license: &'static str) -> Entry {
+        Entry {
+            key: "example.com/fw||New",
+            kind: Kind::Func,
+            sig: "func New()",
+            doc: "创建应用。",
+            pkg: "example.com/fw",
+            recv: "",
+            name: "New",
+            results: &[],
+            var_type: None,
+            container: crate::data::Container::None,
+            url: "https://pkg.go.dev/example.com/fw#New",
+            license,
+        }
+    }
+
+    #[test]
+    fn renders_the_library_license_in_the_footer() {
+        let md = render(&third_party_entry("Apache-2.0"));
+        assert!(md.contains("机器翻译（框架源码 Apache-2.0）"), "card:\n{md}");
+        let md = render(&third_party_entry("BSD-2-Clause"));
+        assert!(md.contains("机器翻译（框架源码 BSD-2-Clause）"), "card:\n{md}");
+    }
+
+    #[test]
+    fn falls_back_to_notice_when_license_is_missing() {
+        let md = render(&third_party_entry(""));
+        assert!(md.contains("机器翻译（开源许可见 NOTICE）"), "card:\n{md}");
     }
 
     #[test]
@@ -178,6 +214,7 @@ mod tests {
             var_type: None,
             container: crate::data::Container::None,
             url: "https://pkg.go.dev/x#Y",
+            license: "",
         };
         let md = render(&entry);
         assert_eq!(md.matches("```").count() % 2, 0, "card:\n{md}");
@@ -207,6 +244,7 @@ mod tests {
             var_type: None,
             container: crate::data::Container::None,
             url: "https://pkg.go.dev/x#Y",
+            license: "",
         };
         let md = render(&entry);
         assert!(md.len() <= 16 * 1024, "card is {} bytes", md.len());
