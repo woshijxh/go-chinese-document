@@ -391,6 +391,44 @@ Use the terms in the official `goravel/docs` `zh_CN` guide:
 | parameter | 参数 |
 | error handling | 错误处理 |
 
+## go-redis
+
+| English | Chinese |
+| --- | --- |
+| client | 客户端 |
+| command | 命令 |
+| pipeline / pipelining | 管道 / 管道化 |
+| transaction | 事务 |
+| script | 脚本 |
+| pub/sub | 发布/订阅 |
+| subscriber | 订阅者 |
+| message | 消息 |
+| channel | 通道 |
+| stream | 流 |
+| consumer | 消费者 |
+| consumer group | 消费者组 |
+| key | 键 |
+| value | 值 |
+| expiration / TTL | 过期时间 / TTL |
+| cluster | 集群 |
+| sentinel | 哨兵 |
+| ring | 环形客户端 |
+| hash | 哈希 |
+| sorted set | 有序集合 |
+| list | 列表 |
+| set | 集合 |
+| bitmap | 位图 |
+| hyperloglog | HyperLogLog |
+| geospatial | 地理空间 |
+| scan | 扫描 |
+| watch | 监视 |
+| connection pool | 连接池 |
+| hook | 钩子 |
+| dialer | 拨号器 |
+| protocol | 协议 |
+| RESP | RESP |
+| server | 服务端 |
+
 ## General
 
 - Keep `Deprecated:` as `已弃用：`.
