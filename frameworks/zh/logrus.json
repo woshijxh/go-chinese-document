@@ -1,0 +1,3538 @@
+{
+  "module": "github.com/sirupsen/logrus",
+  "version": "v1.10.2",
+  "license": "MIT",
+  "source": "https://github.com/sirupsen/logrus",
+  "packages": [
+    {
+      "pkg": "github.com/sirupsen/logrus",
+      "name": "logrus",
+      "package_doc": "Package logrus 是一个用于 Go 的结构化日志记录器，API 与标准库 logger 完全兼容。\n\n使用 Logrus 最简单的方式就是直接使用包级导出的日志记录器：\n\n\tpackage main\n\n\timport (\n\t\tlog \"github.com/sirupsen/logrus\"\n\t)\n\n\tfunc main() {\n\t\tlog.WithFields(log.Fields{\n\t\t\t\"animal\": \"walrus\",\n\t\t\t\"number\": 1,\n\t\t\t\"size\":   10,\n\t\t}).Info(\"A walrus appears\")\n\t}\n\n输出：\n\n\ttime=\"2015-09-07T08:48:33Z\" level=info msg=\"A walrus appears\" animal=walrus number=1 size=10\n\n完整指南请访问 https://github.com/sirupsen/logrus",
+      "entries": [
+        {
+          "key": "github.com/sirupsen/logrus|BufferPool|Get",
+          "kind": "method",
+          "recv": "BufferPool",
+          "name": "Get",
+          "sig": "func (BufferPool) Get() *bytes.Buffer",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "bytes",
+              "name": "Buffer",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#BufferPool.Get"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|BufferPool|Put",
+          "kind": "method",
+          "recv": "BufferPool",
+          "name": "Put",
+          "sig": "func (BufferPool) Put(*bytes.Buffer)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#BufferPool.Put"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|DebugLogger|Debug",
+          "kind": "method",
+          "recv": "DebugLogger",
+          "name": "Debug",
+          "sig": "func (DebugLogger) Debug(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#DebugLogger.Debug"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|DebugLogger|Debugf",
+          "kind": "method",
+          "recv": "DebugLogger",
+          "name": "Debugf",
+          "sig": "func (DebugLogger) Debugf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#DebugLogger.Debugf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|DebugLogger|Debugln",
+          "kind": "method",
+          "recv": "DebugLogger",
+          "name": "Debugln",
+          "sig": "func (DebugLogger) Debugln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#DebugLogger.Debugln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Buffer",
+          "kind": "field",
+          "recv": "Entry",
+          "name": "Buffer",
+          "sig": "Buffer *bytes.Buffer",
+          "doc": "Buffer 是提供给格式化器的可复用缓冲区。在正常日志路径中会在格式化之前设置；\n当它为 nil 时，格式化器会自行分配。",
+          "var_type": {
+            "pkg": "bytes",
+            "name": "Buffer",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Buffer"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Bytes",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Bytes",
+          "sig": "func (*Entry) Bytes() ([]byte, error)",
+          "doc": "Bytes 返回该条目经过格式化器处理后的字节表示。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "byte",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Bytes"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Caller",
+          "kind": "field",
+          "recv": "Entry",
+          "name": "Caller",
+          "sig": "Caller *runtime.Frame",
+          "doc": "Caller 包含调用方法的信息。\n\n当启用 [Logger.ReportCaller] 时，如果 Caller 为 nil，会在日志记录时\n自动填充。钩子和格式化器可以检查 Caller。\n\n应用通常不应修改 Caller，除非有意提供自定义的调用者信息。",
+          "var_type": {
+            "pkg": "runtime",
+            "name": "Frame",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Caller"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Context",
+          "kind": "field",
+          "recv": "Entry",
+          "name": "Context",
+          "sig": "Context context.Context",
+          "doc": "Context 携带用户提供的上下文，供钩子和格式化器使用。",
+          "var_type": {
+            "pkg": "context",
+            "name": "Context",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Context"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Data",
+          "kind": "field",
+          "recv": "Entry",
+          "name": "Data",
+          "sig": "Data Fields",
+          "doc": "Data 包含附加到该条目的所有用户自定义字段。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Fields",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Data"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Debug",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Debug",
+          "sig": "func (*Entry) Debug(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Debug"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Debugf",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Debugf",
+          "sig": "func (*Entry) Debugf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Debugf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Debugln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Debugln",
+          "sig": "func (*Entry) Debugln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Debugln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Dup",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Dup",
+          "sig": "func (*Entry) Dup() *Entry",
+          "doc": "Dup 创建该条目的副本以便进一步修改。\n\nData 会被克隆以避免修改原始条目。其他字段\n（Logger、Time、Context 等）按值复制。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Dup"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Error",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Error",
+          "sig": "func (*Entry) Error(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Error"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Errorf",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Errorf",
+          "sig": "func (*Entry) Errorf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Errorf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Errorln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Errorln",
+          "sig": "func (*Entry) Errorln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Errorln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Fatal",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Fatal",
+          "sig": "func (*Entry) Fatal(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Fatal"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Fatalf",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Fatalf",
+          "sig": "func (*Entry) Fatalf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Fatalf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Fatalln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Fatalln",
+          "sig": "func (*Entry) Fatalln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Fatalln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|HasCaller",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "HasCaller",
+          "sig": "func (Entry) HasCaller() bool",
+          "doc": "HasCaller 报告该 Entry 是否包含调用者信息。\n\nCaller 可以被显式设置，也可以在启用\n[Logger.ReportCaller] 时于日志记录时自动填充。\n\n已弃用：请改用 [Entry.Caller] != nil。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.HasCaller"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Info",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Info",
+          "sig": "func (*Entry) Info(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Info"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Infof",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Infof",
+          "sig": "func (*Entry) Infof(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Infof"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Infoln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Infoln",
+          "sig": "func (*Entry) Infoln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Infoln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Level",
+          "kind": "field",
+          "recv": "Entry",
+          "name": "Level",
+          "sig": "Level Level",
+          "doc": "Level 是该日志条目的严重级别。它在条目被触发时设置，\n反映该次日志调用所使用的级别。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Level",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Level"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Log",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Log",
+          "sig": "func (*Entry) Log(level Level, args ...any)",
+          "doc": "Log 以指定级别记录一条消息。\n\n对 [PanicLevel] 或 [FatalLevel] 使用 Log 有意不触发 panic 或退出。\nLog 仅将该级别视为日志严重程度；\n如需这些副作用，请使用 [Entry.Panic] 或 [Entry.Fatal]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Log"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Logf",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Logf",
+          "sig": "func (*Entry) Logf(level Level, format string, args ...any)",
+          "doc": "Logf 以指定级别记录一条格式化消息。\n\n对 [PanicLevel] 或 [FatalLevel] 使用 Logf 有意不触发 panic 或退出。\nLogf 仅将该级别视为日志严重程度；\n如需这些副作用，请使用 [Entry.Panicf] 或 [Entry.Fatalf]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Logf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Logger",
+          "kind": "field",
+          "recv": "Entry",
+          "name": "Logger",
+          "sig": "Logger *Logger",
+          "doc": "Logger 是拥有该条目的日志记录器，负责格式化、钩子和输出。\n它不能为 nil。没有 Logger 的 Entry 是无效的，\n在记录日志时会 panic。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Logger",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Logger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Logln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Logln",
+          "sig": "func (*Entry) Logln(level Level, args ...any)",
+          "doc": "Logln 以指定级别记录一条消息，使用 Println 风格的间距。\n\n对 [PanicLevel] 或 [FatalLevel] 使用 Logln 有意不触发 panic 或退出。\nLogln 仅将该级别视为日志严重程度；\n如需这些副作用，请使用 [Entry.Panicln] 或 [Entry.Fatalln]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Logln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Message",
+          "kind": "field",
+          "recv": "Entry",
+          "name": "Message",
+          "sig": "Message string",
+          "doc": "Message 是传递给某个日志方法\n（Trace、Debug、Info、Warn、Error、Fatal 或 Panic）的日志消息。\n它在条目被记录时设置。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Message"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Panic",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Panic",
+          "sig": "func (*Entry) Panic(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Panic"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Panicf",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Panicf",
+          "sig": "func (*Entry) Panicf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Panicf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Panicln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Panicln",
+          "sig": "func (*Entry) Panicln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Panicln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Print",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Print",
+          "sig": "func (*Entry) Print(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Print"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Printf",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Printf",
+          "sig": "func (*Entry) Printf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Printf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Println",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Println",
+          "sig": "func (*Entry) Println(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Println"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|String",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "String",
+          "sig": "func (*Entry) String() (string, error)",
+          "doc": "String 返回来自读取器并最终由格式化器输出的字符串表示。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.String"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Time",
+          "kind": "field",
+          "recv": "Entry",
+          "name": "Time",
+          "sig": "Time time.Time",
+          "doc": "Time 是日志事件的时间戳。如果在记录条目时为零值，\n则默认为当前时间。",
+          "var_type": {
+            "pkg": "time",
+            "name": "Time",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Time"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Trace",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Trace",
+          "sig": "func (*Entry) Trace(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Trace"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Tracef",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Tracef",
+          "sig": "func (*Entry) Tracef(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Tracef"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Traceln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Traceln",
+          "sig": "func (*Entry) Traceln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Traceln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Warn",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Warn",
+          "sig": "func (*Entry) Warn(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Warn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Warnf",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Warnf",
+          "sig": "func (*Entry) Warnf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Warnf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Warning",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Warning",
+          "sig": "func (*Entry) Warning(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Warning"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Warningf",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Warningf",
+          "sig": "func (*Entry) Warningf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Warningf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Warningln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Warningln",
+          "sig": "func (*Entry) Warningln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Warningln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Warnln",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Warnln",
+          "sig": "func (*Entry) Warnln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Warnln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|WithContext",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "WithContext",
+          "sig": "func (*Entry) WithContext(ctx context.Context) *Entry",
+          "doc": "WithContext 向 Entry 添加上下文。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.WithContext"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|WithError",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "WithError",
+          "sig": "func (*Entry) WithError(err error) *Entry",
+          "doc": "WithError 将一个 error 作为单个字段（使用 [ErrorKey] 中定义的键）\n添加到 Entry。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.WithError"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|WithField",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "WithField",
+          "sig": "func (*Entry) WithField(key string, value any) *Entry",
+          "doc": "WithField 向 Entry 添加单个字段。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.WithField"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|WithFields",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "WithFields",
+          "sig": "func (*Entry) WithFields(fields Fields) *Entry",
+          "doc": "WithFields 向 Entry 添加一个字段映射。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.WithFields"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|WithTime",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "WithTime",
+          "sig": "func (*Entry) WithTime(t time.Time) *Entry",
+          "doc": "WithTime 覆盖 Entry 的时间。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.WithTime"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|Writer",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "Writer",
+          "sig": "func (*Entry) Writer() *io.PipeWriter",
+          "doc": "Writer 返回一个 io.Writer，它以 info 日志级别向日志记录器写入。",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "PipeWriter",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.Writer"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Entry|WriterLevel",
+          "kind": "method",
+          "recv": "Entry",
+          "name": "WriterLevel",
+          "sig": "func (*Entry) WriterLevel(level Level) *io.PipeWriter",
+          "doc": "WriterLevel 返回一个 io.Writer，它以给定的日志级别向日志记录器写入。",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "PipeWriter",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry.WriterLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|ErrorLogger|Error",
+          "kind": "method",
+          "recv": "ErrorLogger",
+          "name": "Error",
+          "sig": "func (ErrorLogger) Error(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#ErrorLogger.Error"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|ErrorLogger|Errorf",
+          "kind": "method",
+          "recv": "ErrorLogger",
+          "name": "Errorf",
+          "sig": "func (ErrorLogger) Errorf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#ErrorLogger.Errorf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|ErrorLogger|Errorln",
+          "kind": "method",
+          "recv": "ErrorLogger",
+          "name": "Errorln",
+          "sig": "func (ErrorLogger) Errorln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#ErrorLogger.Errorln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|FieldLogger|Warning",
+          "kind": "method",
+          "recv": "FieldLogger",
+          "name": "Warning",
+          "sig": "func (FieldLogger) Warning(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldLogger.Warning"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|FieldLogger|Warningf",
+          "kind": "method",
+          "recv": "FieldLogger",
+          "name": "Warningf",
+          "sig": "func (FieldLogger) Warningf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldLogger.Warningf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|FieldLogger|Warningln",
+          "kind": "method",
+          "recv": "FieldLogger",
+          "name": "Warningln",
+          "sig": "func (FieldLogger) Warningln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldLogger.Warningln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|FieldLogger|WithError",
+          "kind": "method",
+          "recv": "FieldLogger",
+          "name": "WithError",
+          "sig": "func (FieldLogger) WithError(err error) *Entry",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldLogger.WithError"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|FieldLogger|WithField",
+          "kind": "method",
+          "recv": "FieldLogger",
+          "name": "WithField",
+          "sig": "func (FieldLogger) WithField(key string, value any) *Entry",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldLogger.WithField"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|FieldLogger|WithFields",
+          "kind": "method",
+          "recv": "FieldLogger",
+          "name": "WithFields",
+          "sig": "func (FieldLogger) WithFields(fields Fields) *Entry",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldLogger.WithFields"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Formatter|Format",
+          "kind": "method",
+          "recv": "Formatter",
+          "name": "Format",
+          "sig": "func (Formatter) Format(*Entry) ([]byte, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "byte",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Formatter.Format"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Hook|Fire",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Fire",
+          "sig": "func (Hook) Fire(*Entry) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Hook.Fire"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Hook|Levels",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Levels",
+          "sig": "func (Hook) Levels() []Level",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Hook.Levels"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|InfoLogger|Info",
+          "kind": "method",
+          "recv": "InfoLogger",
+          "name": "Info",
+          "sig": "func (InfoLogger) Info(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#InfoLogger.Info"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|InfoLogger|Infof",
+          "kind": "method",
+          "recv": "InfoLogger",
+          "name": "Infof",
+          "sig": "func (InfoLogger) Infof(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#InfoLogger.Infof"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|InfoLogger|Infoln",
+          "kind": "method",
+          "recv": "InfoLogger",
+          "name": "Infoln",
+          "sig": "func (InfoLogger) Infoln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#InfoLogger.Infoln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|JSONFormatter|CallerPrettyfier",
+          "kind": "field",
+          "recv": "JSONFormatter",
+          "name": "CallerPrettyfier",
+          "sig": "CallerPrettyfier func(*runtime.Frame) (function string, file string)",
+          "doc": "CallerPrettyfier 可由用户设置，用于在启用 ReportCaller 时修改\njson 数据中 function 和 file 键的内容。\n如果任一返回值为空字符串，\n对应的键将从 json 字段中移除。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter.CallerPrettyfier"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|JSONFormatter|DataKey",
+          "kind": "field",
+          "recv": "JSONFormatter",
+          "name": "DataKey",
+          "sig": "DataKey string",
+          "doc": "DataKey 允许用户将所有日志条目参数放入给定键下的嵌套字典中。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter.DataKey"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|JSONFormatter|DisableHTMLEscape",
+          "kind": "field",
+          "recv": "JSONFormatter",
+          "name": "DisableHTMLEscape",
+          "sig": "DisableHTMLEscape bool",
+          "doc": "DisableHTMLEscape 允许禁用输出中的 HTML 转义。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter.DisableHTMLEscape"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|JSONFormatter|DisableTimestamp",
+          "kind": "field",
+          "recv": "JSONFormatter",
+          "name": "DisableTimestamp",
+          "sig": "DisableTimestamp bool",
+          "doc": "DisableTimestamp 允许禁用输出中的自动时间戳。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter.DisableTimestamp"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|JSONFormatter|FieldMap",
+          "kind": "field",
+          "recv": "JSONFormatter",
+          "name": "FieldMap",
+          "sig": "FieldMap FieldMap",
+          "doc": "FieldMap 允许用户自定义默认字段的键名。\n例如：\nformatter := &JSONFormatter{\n  \tFieldMap: FieldMap{\n\t\t FieldKeyTime:  \"@timestamp\",\n\t\t FieldKeyLevel: \"@level\",\n\t\t FieldKeyMsg:   \"@message\",\n\t\t FieldKeyFunc:  \"@caller\",\n   },\n}",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "FieldMap",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter.FieldMap"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|JSONFormatter|Format",
+          "kind": "method",
+          "recv": "JSONFormatter",
+          "name": "Format",
+          "sig": "func (*JSONFormatter) Format(entry *Entry) ([]byte, error)",
+          "doc": "Format 渲染单个日志条目",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "byte",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter.Format"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|JSONFormatter|PrettyPrint",
+          "kind": "field",
+          "recv": "JSONFormatter",
+          "name": "PrettyPrint",
+          "sig": "PrettyPrint bool",
+          "doc": "PrettyPrint 将为所有 json 日志缩进",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter.PrettyPrint"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|JSONFormatter|TimestampFormat",
+          "kind": "field",
+          "recv": "JSONFormatter",
+          "name": "TimestampFormat",
+          "sig": "TimestampFormat string",
+          "doc": "TimestampFormat 设置用于序列化时间戳的格式。\n所用格式与标准库中的 time.Format 或 time.Parse 相同。\n标准库已经提供了一组预定义格式。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter.TimestampFormat"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|LevelHooks|Add",
+          "kind": "method",
+          "recv": "LevelHooks",
+          "name": "Add",
+          "sig": "func (LevelHooks) Add(hook Hook)",
+          "doc": "向日志记录器实例添加一个钩子。调用方式为\n`log.Hooks.Add(new(MyHook))`，其中 `MyHook` 实现 `Hook` 接口。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#LevelHooks.Add"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|LevelHooks|Fire",
+          "kind": "method",
+          "recv": "LevelHooks",
+          "name": "Fire",
+          "sig": "func (LevelHooks) Fire(level Level, entry *Entry) error",
+          "doc": "为传入的级别触发所有钩子。由 `entry.log` 调用，\n用于为日志条目触发合适的钩子。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#LevelHooks.Fire"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Level|MarshalText",
+          "kind": "method",
+          "recv": "Level",
+          "name": "MarshalText",
+          "sig": "func (Level) MarshalText() ([]byte, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "byte",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Level.MarshalText"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Level|String",
+          "kind": "method",
+          "recv": "Level",
+          "name": "String",
+          "sig": "func (Level) String() string",
+          "doc": "将 Level 转换为字符串。例如 [PanicLevel] 变为 \"panic\"。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Level.String"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Level|UnmarshalText",
+          "kind": "method",
+          "recv": "Level",
+          "name": "UnmarshalText",
+          "sig": "func (*Level) UnmarshalText(text []byte) error",
+          "doc": "UnmarshalText 实现 encoding.TextUnmarshaler。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Level.UnmarshalText"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|AddHook",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "AddHook",
+          "sig": "func (*Logger) AddHook(hook Hook)",
+          "doc": "AddHook 向日志记录器的钩子列表添加一个钩子。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.AddHook"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|BufferPool",
+          "kind": "field",
+          "recv": "Logger",
+          "name": "BufferPool",
+          "sig": "BufferPool BufferPool",
+          "doc": "用于格式化日志的缓冲区池。如果为 nil，将使用默认的全局\n缓冲区池。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "BufferPool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.BufferPool"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Debug",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Debug",
+          "sig": "func (*Logger) Debug(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Debug"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|DebugFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "DebugFn",
+          "sig": "func (*Logger) DebugFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.DebugFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Debugf",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Debugf",
+          "sig": "func (*Logger) Debugf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Debugf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Debugln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Debugln",
+          "sig": "func (*Logger) Debugln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Debugln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Error",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Error",
+          "sig": "func (*Logger) Error(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Error"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|ErrorFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "ErrorFn",
+          "sig": "func (*Logger) ErrorFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.ErrorFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Errorf",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Errorf",
+          "sig": "func (*Logger) Errorf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Errorf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Errorln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Errorln",
+          "sig": "func (*Logger) Errorln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Errorln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Exit",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Exit",
+          "sig": "func (*Logger) Exit(code int)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Exit"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|ExitFunc",
+          "kind": "field",
+          "recv": "Logger",
+          "name": "ExitFunc",
+          "sig": "ExitFunc func(int)",
+          "doc": "用于退出应用的函数，默认为 `os.Exit()`",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.ExitFunc"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Fatal",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Fatal",
+          "sig": "func (*Logger) Fatal(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Fatal"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|FatalFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "FatalFn",
+          "sig": "func (*Logger) FatalFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.FatalFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Fatalf",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Fatalf",
+          "sig": "func (*Logger) Fatalf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Fatalf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Fatalln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Fatalln",
+          "sig": "func (*Logger) Fatalln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Fatalln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Formatter",
+          "kind": "field",
+          "recv": "Logger",
+          "name": "Formatter",
+          "sig": "Formatter Formatter",
+          "doc": "所有日志条目在输出到 Out 之前都会经过格式化器。包含的格式化器有\n`TextFormatter` 和 `JSONFormatter`，其中 TextFormatter 是默认值。\n在开发环境中（当附着 TTY 时）它会带颜色记录日志，而写入文件时则不会。\n你可以轻松实现自己的格式化器，只需实现 `Formatter` 接口，\n示例见 `README` 或内置格式化器。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Formatter",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Formatter"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|GetLevel",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "GetLevel",
+          "sig": "func (*Logger) GetLevel() Level",
+          "doc": "GetLevel 返回日志记录器的级别。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.GetLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Hooks",
+          "kind": "field",
+          "recv": "Logger",
+          "name": "Hooks",
+          "sig": "Hooks LevelHooks",
+          "doc": "日志记录器实例的钩子。这些钩子允许根据日志级别和日志条目触发事件。\n例如，将错误发送到错误跟踪服务、记录到 StatsD，\n或在致命错误时转储核心。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "LevelHooks",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Hooks"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Info",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Info",
+          "sig": "func (*Logger) Info(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Info"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|InfoFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "InfoFn",
+          "sig": "func (*Logger) InfoFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.InfoFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Infof",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Infof",
+          "sig": "func (*Logger) Infof(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Infof"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Infoln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Infoln",
+          "sig": "func (*Logger) Infoln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Infoln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|IsLevelEnabled",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "IsLevelEnabled",
+          "sig": "func (*Logger) IsLevelEnabled(level Level) bool",
+          "doc": "IsLevelEnabled 检查给定级别的日志记录是否已启用。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.IsLevelEnabled"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Level",
+          "kind": "field",
+          "recv": "Logger",
+          "name": "Level",
+          "sig": "Level Level",
+          "doc": "日志记录器应记录的日志级别。通常为（也是默认的）\n`logrus.Info`，这允许记录 Info()、Warn()、Error() 和 Fatal()。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Level",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Level"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Log",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Log",
+          "sig": "func (*Logger) Log(level Level, args ...any)",
+          "doc": "Log 以指定级别记录一条消息。\n\n对 [PanicLevel] 或 [FatalLevel] 使用 Log 有意不触发 panic 或退出。\nLog 仅将该级别视为日志严重程度；\n如需这些副作用，请使用 [Logger.Panic] 或 [Logger.Fatal]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Log"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|LogFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "LogFn",
+          "sig": "func (*Logger) LogFn(level Level, fn LogFunction)",
+          "doc": "LogFn 以指定级别记录一条由 fn 返回的消息。\n\n对 [PanicLevel] 或 [FatalLevel] 使用 LogFn 有意不触发 panic 或退出。\nLogFn 仅将该级别视为日志严重程度；\n如需这些副作用，请使用 [Logger.PanicFn] 或 [Logger.FatalFn]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.LogFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Logf",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Logf",
+          "sig": "func (*Logger) Logf(level Level, format string, args ...any)",
+          "doc": "Logf 以指定级别记录一条格式化消息。\n\n对 [PanicLevel] 或 [FatalLevel] 使用 Logf 有意不触发 panic 或退出。\nLogf 仅将该级别视为日志严重程度；\n如需这些副作用，请使用 [Logger.Panicf] 或 [Logger.Fatalf]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Logf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Logln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Logln",
+          "sig": "func (*Logger) Logln(level Level, args ...any)",
+          "doc": "Logln 以指定级别记录一条消息，使用 Println 风格的间距。\n\n对 [PanicLevel] 或 [FatalLevel] 使用 Logln 有意不触发 panic 或退出。\nLogln 仅将该级别视为日志严重程度；\n如需这些副作用，请使用 [Logger.Panicln] 或 [Logger.Fatalln]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Logln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Out",
+          "kind": "field",
+          "recv": "Logger",
+          "name": "Out",
+          "sig": "Out io.Writer",
+          "doc": "日志会在互斥锁保护下通过 `io.Copy` 复制到此处。通常可将其设置为\n文件，或保持默认的 `os.Stderr`。你也可以将其设置为更有趣的地方，\n例如记录到 Kafka。",
+          "var_type": {
+            "pkg": "io",
+            "name": "Writer",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Out"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Panic",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Panic",
+          "sig": "func (*Logger) Panic(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Panic"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|PanicFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "PanicFn",
+          "sig": "func (*Logger) PanicFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.PanicFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Panicf",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Panicf",
+          "sig": "func (*Logger) Panicf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Panicf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Panicln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Panicln",
+          "sig": "func (*Logger) Panicln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Panicln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Print",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Print",
+          "sig": "func (*Logger) Print(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Print"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|PrintFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "PrintFn",
+          "sig": "func (*Logger) PrintFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.PrintFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Printf",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Printf",
+          "sig": "func (*Logger) Printf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Printf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Println",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Println",
+          "sig": "func (*Logger) Println(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Println"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|ReplaceHooks",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "ReplaceHooks",
+          "sig": "func (*Logger) ReplaceHooks(hooks LevelHooks) LevelHooks",
+          "doc": "ReplaceHooks 替换日志记录器的钩子并返回旧钩子",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "LevelHooks",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.ReplaceHooks"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|ReportCaller",
+          "kind": "field",
+          "recv": "Logger",
+          "name": "ReportCaller",
+          "sig": "ReportCaller bool",
+          "doc": "是否记录调用者信息的标志（默认关闭）",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.ReportCaller"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|SetBufferPool",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "SetBufferPool",
+          "sig": "func (*Logger) SetBufferPool(pool BufferPool)",
+          "doc": "SetBufferPool 设置日志记录器的缓冲区池。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.SetBufferPool"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|SetFormatter",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "SetFormatter",
+          "sig": "func (*Logger) SetFormatter(formatter Formatter)",
+          "doc": "SetFormatter 设置日志记录器的格式化器。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.SetFormatter"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|SetLevel",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "SetLevel",
+          "sig": "func (*Logger) SetLevel(level Level)",
+          "doc": "SetLevel 设置日志记录器的级别。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.SetLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|SetNoLock",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "SetNoLock",
+          "sig": "func (*Logger) SetNoLock()",
+          "doc": "SetNoLock 在文件以追加模式打开且可安全并发写入文件时禁用锁\n（在 Linux 上针对 4k 消息以内）。在这些情况下，用户可以选择禁用锁。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.SetNoLock"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|SetOutput",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "SetOutput",
+          "sig": "func (*Logger) SetOutput(output io.Writer)",
+          "doc": "SetOutput 设置日志记录器的输出。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.SetOutput"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|SetReportCaller",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "SetReportCaller",
+          "sig": "func (*Logger) SetReportCaller(reportCaller bool)",
+          "doc": "SetReportCaller 设置是否必须记录调用者栈帧。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.SetReportCaller"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Trace",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Trace",
+          "sig": "func (*Logger) Trace(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Trace"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|TraceFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "TraceFn",
+          "sig": "func (*Logger) TraceFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.TraceFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Tracef",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Tracef",
+          "sig": "func (*Logger) Tracef(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Tracef"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Traceln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Traceln",
+          "sig": "func (*Logger) Traceln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Traceln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Warn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Warn",
+          "sig": "func (*Logger) Warn(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Warn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|WarnFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "WarnFn",
+          "sig": "func (*Logger) WarnFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.WarnFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Warnf",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Warnf",
+          "sig": "func (*Logger) Warnf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Warnf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Warning",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Warning",
+          "sig": "func (*Logger) Warning(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Warning"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|WarningFn",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "WarningFn",
+          "sig": "func (*Logger) WarningFn(fn LogFunction)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.WarningFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Warningf",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Warningf",
+          "sig": "func (*Logger) Warningf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Warningf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Warningln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Warningln",
+          "sig": "func (*Logger) Warningln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Warningln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Warnln",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Warnln",
+          "sig": "func (*Logger) Warnln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Warnln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|WithContext",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "WithContext",
+          "sig": "func (*Logger) WithContext(ctx context.Context) *Entry",
+          "doc": "WithContext 向日志条目添加上下文。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.WithContext"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|WithError",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "WithError",
+          "sig": "func (*Logger) WithError(err error) *Entry",
+          "doc": "WithError 将 error 作为单个字段添加到日志条目。\n它会为给定错误调用 [Entry.WithError]。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.WithError"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|WithField",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "WithField",
+          "sig": "func (*Logger) WithField(key string, value any) *Entry",
+          "doc": "WithField 分配一个新条目并向其中添加一个字段。\n随后必须对该新返回的条目调用 Debug、Print、Info、Warn、Error、Fatal 或 Panic。\n如果你需要多个字段，请使用 `WithFields`。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.WithField"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|WithFields",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "WithFields",
+          "sig": "func (*Logger) WithFields(fields Fields) *Entry",
+          "doc": "WithFields 向日志条目添加一个字段结构体。\n它会为每个 Field 调用 [Entry.WithField]。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.WithFields"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|WithTime",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "WithTime",
+          "sig": "func (*Logger) WithTime(t time.Time) *Entry",
+          "doc": "WithTime 覆盖日志条目的时间。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.WithTime"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|Writer",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "Writer",
+          "sig": "func (*Logger) Writer() *io.PipeWriter",
+          "doc": "INFO 级别的 Writer。详情见 WriterLevel。",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "PipeWriter",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.Writer"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|Logger|WriterLevel",
+          "kind": "method",
+          "recv": "Logger",
+          "name": "WriterLevel",
+          "sig": "func (*Logger) WriterLevel(level Level) *io.PipeWriter",
+          "doc": "WriterLevel 返回一个 io.Writer，可用于以给定日志级别向日志记录器写入任意文本。\n写入该 writer 的每一行都会通过格式化器和钩子以通常方式打印。\n该 writer 是 io.Pipe 的一部分，调用者有责任在完成后关闭它。\n这可以很容易地用于覆盖标准库 logger。",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "PipeWriter",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger.WriterLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Fatal",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Fatal",
+          "sig": "func (StdLogger) Fatal(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Fatal"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Fatalf",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Fatalf",
+          "sig": "func (StdLogger) Fatalf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Fatalf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Fatalln",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Fatalln",
+          "sig": "func (StdLogger) Fatalln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Fatalln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Panic",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Panic",
+          "sig": "func (StdLogger) Panic(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Panic"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Panicf",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Panicf",
+          "sig": "func (StdLogger) Panicf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Panicf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Panicln",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Panicln",
+          "sig": "func (StdLogger) Panicln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Panicln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Print",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Print",
+          "sig": "func (StdLogger) Print(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Print"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Printf",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Printf",
+          "sig": "func (StdLogger) Printf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Printf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|StdLogger|Println",
+          "kind": "method",
+          "recv": "StdLogger",
+          "name": "Println",
+          "sig": "func (StdLogger) Println(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger.Println"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|CallerPrettyfier",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "CallerPrettyfier",
+          "sig": "CallerPrettyfier func(*runtime.Frame) (function string, file string)",
+          "doc": "CallerPrettyfier 可由用户设置，用于在启用 ReportCaller 时修改\n数据中 function 和 file 键的内容。\n如果任一返回值为空字符串，\n对应的键将从字段中移除。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.CallerPrettyfier"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|DisableColors",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "DisableColors",
+          "sig": "DisableColors bool",
+          "doc": "强制禁用颜色。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.DisableColors"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|DisableLevelTruncation",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "DisableLevelTruncation",
+          "sig": "DisableLevelTruncation bool",
+          "doc": "禁用将级别文本截断为 4 个字符。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.DisableLevelTruncation"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|DisableQuote",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "DisableQuote",
+          "sig": "DisableQuote bool",
+          "doc": "DisableQuote 禁用对所有值加引号。\nDisableQuote 的优先级低于 ForceQuote。\n如果两者都设置为 true，则会对所有值强制加引号。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.DisableQuote"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|DisableSorting",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "DisableSorting",
+          "sig": "DisableSorting bool",
+          "doc": "默认会对字段进行排序以获得一致的输出。对于记录日志极其频繁\n且不使用 JSON 格式化器的应用，这可能不是期望的行为。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.DisableSorting"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|DisableTimestamp",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "DisableTimestamp",
+          "sig": "DisableTimestamp bool",
+          "doc": "禁用时间戳日志记录。当输出被重定向到已经添加时间戳的日志系统时很有用。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.DisableTimestamp"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|EnvironmentOverrideColors",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "EnvironmentOverrideColors",
+          "sig": "EnvironmentOverrideColors bool",
+          "doc": "基于 CLICOLOR 和 CLICOLOR_FORCE 覆盖着色。 - https://bixense.com/clicolors/",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.EnvironmentOverrideColors"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|FieldMap",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "FieldMap",
+          "sig": "FieldMap FieldMap",
+          "doc": "FieldMap 允许用户自定义默认字段的键名。\n映射后的键按原样写出，因此它们应能安全用于纯文本输出。\n\n例如：\n\nformatter := &TextFormatter{\n\tFieldMap: FieldMap{\n\t\tFieldKeyTime:  \"@timestamp\",\n\t\tFieldKeyLevel: \"@level\",\n\t\tFieldKeyMsg:   \"@message\",\n\t},\n}",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "FieldMap",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.FieldMap"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|ForceColors",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "ForceColors",
+          "sig": "ForceColors bool",
+          "doc": "设置为 true 可在输出颜色前绕过 TTY 检查。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.ForceColors"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|ForceQuote",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "ForceQuote",
+          "sig": "ForceQuote bool",
+          "doc": "强制对所有值加引号",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.ForceQuote"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|Format",
+          "kind": "method",
+          "recv": "TextFormatter",
+          "name": "Format",
+          "sig": "func (*TextFormatter) Format(entry *Entry) ([]byte, error)",
+          "doc": "Format 渲染单个日志条目",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "byte",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.Format"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|FullTimestamp",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "FullTimestamp",
+          "sig": "FullTimestamp bool",
+          "doc": "启用后，当附着 TTY 时会记录完整时间戳，而不仅仅是自执行开始以来经过的时间。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.FullTimestamp"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|PadLevelText",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "PadLevelText",
+          "sig": "PadLevelText bool",
+          "doc": "PadLevelText 为级别文本添加填充，使所有级别输出相同长度。\nPadLevelText 是 DisableLevelTruncation 选项的超集",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.PadLevelText"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|QuoteEmptyFields",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "QuoteEmptyFields",
+          "sig": "QuoteEmptyFields bool",
+          "doc": "QuoteEmptyFields 为 true 时会将空字段用引号包裹",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.QuoteEmptyFields"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|SortingFunc",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "SortingFunc",
+          "sig": "SortingFunc func([]string)",
+          "doc": "键排序函数，未初始化时使用 slices.Sort。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.SortingFunc"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TextFormatter|TimestampFormat",
+          "kind": "field",
+          "recv": "TextFormatter",
+          "name": "TimestampFormat",
+          "sig": "TimestampFormat string",
+          "doc": "打印完整时间戳时用于显示的 TimestampFormat。\n所用格式与标准库中的 time.Format 或 time.Parse 相同。\n标准库已经提供了一组预定义格式。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter.TimestampFormat"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TraceLogger|Trace",
+          "kind": "method",
+          "recv": "TraceLogger",
+          "name": "Trace",
+          "sig": "func (TraceLogger) Trace(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TraceLogger.Trace"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TraceLogger|Tracef",
+          "kind": "method",
+          "recv": "TraceLogger",
+          "name": "Tracef",
+          "sig": "func (TraceLogger) Tracef(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TraceLogger.Tracef"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|TraceLogger|Traceln",
+          "kind": "method",
+          "recv": "TraceLogger",
+          "name": "Traceln",
+          "sig": "func (TraceLogger) Traceln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TraceLogger.Traceln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|WarnLogger|Warn",
+          "kind": "method",
+          "recv": "WarnLogger",
+          "name": "Warn",
+          "sig": "func (WarnLogger) Warn(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WarnLogger.Warn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|WarnLogger|Warnf",
+          "kind": "method",
+          "recv": "WarnLogger",
+          "name": "Warnf",
+          "sig": "func (WarnLogger) Warnf(format string, args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WarnLogger.Warnf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|WarnLogger|Warnln",
+          "kind": "method",
+          "recv": "WarnLogger",
+          "name": "Warnln",
+          "sig": "func (WarnLogger) Warnln(args ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WarnLogger.Warnln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|defaultPool|Get",
+          "kind": "method",
+          "recv": "defaultPool",
+          "name": "Get",
+          "sig": "func (*defaultPool) Get() *bytes.Buffer",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "bytes",
+              "name": "Buffer",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#defaultPool.Get"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|defaultPool|Put",
+          "kind": "method",
+          "recv": "defaultPool",
+          "name": "Put",
+          "sig": "func (*defaultPool) Put(buf *bytes.Buffer)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#defaultPool.Put"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|mutexWrap|Disable",
+          "kind": "method",
+          "recv": "mutexWrap",
+          "name": "Disable",
+          "sig": "func (*mutexWrap) Disable()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#mutexWrap.Disable"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|mutexWrap|Lock",
+          "kind": "method",
+          "recv": "mutexWrap",
+          "name": "Lock",
+          "sig": "func (*mutexWrap) Lock()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#mutexWrap.Lock"
+        },
+        {
+          "key": "github.com/sirupsen/logrus|mutexWrap|Unlock",
+          "kind": "method",
+          "recv": "mutexWrap",
+          "name": "Unlock",
+          "sig": "func (*mutexWrap) Unlock()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#mutexWrap.Unlock"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||AddHook",
+          "kind": "func",
+          "name": "AddHook",
+          "sig": "func AddHook(hook Hook)",
+          "doc": "AddHook 向标准日志记录器的钩子列表添加一个钩子。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#AddHook"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||AllLevels",
+          "kind": "var",
+          "name": "AllLevels",
+          "sig": "var AllLevels = []Level{\n\tPanicLevel,\n\tFatalLevel,\n\tErrorLevel,\n\tWarnLevel,\n\tInfoLevel,\n\tDebugLevel,\n\tTraceLevel,\n}",
+          "doc": "AllLevels 暴露所有日志级别。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Level",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#AllLevels"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||BufferPool",
+          "kind": "type",
+          "name": "BufferPool",
+          "sig": "type BufferPool interface {\n\tPut(*bytes.Buffer)\n\tGet() *bytes.Buffer\n}",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#BufferPool"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Debug",
+          "kind": "func",
+          "name": "Debug",
+          "sig": "func Debug(args ...any)",
+          "doc": "Debug 在标准日志记录器上以 [DebugLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Debug"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||DebugFn",
+          "kind": "func",
+          "name": "DebugFn",
+          "sig": "func DebugFn(fn LogFunction)",
+          "doc": "DebugFn 在标准日志记录器上以 [DebugLevel] 级别记录由函数返回的消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#DebugFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||DebugLevel",
+          "kind": "const",
+          "name": "DebugLevel",
+          "sig": "const DebugLevel",
+          "doc": "DebugLevel 级别。通常仅在调试时启用。日志非常详细。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#DebugLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||DebugLogger",
+          "kind": "type",
+          "name": "DebugLogger",
+          "sig": "type DebugLogger interface {\n\tDebug(args ...any)\n\tDebugf(format string, args ...any)\n\tDebugln(args ...any)\n}",
+          "doc": "DebugLogger 提供以 [DebugLevel] 级别记录消息的便捷函数。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#DebugLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Debugf",
+          "kind": "func",
+          "name": "Debugf",
+          "sig": "func Debugf(format string, args ...any)",
+          "doc": "Debugf 在标准日志记录器上以 [DebugLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Debugf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Debugln",
+          "kind": "func",
+          "name": "Debugln",
+          "sig": "func Debugln(args ...any)",
+          "doc": "Debugln 在标准日志记录器上以 [DebugLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Debugln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||DeferExitHandler",
+          "kind": "func",
+          "name": "DeferExitHandler",
+          "sig": "func DeferExitHandler(handler func())",
+          "doc": "DeferExitHandler 将一个 Logrus 退出处理器前置到处理器列表中，\n调用 logrus.Exit 可调用所有处理器。当产生任何 Fatal 日志条目时，\n这些处理器也会被调用。\n\n当调用者希望使用 logrus 记录致命消息，但仍需要优雅关闭时，\n此方法非常有用。示例用例包括关闭数据库连接，\n或发送应用正在关闭的告警。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#DeferExitHandler"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Entry",
+          "kind": "type",
+          "name": "Entry",
+          "sig": "type Entry struct {\n\t// Logger is the Logger that owns this entry and is responsible for\n\t// formatting, hooks, and output. It must not be nil. An Entry without\n\t// a Logger is invalid and will panic when logged.\n\tLogger\t*Logger\n\n\t// Data contains all user-defined fields attached to this entry.\n\tData\tFields\n\n\t// Time is the timestamp for the log event. If zero when the entry is\n\t// logged, it defaults to the current time.\n\tTime\ttime.Time\n\n\t// Level is the severity of the log entry. It is set when the entry\n\t// is fired and reflects the level used for that log call.\n\tLevel\tLevel\n\n\t// Caller contains the calling method information.\n\t//\n\t// When [Logger.ReportCaller] is enabled, Caller is populated automatically at\n\t// log time if it is nil. Hooks and formatters may inspect Caller.\n\t//\n\t// Applications generally should not modify Caller unless they intentionally\n\t// want to provide custom caller information.\n\tCaller\t*runtime.Frame\n\n\t// Message is the log message supplied to one of the logging methods\n\t// (Trace, Debug, Info, Warn, Error, Fatal, or Panic). It is set when\n\t// the entry is logged.\n\tMessage\tstring\n\n\t// Buffer is a reusable buffer provided to the formatter. It is set\n\t// before formatting in the normal log path; when nil, formatters\n\t// allocate their own.\n\tBuffer\t*bytes.Buffer\n\n\t// Context carries user-provided context for hooks and formatters.\n\tContext\tcontext.Context\n\n\t// err contains internal field-formatting errors.\n\terr\tstring\n}",
+          "doc": "Entry 表示单个日志事件。它可以是中间条目\n（通过 WithField(s)、WithContext 等创建），也可以是最终条目，\n在调用某个级别方法（Trace、Debug、Info、\nWarn、Error、Fatal、Panic）时发出。\n\nEntry 始终属于某个 Logger。nil Logger 是无效的，\n会在记录条目时导致 panic。请使用 [NewEntry] 或 Logger 方法\n构造条目。\n\n条目可以安全地复用于添加字段，也可以传递以避免字段重复。\n每个日志操作都会在 Entry 数据的副本上执行，\n以避免格式化期间的修改。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Entry"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Error",
+          "kind": "func",
+          "name": "Error",
+          "sig": "func Error(args ...any)",
+          "doc": "Error 在标准日志记录器上以 [ErrorLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Error"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||ErrorFn",
+          "kind": "func",
+          "name": "ErrorFn",
+          "sig": "func ErrorFn(fn LogFunction)",
+          "doc": "ErrorFn 在标准日志记录器上以 [ErrorLevel] 级别记录由函数返回的消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#ErrorFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||ErrorKey",
+          "kind": "var",
+          "name": "ErrorKey",
+          "sig": "var ErrorKey = \"error\"",
+          "doc": "ErrorKey 定义使用 [WithError]、[Logger.WithError] 添加错误时的键。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#ErrorKey"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||ErrorLevel",
+          "kind": "const",
+          "name": "ErrorLevel",
+          "sig": "const ErrorLevel",
+          "doc": "ErrorLevel 级别。用于记录的级别。用于绝对应该注意的错误。\n通常用于钩子向错误跟踪服务发送错误。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#ErrorLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||ErrorLogger",
+          "kind": "type",
+          "name": "ErrorLogger",
+          "sig": "type ErrorLogger interface {\n\tError(args ...any)\n\tErrorf(format string, args ...any)\n\tErrorln(args ...any)\n}",
+          "doc": "ErrorLogger 提供以 [ErrorLevel] 级别记录消息的便捷函数。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#ErrorLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Errorf",
+          "kind": "func",
+          "name": "Errorf",
+          "sig": "func Errorf(format string, args ...any)",
+          "doc": "Errorf 在标准日志记录器上以 [ErrorLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Errorf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Errorln",
+          "kind": "func",
+          "name": "Errorln",
+          "sig": "func Errorln(args ...any)",
+          "doc": "Errorln 在标准日志记录器上以 [ErrorLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Errorln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Exit",
+          "kind": "func",
+          "name": "Exit",
+          "sig": "func Exit(code int)",
+          "doc": "Exit 运行所有 Logrus atexit 处理器，然后使用 os.Exit(code) 终止程序",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Exit"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Ext1FieldLogger",
+          "kind": "type",
+          "name": "Ext1FieldLogger",
+          "sig": "type Ext1FieldLogger interface {\n\tFieldLogger\n\tTraceLogger\n}",
+          "doc": "Ext1FieldLogger 是扩展了 Trace 级别方法的 FieldLogger。\n\n新代码应优先使用最小的适用接口，例如\n[FieldLogger] 或 [TraceLogger]，或直接使用 [Logger] 或 [Entry]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Ext1FieldLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Fatal",
+          "kind": "func",
+          "name": "Fatal",
+          "sig": "func Fatal(args ...any)",
+          "doc": "Fatal 在标准日志记录器上以 [FatalLevel] 级别记录一条消息，\n然后以状态码 1 退出进程。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Fatal"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FatalFn",
+          "kind": "func",
+          "name": "FatalFn",
+          "sig": "func FatalFn(fn LogFunction)",
+          "doc": "FatalFn 在标准日志记录器上以 [FatalLevel] 级别记录由函数返回的消息，\n然后以状态码 1 退出进程。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FatalFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FatalLevel",
+          "kind": "const",
+          "name": "FatalLevel",
+          "sig": "const FatalLevel",
+          "doc": "FatalLevel 级别。记录日志后调用 `logger.Exit(1)`。即使日志级别\n设置为 Panic，它也会退出。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FatalLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Fatalf",
+          "kind": "func",
+          "name": "Fatalf",
+          "sig": "func Fatalf(format string, args ...any)",
+          "doc": "Fatalf 在标准日志记录器上以 [FatalLevel] 级别记录一条消息，\n然后以状态码 1 退出进程。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Fatalf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Fatalln",
+          "kind": "func",
+          "name": "Fatalln",
+          "sig": "func Fatalln(args ...any)",
+          "doc": "Fatalln 在标准日志记录器上以 [FatalLevel] 级别记录一条消息，\n然后以状态码 1 退出进程。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Fatalln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FieldKeyFile",
+          "kind": "const",
+          "name": "FieldKeyFile",
+          "sig": "const FieldKeyFile = \"file\"",
+          "doc": "默认字段的默认键名",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldKeyFile"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FieldKeyFunc",
+          "kind": "const",
+          "name": "FieldKeyFunc",
+          "sig": "const FieldKeyFunc = \"func\"",
+          "doc": "默认字段的默认键名",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldKeyFunc"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FieldKeyLevel",
+          "kind": "const",
+          "name": "FieldKeyLevel",
+          "sig": "const FieldKeyLevel = \"level\"",
+          "doc": "默认字段的默认键名",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldKeyLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FieldKeyLogrusError",
+          "kind": "const",
+          "name": "FieldKeyLogrusError",
+          "sig": "const FieldKeyLogrusError = \"logrus_error\"",
+          "doc": "默认字段的默认键名",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldKeyLogrusError"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FieldKeyMsg",
+          "kind": "const",
+          "name": "FieldKeyMsg",
+          "sig": "const FieldKeyMsg = \"msg\"",
+          "doc": "默认字段的默认键名",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldKeyMsg"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FieldKeyTime",
+          "kind": "const",
+          "name": "FieldKeyTime",
+          "sig": "const FieldKeyTime = \"time\"",
+          "doc": "默认字段的默认键名",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldKeyTime"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FieldLogger",
+          "kind": "type",
+          "name": "FieldLogger",
+          "sig": "type FieldLogger interface {\n\tWithField(key string, value any) *Entry\n\tWithFields(fields Fields) *Entry\n\tWithError(err error) *Entry\n\n\tStdLogger\n\tDebugLogger\n\tInfoLogger\n\tWarnLogger\n\tErrorLogger\n\n\tWarning(args ...any)\n\tWarningf(format string, args ...any)\n\tWarningln(args ...any)\n}",
+          "doc": "FieldLogger 扩展了 [StdLogger] 接口，泛化了\n[Entry] 和 [Logger] 类型。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||FieldMap",
+          "kind": "type",
+          "name": "FieldMap",
+          "sig": "type FieldMap map[fieldKey]string",
+          "doc": "FieldMap 允许自定义默认字段的键名。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#FieldMap"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Fields",
+          "kind": "type",
+          "name": "Fields",
+          "sig": "type Fields map[string]any",
+          "doc": "Fields 类型，用于传递给 [WithFields]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Fields"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Formatter",
+          "kind": "type",
+          "name": "Formatter",
+          "sig": "type Formatter interface {\n\tFormat(*Entry) ([]byte, error)\n}",
+          "doc": "Formatter 由格式化日志条目的类型实现。它接收一个\n[*Entry]，其中包含：\n\n  - entry.Message：传递给 [Info]、[Warn]、[Error] 等日志方法的消息\n  - entry.Time：时间戳\n  - entry.Level：日志级别\n\n通过 [WithField] 或 [WithFields] 添加的额外字段可在\n[Entry.Data] 中获取。Format 应返回格式化后的日志条目字节切片，\n该切片会被写入 [Logger.Out]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Formatter"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||GetLevel",
+          "kind": "func",
+          "name": "GetLevel",
+          "sig": "func GetLevel() Level",
+          "doc": "GetLevel 返回标准日志记录器的级别。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#GetLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Hook",
+          "kind": "type",
+          "name": "Hook",
+          "sig": "type Hook interface {\n\tLevels() []Level\n\tFire(*Entry) error\n}",
+          "doc": "Hook 描述了在你的接口实现中，当以 [Hook.Levels] 返回的日志级别记录日志时要触发的钩子。\n注意，它不会在 goroutine 或带工作者的 channel 中触发，\n如果你的调用是非阻塞的，且不希望从 `Levels()` 返回的级别\n的日志调用被阻塞，请自行处理此类功能。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Hook"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Info",
+          "kind": "func",
+          "name": "Info",
+          "sig": "func Info(args ...any)",
+          "doc": "Info 在标准日志记录器上以 [InfoLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Info"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||InfoFn",
+          "kind": "func",
+          "name": "InfoFn",
+          "sig": "func InfoFn(fn LogFunction)",
+          "doc": "InfoFn 在标准日志记录器上以 [InfoLevel] 级别记录由函数返回的消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#InfoFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||InfoLevel",
+          "kind": "const",
+          "name": "InfoLevel",
+          "sig": "const InfoLevel",
+          "doc": "InfoLevel 级别。关于应用内部正在发生的常规操作条目。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#InfoLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||InfoLogger",
+          "kind": "type",
+          "name": "InfoLogger",
+          "sig": "type InfoLogger interface {\n\tInfo(args ...any)\n\tInfof(format string, args ...any)\n\tInfoln(args ...any)\n}",
+          "doc": "InfoLogger 提供以 [InfoLevel] 级别记录消息的便捷函数。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#InfoLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Infof",
+          "kind": "func",
+          "name": "Infof",
+          "sig": "func Infof(format string, args ...any)",
+          "doc": "Infof 在标准日志记录器上以 [InfoLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Infof"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Infoln",
+          "kind": "func",
+          "name": "Infoln",
+          "sig": "func Infoln(args ...any)",
+          "doc": "Infoln 在标准日志记录器上以 [InfoLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Infoln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||IsLevelEnabled",
+          "kind": "func",
+          "name": "IsLevelEnabled",
+          "sig": "func IsLevelEnabled(level Level) bool",
+          "doc": "IsLevelEnabled 检查标准日志记录器是否启用了给定级别的日志记录。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#IsLevelEnabled"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||JSONFormatter",
+          "kind": "type",
+          "name": "JSONFormatter",
+          "sig": "type JSONFormatter struct {\n\t// TimestampFormat sets the format used for marshaling timestamps.\n\t// The format to use is the same than for time.Format or time.Parse from the standard\n\t// library.\n\t// The standard Library already provides a set of predefined format.\n\tTimestampFormat\tstring\n\n\t// DisableTimestamp allows disabling automatic timestamps in output\n\tDisableTimestamp\tbool\n\n\t// DisableHTMLEscape allows disabling html escaping in output\n\tDisableHTMLEscape\tbool\n\n\t// DataKey allows users to put all the log entry parameters into a nested dictionary at a given key.\n\tDataKey\tstring\n\n\t// FieldMap allows users to customize the names of keys for default fields.\n\t// As an example:\n\t// formatter := &JSONFormatter{\n\t//   \tFieldMap: FieldMap{\n\t// \t\t FieldKeyTime:  \"@timestamp\",\n\t// \t\t FieldKeyLevel: \"@level\",\n\t// \t\t FieldKeyMsg:   \"@message\",\n\t// \t\t FieldKeyFunc:  \"@caller\",\n\t//    },\n\t// }\n\tFieldMap\tFieldMap\n\n\t// CallerPrettyfier can be set by the user to modify the content\n\t// of the function and file keys in the json data when ReportCaller is\n\t// activated. If any of the returned value is the empty string the\n\t// corresponding key will be removed from json fields.\n\tCallerPrettyfier\tfunc(*runtime.Frame) (function string, file string)\n\n\t// PrettyPrint will indent all json logs\n\tPrettyPrint\tbool\n}",
+          "doc": "JSONFormatter 将日志格式化为可解析的 JSON。\n\n[Entry.Data] 中的字段会与从条目派生的标准字段一起包含在\nJSON 对象中。如果字段与标准字段冲突，会为其加上 \"fields.\" 前缀。\n标准字段名可通过 FieldMap 自定义。设置 DataKey 后，\n[Entry.Data] 中的字段将改为嵌套在该键下。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#JSONFormatter"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Level",
+          "kind": "type",
+          "name": "Level",
+          "sig": "type Level uint32",
+          "doc": "Level 类型",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Level"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||LevelHooks",
+          "kind": "type",
+          "name": "LevelHooks",
+          "sig": "type LevelHooks map[Level][]Hook",
+          "doc": "LevelHooks 是用于存储日志记录器实例上钩子的内部类型。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#LevelHooks"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||LogFunction",
+          "kind": "type",
+          "name": "LogFunction",
+          "sig": "type LogFunction func() []any",
+          "doc": "LogFunction 对于大消息，传递一个函数并仅在日志级别实际启用时调用它，\n可能比先生成日志消息再检查级别是否启用更高效",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#LogFunction"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Logger",
+          "kind": "type",
+          "name": "Logger",
+          "sig": "type Logger struct {\n\t// The logs are `io.Copy`'d to this in a mutex. It's common to set this to a\n\t// file, or leave it default which is `os.Stderr`. You can also set this to\n\t// something more adventurous, such as logging to Kafka.\n\tOut\tio.Writer\n\n\t// Hooks for the logger instance. These allow firing events based on logging\n\t// levels and log entries. For example, to send errors to an error tracking\n\t// service, log to StatsD or dump the core on fatal errors.\n\tHooks\tLevelHooks\n\n\t// All log entries pass through the formatter before logged to Out. The\n\t// included formatters are `TextFormatter` and `JSONFormatter` for which\n\t// TextFormatter is the default. In development (when a TTY is attached) it\n\t// logs with colors, but to a file it wouldn't. You can easily implement your\n\t// own that implements the `Formatter` interface, see the `README` or included\n\t// formatters for examples.\n\tFormatter\tFormatter\n\n\t// Flag for whether to log caller info (off by default)\n\tReportCaller\tbool\n\n\t// The logging level the logger should log at. This is typically (and defaults\n\t// to) `logrus.Info`, which allows Info(), Warn(), Error() and Fatal() to be\n\t// logged.\n\tLevel\tLevel\n\n\t// Used to sync writing to the log. Locking is enabled by Default\n\tmu\tmutexWrap\n\n\t// Reusable empty entry\n\tentryPool\tsync.Pool\n\n\t// Function to exit the application, defaults to `os.Exit()`\n\tExitFunc\tfunc(int)\n\n\t// The buffer pool used to format the log. If it is nil, the default global\n\t// buffer pool will be used.\n\tBufferPool\tBufferPool\n}",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Logger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||MutexWrap",
+          "kind": "type",
+          "name": "MutexWrap",
+          "sig": "type MutexWrap = mutexWrap",
+          "doc": "MutexWrap 是 [Logger] 使用的互斥锁实现。\n\n已弃用：MutexWrap 是 Logger 的实现细节，不应直接使用。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#MutexWrap"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||New",
+          "kind": "func",
+          "name": "New",
+          "sig": "func New() *Logger",
+          "doc": "New 创建一个新的日志记录器。配置应通过直接修改默认 Logger 实例上的\n[Formatter]、Out 和 Hooks 来进行。你也可以直接实例化自己的日志记录器：\n\n\tvar log = &logrus.Logger{\n\t  Out:       os.Stderr,\n\t  Formatter: new(logrus.TextFormatter),\n\t  Hooks:     make(logrus.LevelHooks),\n\t  Level:     logrus.DebugLevel,\n\t}\n\n建议将其设为名为 `log` 的全局实例。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Logger",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#New"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||NewEntry",
+          "kind": "func",
+          "name": "NewEntry",
+          "sig": "func NewEntry(logger *Logger) *Entry",
+          "doc": "NewEntry 创建一个与所提供 Logger 关联的新 [Entry]。\n该 logger 不能为 nil。传入 nil logger 会导致在调用日志方法\n（例如 [Entry.Info]、[Entry.Error] 等）时发生\npanic。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#NewEntry"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Panic",
+          "kind": "func",
+          "name": "Panic",
+          "sig": "func Panic(args ...any)",
+          "doc": "Panic 在标准日志记录器上以 [PanicLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Panic"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||PanicFn",
+          "kind": "func",
+          "name": "PanicFn",
+          "sig": "func PanicFn(fn LogFunction)",
+          "doc": "PanicFn 在标准日志记录器上以 [PanicLevel] 级别记录来自函数的一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#PanicFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||PanicLevel",
+          "kind": "const",
+          "name": "PanicLevel",
+          "sig": "const PanicLevel Level = iota",
+          "doc": "PanicLevel 级别，最高严重级别。记录日志后以传递给 Debug、Info、... 的\n消息调用 panic。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Level",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#PanicLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Panicf",
+          "kind": "func",
+          "name": "Panicf",
+          "sig": "func Panicf(format string, args ...any)",
+          "doc": "Panicf 在标准日志记录器上以 [PanicLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Panicf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Panicln",
+          "kind": "func",
+          "name": "Panicln",
+          "sig": "func Panicln(args ...any)",
+          "doc": "Panicln 在标准日志记录器上以 [PanicLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Panicln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||ParseLevel",
+          "kind": "func",
+          "name": "ParseLevel",
+          "sig": "func ParseLevel(lvl string) (Level, error)",
+          "doc": "ParseLevel 接收字符串级别并返回 Logrus 日志级别常量。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#ParseLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Print",
+          "kind": "func",
+          "name": "Print",
+          "sig": "func Print(args ...any)",
+          "doc": "Print 在标准日志记录器上以 [InfoLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Print"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||PrintFn",
+          "kind": "func",
+          "name": "PrintFn",
+          "sig": "func PrintFn(fn LogFunction)",
+          "doc": "PrintFn 在标准日志记录器上以 [InfoLevel] 级别记录来自函数的一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#PrintFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Printf",
+          "kind": "func",
+          "name": "Printf",
+          "sig": "func Printf(format string, args ...any)",
+          "doc": "Printf 在标准日志记录器上以 [InfoLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Printf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Println",
+          "kind": "func",
+          "name": "Println",
+          "sig": "func Println(args ...any)",
+          "doc": "Println 在标准日志记录器上以 [InfoLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Println"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||RegisterExitHandler",
+          "kind": "func",
+          "name": "RegisterExitHandler",
+          "sig": "func RegisterExitHandler(handler func())",
+          "doc": "RegisterExitHandler 将一个 Logrus 退出处理器追加到处理器列表中，\n调用 logrus.Exit 可调用所有处理器。当产生任何 Fatal 日志条目时，\n这些处理器也会被调用。\n\n当调用者希望使用 logrus 记录一条致命消息，但又需要优雅关闭时，\n此方法很有用。一个示例用例可以是关闭数据库连接，\n或发送应用正在关闭的告警。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#RegisterExitHandler"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||SetBufferPool",
+          "kind": "func",
+          "name": "SetBufferPool",
+          "sig": "func SetBufferPool(bp BufferPool)",
+          "doc": "SetBufferPool 允许替换默认的 logrus 缓冲池，\n以更好地满足应用的特定需求。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#SetBufferPool"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||SetFormatter",
+          "kind": "func",
+          "name": "SetFormatter",
+          "sig": "func SetFormatter(formatter Formatter)",
+          "doc": "SetFormatter 设置标准日志记录器的格式化器。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#SetFormatter"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||SetLevel",
+          "kind": "func",
+          "name": "SetLevel",
+          "sig": "func SetLevel(level Level)",
+          "doc": "SetLevel 设置标准日志记录器的级别。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#SetLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||SetOutput",
+          "kind": "func",
+          "name": "SetOutput",
+          "sig": "func SetOutput(out io.Writer)",
+          "doc": "SetOutput 设置标准日志记录器的输出。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#SetOutput"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||SetReportCaller",
+          "kind": "func",
+          "name": "SetReportCaller",
+          "sig": "func SetReportCaller(include bool)",
+          "doc": "SetReportCaller 设置标准日志记录器是否将调用方法\n作为字段包含在内。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#SetReportCaller"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||StandardLogger",
+          "kind": "func",
+          "name": "StandardLogger",
+          "sig": "func StandardLogger() *Logger",
+          "doc": "StandardLogger 返回顶层日志函数所使用的\n包级标准日志记录器。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Logger",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StandardLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||StdLogger",
+          "kind": "type",
+          "name": "StdLogger",
+          "sig": "type StdLogger interface {\n\tPrint(args ...any)\n\tPrintf(format string, args ...any)\n\tPrintln(args ...any)\n\n\tFatal(args ...any)\n\tFatalf(format string, args ...any)\n\tFatalln(args ...any)\n\n\tPanic(args ...any)\n\tPanicf(format string, args ...any)\n\tPanicln(args ...any)\n}",
+          "doc": "StdLogger 是你的 logrus 启用库应该接受的类型，这样\n它既能接受标准库日志记录器（[log.Logger]），也能接受 logrus 日志记录器。\n可惜没有标准接口，所以这已经是我们能做到的最接近的了。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#StdLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||TextFormatter",
+          "kind": "type",
+          "name": "TextFormatter",
+          "sig": "type TextFormatter struct {\n\t// Set to true to bypass checking for a TTY before outputting colors.\n\tForceColors\tbool\n\n\t// Force disabling colors.\n\tDisableColors\tbool\n\n\t// Force quoting of all values\n\tForceQuote\tbool\n\n\t// DisableQuote disables quoting for all values.\n\t// DisableQuote will have a lower priority than ForceQuote.\n\t// If both of them are set to true, quote will be forced on all values.\n\tDisableQuote\tbool\n\n\t// Override coloring based on CLICOLOR and CLICOLOR_FORCE. - https://bixense.com/clicolors/\n\tEnvironmentOverrideColors\tbool\n\n\t// Disable timestamp logging. useful when output is redirected to logging\n\t// system that already adds timestamps.\n\tDisableTimestamp\tbool\n\n\t// Enable logging the full timestamp when a TTY is attached instead of just\n\t// the time passed since beginning of execution.\n\tFullTimestamp\tbool\n\n\t// TimestampFormat to use for display when a full timestamp is printed.\n\t// The format to use is the same than for time.Format or time.Parse from the standard\n\t// library.\n\t// The standard Library already provides a set of predefined format.\n\tTimestampFormat\tstring\n\n\t// The fields are sorted by default for a consistent output. For applications\n\t// that log extremely frequently and don't use the JSON formatter this may not\n\t// be desired.\n\tDisableSorting\tbool\n\n\t// The keys sorting function, when uninitialized it uses slices.Sort.\n\tSortingFunc\tfunc([]string)\n\n\t// Disables the truncation of the level text to 4 characters.\n\tDisableLevelTruncation\tbool\n\n\t// PadLevelText Adds padding the level text so that all the levels output at the same length\n\t// PadLevelText is a superset of the DisableLevelTruncation option\n\tPadLevelText\tbool\n\n\t// QuoteEmptyFields will wrap empty fields in quotes if true\n\tQuoteEmptyFields\tbool\n\n\t// Whether the logger's out is to a terminal. Don't use this field\n\t// directly; use TextFormatter.isTerminal instead.\n\tterminal\tbool\n\n\t// FieldMap allows users to customize the names of keys for default fields.\n\t// Mapped keys are written as-is, so they should be safe for plain-text output.\n\t//\n\t// As an example:\n\t//\n\t// formatter := &TextFormatter{\n\t// \tFieldMap: FieldMap{\n\t// \t\tFieldKeyTime:  \"@timestamp\",\n\t// \t\tFieldKeyLevel: \"@level\",\n\t// \t\tFieldKeyMsg:   \"@message\",\n\t// \t},\n\t// }\n\tFieldMap\tFieldMap\n\n\t// CallerPrettyfier can be set by the user to modify the content\n\t// of the function and file keys in the data when ReportCaller is\n\t// activated. If any of the returned value is the empty string the\n\t// corresponding key will be removed from fields.\n\tCallerPrettyfier\tfunc(*runtime.Frame) (function string, file string)\n\n\tterminalInitOnce\tsync.Once\n}",
+          "doc": "TextFormatter 将日志格式化为文本。\n\n输出类似 logfmt：以空格分隔的 key=value 对。来自\n[Entry.Data] 的字段会与从条目派生的标准字段一起包含在内。\n如果字段与标准字段冲突，则会在其前面加上\n\"fields.\"。标准字段名可通过 FieldMap 自定义。\n\n在纯（非彩色）格式中，字段键按原样写入（不加引号、不转义）；\n只有字段值可能根据 DisableQuote、ForceQuote、QuoteEmptyFields\n及值内容加引号。\n\n启用颜色时，可能会添加 ANSI 转义序列用于呈现。\n若需要完全转义的结构化输出（包括安全的键），请使用 JSONFormatter。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TextFormatter"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Trace",
+          "kind": "func",
+          "name": "Trace",
+          "sig": "func Trace(args ...any)",
+          "doc": "Trace 在标准日志记录器上以 [TraceLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Trace"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||TraceFn",
+          "kind": "func",
+          "name": "TraceFn",
+          "sig": "func TraceFn(fn LogFunction)",
+          "doc": "TraceFn 在标准日志记录器上以 [TraceLevel] 级别记录来自函数的一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TraceFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||TraceLevel",
+          "kind": "const",
+          "name": "TraceLevel",
+          "sig": "const TraceLevel",
+          "doc": "TraceLevel 级别。表示比 Debug 更细粒度的信息事件。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TraceLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||TraceLogger",
+          "kind": "type",
+          "name": "TraceLogger",
+          "sig": "type TraceLogger interface {\n\tTrace(args ...any)\n\tTracef(format string, args ...any)\n\tTraceln(args ...any)\n}",
+          "doc": "TraceLogger 提供以 [TraceLevel] 级别记录消息的便捷函数。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#TraceLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Tracef",
+          "kind": "func",
+          "name": "Tracef",
+          "sig": "func Tracef(format string, args ...any)",
+          "doc": "Tracef 在标准日志记录器上以 [TraceLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Tracef"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Traceln",
+          "kind": "func",
+          "name": "Traceln",
+          "sig": "func Traceln(args ...any)",
+          "doc": "Traceln 在标准日志记录器上以 [TraceLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Traceln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Warn",
+          "kind": "func",
+          "name": "Warn",
+          "sig": "func Warn(args ...any)",
+          "doc": "Warn 在标准日志记录器上以 [WarnLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Warn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WarnFn",
+          "kind": "func",
+          "name": "WarnFn",
+          "sig": "func WarnFn(fn LogFunction)",
+          "doc": "WarnFn 在标准日志记录器上以 [WarnLevel] 级别记录来自函数的一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WarnFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WarnLevel",
+          "kind": "const",
+          "name": "WarnLevel",
+          "sig": "const WarnLevel",
+          "doc": "WarnLevel 级别。值得关注的非关键条目。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WarnLevel"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WarnLogger",
+          "kind": "type",
+          "name": "WarnLogger",
+          "sig": "type WarnLogger interface {\n\tWarn(args ...any)\n\tWarnf(format string, args ...any)\n\tWarnln(args ...any)\n}",
+          "doc": "WarnLogger 提供以 [WarnLevel] 级别记录消息的便捷函数。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WarnLogger"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Warnf",
+          "kind": "func",
+          "name": "Warnf",
+          "sig": "func Warnf(format string, args ...any)",
+          "doc": "Warnf 在标准日志记录器上以 [WarnLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Warnf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Warning",
+          "kind": "func",
+          "name": "Warning",
+          "sig": "func Warning(args ...any)",
+          "doc": "Warning 在标准日志记录器上以 [WarnLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Warning"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WarningFn",
+          "kind": "func",
+          "name": "WarningFn",
+          "sig": "func WarningFn(fn LogFunction)",
+          "doc": "WarningFn 在标准日志记录器上以 [WarnLevel] 级别记录来自函数的一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WarningFn"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Warningf",
+          "kind": "func",
+          "name": "Warningf",
+          "sig": "func Warningf(format string, args ...any)",
+          "doc": "Warningf 在标准日志记录器上以 [WarnLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Warningf"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Warningln",
+          "kind": "func",
+          "name": "Warningln",
+          "sig": "func Warningln(args ...any)",
+          "doc": "Warningln 在标准日志记录器上以 [WarnLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Warningln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||Warnln",
+          "kind": "func",
+          "name": "Warnln",
+          "sig": "func Warnln(args ...any)",
+          "doc": "Warnln 在标准日志记录器上以 [WarnLevel] 级别记录一条消息。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#Warnln"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WithContext",
+          "kind": "func",
+          "name": "WithContext",
+          "sig": "func WithContext(ctx context.Context) *Entry",
+          "doc": "WithContext 从标准日志记录器创建一个条目，并为其添加上下文。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WithContext"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WithError",
+          "kind": "func",
+          "name": "WithError",
+          "sig": "func WithError(err error) *Entry",
+          "doc": "WithError 从标准日志记录器创建一个条目，并为其添加一个错误，\n使用 [ErrorKey] 中定义的值作为键。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WithError"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WithField",
+          "kind": "func",
+          "name": "WithField",
+          "sig": "func WithField(key string, value any) *Entry",
+          "doc": "WithField 从标准日志记录器创建一个条目，并添加单个字段。\n对于多个字段，优先使用 [WithFields] 而不是链式调用 WithField。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WithField"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WithFields",
+          "kind": "func",
+          "name": "WithFields",
+          "sig": "func WithFields(fields Fields) *Entry",
+          "doc": "WithFields 从标准日志记录器创建一个条目，并为其添加这些字段。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WithFields"
+        },
+        {
+          "key": "github.com/sirupsen/logrus||WithTime",
+          "kind": "func",
+          "name": "WithTime",
+          "sig": "func WithTime(t time.Time) *Entry",
+          "doc": "WithTime 从标准日志记录器创建一个条目，并覆盖\n使用其生成的日志所采用的时间。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus#WithTime"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/sirupsen/logrus/hooks/slog",
+      "name": "slog",
+      "package_doc": "Package slog 提供 Logrus 与 log/slog 之间的适配器。\n\n[Handler] 将 slog 记录转发到 Logrus 日志记录器，而 [Hook] 将\nLogrus 条目转发到 slog 日志记录器。它们可以独立使用，以支持\n两种日志 API 之间的增量迁移。",
+      "entries": [
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|HandlerOptions|AddSource",
+          "kind": "field",
+          "recv": "HandlerOptions",
+          "name": "AddSource",
+          "sig": "AddSource bool",
+          "doc": "AddSource 使处理器在 Logrus 条目中包含日志语句的\n源代码位置。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#HandlerOptions.AddSource"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|HandlerOptions|LevelMapper",
+          "kind": "field",
+          "recv": "HandlerOptions",
+          "name": "LevelMapper",
+          "sig": "LevelMapper func(slog.Level) logrus.Level",
+          "doc": "LevelMapper 将 slog 级别映射到 Logrus 级别。如果为 nil，则使用默认\n映射。设置它以自定义级别映射，例如将\n自定义 slog 级别映射到特定的 Logrus 级别。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#HandlerOptions.LevelMapper"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|Handler|Enabled",
+          "kind": "method",
+          "recv": "Handler",
+          "name": "Enabled",
+          "sig": "func (*Handler) Enabled(_ context.Context, level slog.Level) bool",
+          "doc": "Enabled 报告处理器是否处理给定级别的记录。\n它将 slog 级别映射到 logrus 级别，并咨询底层日志记录器。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Handler.Enabled"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|Handler|Handle",
+          "kind": "method",
+          "recv": "Handler",
+          "name": "Handle",
+          "sig": "func (*Handler) Handle(ctx context.Context, record slog.Record) error",
+          "doc": "Handle 将 slog 记录转换为 logrus 条目并记录它。\n记录的时间、上下文、消息和属性（包括来自\n[Handler.WithAttrs]/[Handler.WithGroup] 的属性）都会被保留。属性\n作为 logrus 字段附加；组名以 \".\" 连接作为键前缀\n（类似于 [slog.TextHandler]）。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Handler.Handle"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|Handler|WithAttrs",
+          "kind": "method",
+          "recv": "Handler",
+          "name": "WithAttrs",
+          "sig": "func (*Handler) WithAttrs(attrs []slog.Attr) slog.Handler",
+          "doc": "WithAttrs 返回一个新的 Handler，其属性由 h 的属性\n后跟 attrs 组成。",
+          "results": [
+            {
+              "pkg": "log/slog",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Handler.WithAttrs"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|Handler|WithGroup",
+          "kind": "method",
+          "recv": "Handler",
+          "name": "WithGroup",
+          "sig": "func (*Handler) WithGroup(name string) slog.Handler",
+          "doc": "WithGroup 返回一个新的 Handler，其中将组追加到接收者现有的\n组之后。添加到返回的处理器（通过 WithAttrs\n或 Handle）的所有属性都会嵌套在组合后的组名之下。\n如果 name 为空，WithGroup 返回 h 不变。",
+          "results": [
+            {
+              "pkg": "log/slog",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Handler.WithGroup"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|HookOptions|LevelMapper",
+          "kind": "field",
+          "recv": "HookOptions",
+          "name": "LevelMapper",
+          "sig": "LevelMapper func(logrus.Level) slog.Level",
+          "doc": "LevelMapper 将 Logrus 级别映射到 slog 级别。如果为 nil，则使用默认\n映射。设置它以自定义级别映射，例如将\n自定义 Logrus 级别映射到特定的 slog 级别。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#HookOptions.LevelMapper"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|Hook|Fire",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Fire",
+          "sig": "func (*Hook) Fire(entry *logrus.Entry) error",
+          "doc": "Fire 将提供的 logrus Entry 转发到下层 slog.Logger 的\nHandler，并将其映射为 slog.Record。时间和调用者信息在可用时\n会被保留，Entry.Data 会被转换为属性。\n如果 Entry.Context 为 nil，则使用 context.Background()。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Hook.Fire"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|Hook|Levels",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Levels",
+          "sig": "func (*Hook) Levels() []logrus.Level",
+          "doc": "Levels 始终返回所有级别，因为 slog 允许基于上下文\n控制级别的启用。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Hook.Levels"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|Leveler|Level",
+          "kind": "method",
+          "recv": "Leveler",
+          "name": "Level",
+          "sig": "func (Leveler) Level() logrus.Level",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Leveler.Level"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|Level|Level",
+          "kind": "method",
+          "recv": "Level",
+          "name": "Level",
+          "sig": "func (Level) Level() slog.Level",
+          "doc": "Level 返回映射到对应 slog 级别的 l。",
+          "results": [
+            {
+              "pkg": "log/slog",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Level.Level"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog|SlogLevel|Level",
+          "kind": "method",
+          "recv": "SlogLevel",
+          "name": "Level",
+          "sig": "func (SlogLevel) Level() logrus.Level",
+          "doc": "Level 返回映射到对应 Logrus 级别的 l。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#SlogLevel.Level"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||Handler",
+          "kind": "type",
+          "name": "Handler",
+          "sig": "type Handler struct {\n\tlogger\t*logrus.Logger\n\topts\tHandlerOptions\n\n\t// fields holds attributes from prior WithAttrs calls, already resolved\n\t// under the group prefix that applied when they were added.\n\tfields\tlogrus.Fields\n\n\t// groups is the current group name stack for attributes added later.\n\tgroups\t[]string\n}",
+          "doc": "Handler 是一个将记录写入 [logrus.Logger] 的 [slog.Handler]。\n\n它旨在将通过 slog 记录日志的库或应用代码桥接到\n现有的 Logrus 日志记录器，例如在渐进迁移期间。\n\n默认情况下，slog 级别使用 [SlogLevel] 进行映射。\n设置 [HandlerOptions.LevelMapper] 以自定义映射。\n\n映射到 [logrus.FatalLevel] 或 [logrus.PanicLevel] 仅保留级别；\n处理记录不会退出或 panic。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Handler"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||HandlerOptions",
+          "kind": "type",
+          "name": "HandlerOptions",
+          "sig": "type HandlerOptions struct {\n\t// AddSource causes the handler to include the source code position\n\t// of the log statement in the Logrus entry.\n\tAddSource\tbool\n\n\t// LevelMapper maps slog levels to Logrus levels. If nil, the default\n\t// mapping is used. Set it to customize level mapping, for example to map\n\t// custom slog levels to specific Logrus levels.\n\tLevelMapper\tfunc(slog.Level) logrus.Level\n}",
+          "doc": "HandlerOptions 是 [Handler] 的选项。\n零值 HandlerOptions 完全由默认值组成。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#HandlerOptions"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||Hook",
+          "kind": "type",
+          "name": "Hook",
+          "sig": "type Hook struct {\n\tlogger\t*slog.Logger\n\topts\tHookOptions\n}",
+          "doc": "Hook 将 Logrus 条目发送到 slog。\n\n它旨在将通过 Logrus 记录日志的库或应用代码桥接到\n现有的 slog 日志记录器，例如在渐进迁移期间。\n\n默认情况下，Logrus 级别使用 [Level] 进行映射。设置\n[HookOptions.LevelMapper] 以自定义映射。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Hook"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||HookOptions",
+          "kind": "type",
+          "name": "HookOptions",
+          "sig": "type HookOptions struct {\n\t// LevelMapper maps Logrus levels to slog levels. If nil, the default\n\t// mapping is used. Set it to customize level mapping, for example to map\n\t// custom Logrus levels to specific slog levels.\n\tLevelMapper func(logrus.Level) slog.Level\n}",
+          "doc": "HookOptions 是 [Hook] 的选项。\n零值 HookOptions 完全由默认值组成。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#HookOptions"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||Level",
+          "kind": "type",
+          "name": "Level",
+          "sig": "type Level logrus.Level",
+          "doc": "Level 使用默认的 Logrus 到 slog 级别映射，\n将 [logrus.Level] 适配为 [slog.Leveler]：\n\n  - [logrus.TraceLevel] -> [slog.LevelDebug] - 4\n  - [logrus.DebugLevel] -> [slog.LevelDebug]\n  - [logrus.InfoLevel] -> [slog.LevelInfo]\n  - [logrus.WarnLevel] -> [slog.LevelWarn]\n  - [logrus.ErrorLevel] -> [slog.LevelError]\n  - [logrus.FatalLevel] -> [slog.LevelError] + 2\n  - [logrus.PanicLevel] -> [slog.LevelError] + 4\n\n未知的 Logrus 级别映射到 [slog.LevelError]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Level"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||Leveler",
+          "kind": "type",
+          "name": "Leveler",
+          "sig": "type Leveler interface {\n\tLevel() logrus.Level\n}",
+          "doc": "Leveler 提供一个 [logrus.Level] 值。\n\n它是 [slog.Leveler] 在 Logrus 中的对应物。\n\n由于 [SlogLevel] 本身实现了 Leveler，客户端通常只需要在需要\nLeveler 的地方提供 SlogLevel 值。\n需要动态改变级别的客户端可以提供更复杂的\nLeveler 实现。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#Leveler"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||NewHandler",
+          "kind": "func",
+          "name": "NewHandler",
+          "sig": "func NewHandler(logger *logrus.Logger, opts *HandlerOptions) *Handler",
+          "doc": "NewHandler 创建一个写入所提供 [logrus.Logger] 的 [slog.Handler]。\n\n提供的 logger 不能为 nil。如果 logger 为 nil，NewHandler 会 panic。\n如果 opts 为 nil，则使用默认选项。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus/hooks/slog",
+              "name": "Handler",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#NewHandler"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||NewHook",
+          "kind": "func",
+          "name": "NewHook",
+          "sig": "func NewHook(logger *slog.Logger, opts *HookOptions) *Hook",
+          "doc": "NewHook 创建一个将日志发送到所提供 [slog.Logger] 的 [logrus.Hook]。\n\n此钩子旨在用于从 Logrus 迁移到 slog 的过渡期间，\n或作为应用中不同部分或依赖不同日志记录器的\n不同库之间的垫片。\n\n提供的 logger 不能为 nil。如果 logger 为 nil，NewHook 会 panic。\n如果 opts 为 nil，则使用默认选项。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus/hooks/slog",
+              "name": "Hook",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#NewHook"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/slog||SlogLevel",
+          "kind": "type",
+          "name": "SlogLevel",
+          "sig": "type SlogLevel slog.Level",
+          "doc": "SlogLevel 使用默认的 slog 到 Logrus 级别映射，\n将 [slog.Level] 适配为 [Leveler]：\n\n  - [slog.LevelDebug] - 4 -> [logrus.TraceLevel]\n  - [slog.LevelDebug] -> [logrus.DebugLevel]\n  - [slog.LevelInfo] -> [logrus.InfoLevel]\n  - [slog.LevelWarn] -> [logrus.WarnLevel]\n  - [slog.LevelError] -> [logrus.ErrorLevel]\n  - [slog.LevelError] + 2 -> [logrus.FatalLevel]\n  - [slog.LevelError] + 4 -> [logrus.PanicLevel]\n\n这些边界之间的级别映射到下一个较低的 Logrus 严重级别。\n低于 [slog.LevelDebug] 的级别映射到 [logrus.TraceLevel]，而达到或\n高于 Panic 边界的级别映射到 [logrus.PanicLevel]。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/slog#SlogLevel"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/sirupsen/logrus/hooks/syslog",
+      "name": "syslog",
+      "package_doc": "syslog 包。",
+      "entries": [
+        {
+          "key": "github.com/sirupsen/logrus/hooks/syslog|SyslogHook|Fire",
+          "kind": "method",
+          "recv": "SyslogHook",
+          "name": "Fire",
+          "sig": "func (*SyslogHook) Fire(entry *logrus.Entry) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/syslog#SyslogHook.Fire"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/syslog|SyslogHook|Levels",
+          "kind": "method",
+          "recv": "SyslogHook",
+          "name": "Levels",
+          "sig": "func (*SyslogHook) Levels() []logrus.Level",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/syslog#SyslogHook.Levels"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/syslog|SyslogHook|SyslogNetwork",
+          "kind": "field",
+          "recv": "SyslogHook",
+          "name": "SyslogNetwork",
+          "sig": "SyslogNetwork string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/syslog#SyslogHook.SyslogNetwork"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/syslog|SyslogHook|SyslogRaddr",
+          "kind": "field",
+          "recv": "SyslogHook",
+          "name": "SyslogRaddr",
+          "sig": "SyslogRaddr string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/syslog#SyslogHook.SyslogRaddr"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/syslog|SyslogHook|Writer",
+          "kind": "field",
+          "recv": "SyslogHook",
+          "name": "Writer",
+          "sig": "Writer *syslog.Writer",
+          "doc": "",
+          "var_type": {
+            "pkg": "log/syslog",
+            "name": "Writer",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/syslog#SyslogHook.Writer"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/syslog||NewSyslogHook",
+          "kind": "func",
+          "name": "NewSyslogHook",
+          "sig": "func NewSyslogHook(network, raddr string, priority syslog.Priority, tag string) (*SyslogHook, error)",
+          "doc": "NewSyslogHook 创建一个要添加到 logger 实例的钩子。\n\n调用方式如下：\n\n\thook, err := NewSyslogHook(\"udp\", \"localhost:514\", syslog.LOG_DEBUG, \"\")\n\tif err == nil {\n\t\tlog.Hooks.Add(hook)\n\t}",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus/hooks/syslog",
+              "name": "SyslogHook",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/syslog#NewSyslogHook"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/syslog||SyslogHook",
+          "kind": "type",
+          "name": "SyslogHook",
+          "sig": "type SyslogHook struct {\n\tWriter\t\t*syslog.Writer\n\tSyslogNetwork\tstring\n\tSyslogRaddr\tstring\n}",
+          "doc": "SyslogHook 用于通过 syslog 发送日志。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/syslog#SyslogHook"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/sirupsen/logrus/hooks/test",
+      "name": "test",
+      "package_doc": "Package test 用于测试 logrus。\n它提供一个简单的钩子，用于注册已记录的日志消息。",
+      "entries": [
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test|Hook|AllEntries",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "AllEntries",
+          "sig": "func (*Hook) AllEntries() []*logrus.Entry",
+          "doc": "AllEntries 返回所有已记录的条目。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#Hook.AllEntries"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test|Hook|Entries",
+          "kind": "field",
+          "recv": "Hook",
+          "name": "Entries",
+          "sig": "Entries []logrus.Entry",
+          "doc": "Entries 是此钩子接收到的所有条目的数组。\n如需安全访问，请使用 AllEntries() 方法，而不要直接读取\n此值。",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Entry",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#Hook.Entries"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test|Hook|Fire",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Fire",
+          "sig": "func (*Hook) Fire(e *logrus.Entry) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#Hook.Fire"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test|Hook|LastEntry",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "LastEntry",
+          "sig": "func (*Hook) LastEntry() *logrus.Entry",
+          "doc": "LastEntry 返回最后记录的条目，或者 nil。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Entry",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#Hook.LastEntry"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test|Hook|Levels",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Levels",
+          "sig": "func (*Hook) Levels() []logrus.Level",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#Hook.Levels"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test|Hook|Reset",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Reset",
+          "sig": "func (*Hook) Reset()",
+          "doc": "Reset 从该测试钩子中移除所有 Entries。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#Hook.Reset"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test||Hook",
+          "kind": "type",
+          "name": "Hook",
+          "sig": "type Hook struct {\n\t// Entries is an array of all entries that have been received by this hook.\n\t// For safe access, use the AllEntries() method, rather than reading this\n\t// value directly.\n\tEntries\t[]logrus.Entry\n\tmu\tsync.RWMutex\n}",
+          "doc": "Hook 是专为在测试场景中处理日志而设计的钩子。",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#Hook"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test||NewGlobal",
+          "kind": "func",
+          "name": "NewGlobal",
+          "sig": "func NewGlobal() *Hook",
+          "doc": "NewGlobal 为全局日志记录器安装一个测试钩子。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus/hooks/test",
+              "name": "Hook",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#NewGlobal"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test||NewLocal",
+          "kind": "func",
+          "name": "NewLocal",
+          "sig": "func NewLocal(logger *logrus.Logger) *Hook",
+          "doc": "NewLocal 为给定的本地日志记录器安装一个测试钩子。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus/hooks/test",
+              "name": "Hook",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#NewLocal"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/test||NewNullLogger",
+          "kind": "func",
+          "name": "NewNullLogger",
+          "sig": "func NewNullLogger() (*logrus.Logger, *Hook)",
+          "doc": "NewNullLogger 创建一个丢弃日志的记录器并安装该测试钩子。",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Logger",
+              "ptr": true
+            },
+            {
+              "pkg": "github.com/sirupsen/logrus/hooks/test",
+              "name": "Hook",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/test#NewNullLogger"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/sirupsen/logrus/hooks/writer",
+      "name": "writer",
+      "package_doc": "writer 包。",
+      "entries": [
+        {
+          "key": "github.com/sirupsen/logrus/hooks/writer|Hook|Fire",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Fire",
+          "sig": "func (*Hook) Fire(entry *logrus.Entry) error",
+          "doc": "Fire 会在使用当前钩子调用某个日志函数时被调用\n它将把日志条目格式化为字符串，并写入相应的 writer",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/writer#Hook.Fire"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/writer|Hook|Levels",
+          "kind": "method",
+          "recv": "Hook",
+          "name": "Levels",
+          "sig": "func (*Hook) Levels() []logrus.Level",
+          "doc": "Levels 定义此钩子会在哪些日志级别上触发",
+          "results": [
+            {
+              "pkg": "github.com/sirupsen/logrus",
+              "name": "Level",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/writer#Hook.Levels"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/writer|Hook|LogLevels",
+          "kind": "field",
+          "recv": "Hook",
+          "name": "LogLevels",
+          "sig": "LogLevels []logrus.Level",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/sirupsen/logrus",
+            "name": "Level",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/writer#Hook.LogLevels"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/writer|Hook|Writer",
+          "kind": "field",
+          "recv": "Hook",
+          "name": "Writer",
+          "sig": "Writer io.Writer",
+          "doc": "",
+          "var_type": {
+            "pkg": "io",
+            "name": "Writer",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/writer#Hook.Writer"
+        },
+        {
+          "key": "github.com/sirupsen/logrus/hooks/writer||Hook",
+          "kind": "type",
+          "name": "Hook",
+          "sig": "type Hook struct {\n\tWriter\t\tio.Writer\n\tLogLevels\t[]logrus.Level\n}",
+          "doc": "Hook 是一个将指定 LogLevels 的日志写入指定 Writer 的钩子",
+          "url": "https://pkg.go.dev/github.com/sirupsen/logrus/hooks/writer#Hook"
+        }
+      ]
+    }
+  ]
+}
