@@ -1,0 +1,3826 @@
+{
+  "module": "github.com/jmoiron/sqlx",
+  "version": "v1.4.0",
+  "license": "MIT",
+  "source": "https://github.com/jmoiron/sqlx",
+  "packages": [
+    {
+      "pkg": "github.com/jmoiron/sqlx",
+      "name": "sqlx",
+      "package_doc": "sqlx 包为 database/sql 提供通用扩展。\n\n它旨在无缝包装 database/sql，并提供在开发数据库驱动应用时非常有用的便捷方法。底层 database/sql 的方法均未被更改。相反，所有扩展行为均通过在包装类型上定义的新方法实现。\n\n新增功能包括扫描到结构体、命名查询支持、针对不同驱动的查询重绑定、常见错误处理的便捷简写等。",
+      "entries": [
+        {
+          "key": "github.com/jmoiron/sqlx|ColScanner|Columns",
+          "kind": "method",
+          "recv": "ColScanner",
+          "name": "Columns",
+          "sig": "func (ColScanner) Columns() ([]string, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ColScanner.Columns"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|ColScanner|Err",
+          "kind": "method",
+          "recv": "ColScanner",
+          "name": "Err",
+          "sig": "func (ColScanner) Err() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ColScanner.Err"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|ColScanner|Scan",
+          "kind": "method",
+          "recv": "ColScanner",
+          "name": "Scan",
+          "sig": "func (ColScanner) Scan(dest ...interface{}) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ColScanner.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|BeginTxx",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "BeginTxx",
+          "sig": "func (*Conn) BeginTxx(ctx context.Context, opts *sql.TxOptions) (*Tx, error)",
+          "doc": "BeginTxx 开始一个事务，并返回 *sqlx.Tx 而不是 *sql.Tx。\n\n提供的上下文会一直使用到事务提交或回滚。如果上下文被取消，sql 包将回滚事务。如果传递给 BeginxContext 的上下文被取消，Tx.Commit 将返回错误。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.BeginTxx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|Conn",
+          "kind": "field",
+          "recv": "Conn",
+          "name": "Conn",
+          "sig": "*sql.Conn",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "Conn",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.Conn"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|GetContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "GetContext",
+          "sig": "func (*Conn) GetContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "使用此 Conn 的 GetContext。\n任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|Mapper",
+          "kind": "field",
+          "recv": "Conn",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|PreparexContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "PreparexContext",
+          "sig": "func (*Conn) PreparexContext(ctx context.Context, query string) (*Stmt, error)",
+          "doc": "PreparexContext 返回 sqlx.Stmt 而不是 sql.Stmt。\n\n提供的上下文用于准备语句，而不是执行语句。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.PreparexContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|QueryRowxContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "QueryRowxContext",
+          "sig": "func (*Conn) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "QueryRowxContext 查询数据库并返回 *sqlx.Row。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|QueryxContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "QueryxContext",
+          "sig": "func (*Conn) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "QueryxContext 查询数据库并返回 *sqlx.Rows。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|Rebind",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "Rebind",
+          "sig": "func (*Conn) Rebind(query string) string",
+          "doc": "在 Conn 的 bindvar 类型中重绑定查询。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.Rebind"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Conn|SelectContext",
+          "kind": "method",
+          "recv": "Conn",
+          "name": "SelectContext",
+          "sig": "func (*Conn) SelectContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "使用此 Conn 的 SelectContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|BeginTxx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "BeginTxx",
+          "sig": "func (*DB) BeginTxx(ctx context.Context, opts *sql.TxOptions) (*Tx, error)",
+          "doc": "BeginTxx 开始一个事务，并返回 *sqlx.Tx 而不是 *sql.Tx。\n\n提供的上下文会一直使用到事务提交或回滚。如果上下文被取消，sql 包将回滚事务。如果传递给 BeginxContext 的上下文被取消，Tx.Commit 将返回错误。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.BeginTxx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Beginx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Beginx",
+          "sig": "func (*DB) Beginx() (*Tx, error)",
+          "doc": "Beginx 开始一个事务，并返回 *sqlx.Tx 而不是 *sql.Tx。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Beginx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|BindNamed",
+          "kind": "method",
+          "recv": "DB",
+          "name": "BindNamed",
+          "sig": "func (*DB) BindNamed(query string, arg interface{}) (string, []interface{}, error)",
+          "doc": "BindNamed 使用 DB 驱动的 bindvar 类型绑定查询。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.BindNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Connx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Connx",
+          "sig": "func (*DB) Connx(ctx context.Context) (*Conn, error)",
+          "doc": "Connx 返回 *sqlx.Conn 而不是 *sql.Conn。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Conn",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Connx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|DB",
+          "kind": "field",
+          "recv": "DB",
+          "name": "DB",
+          "sig": "*sql.DB",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "DB",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.DB"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|DriverName",
+          "kind": "method",
+          "recv": "DB",
+          "name": "DriverName",
+          "sig": "func (*DB) DriverName() string",
+          "doc": "DriverName 返回传递给此 DB 的 Open 函数的 driverName。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.DriverName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Get",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Get",
+          "sig": "func (*DB) Get(dest interface{}, query string, args ...interface{}) error",
+          "doc": "使用此 DB 的 Get。\n任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|GetContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "GetContext",
+          "sig": "func (*DB) GetContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "使用此 DB 的 GetContext。\n任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Mapper",
+          "kind": "field",
+          "recv": "DB",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MapperFunc",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MapperFunc",
+          "sig": "func (*DB) MapperFunc(mf func(string) string)",
+          "doc": "MapperFunc 使用默认的 sqlx 结构体标签和提供的 mapper 函数为此 db 设置新的 mapper。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MapperFunc"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MustBegin",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MustBegin",
+          "sig": "func (*DB) MustBegin() *Tx",
+          "doc": "MustBegin 开始一个事务，出错时 panic。返回 *sqlx.Tx 而不是 *sql.Tx。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MustBegin"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MustBeginTx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MustBeginTx",
+          "sig": "func (*DB) MustBeginTx(ctx context.Context, opts *sql.TxOptions) *Tx",
+          "doc": "MustBeginTx 开始一个事务，出错时 panic。返回 *sqlx.Tx 而不是 *sql.Tx。\n\n提供的上下文会一直使用到事务提交或回滚。如果上下文被取消，sql 包将回滚事务。如果传递给 MustBeginContext 的上下文被取消，Tx.Commit 将返回错误。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MustBeginTx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MustExec",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MustExec",
+          "sig": "func (*DB) MustExec(query string, args ...interface{}) sql.Result",
+          "doc": "MustExec（panic）使用此数据库运行 MustExec。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|MustExecContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "MustExecContext",
+          "sig": "func (*DB) MustExecContext(ctx context.Context, query string, args ...interface{}) sql.Result",
+          "doc": "MustExecContext（panic）使用此数据库运行 MustExec。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|NamedExec",
+          "kind": "method",
+          "recv": "DB",
+          "name": "NamedExec",
+          "sig": "func (*DB) NamedExec(query string, arg interface{}) (sql.Result, error)",
+          "doc": "使用此 DB 的 NamedExec。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.NamedExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|NamedExecContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "NamedExecContext",
+          "sig": "func (*DB) NamedExecContext(ctx context.Context, query string, arg interface{}) (sql.Result, error)",
+          "doc": "使用此 DB 的 NamedExecContext。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.NamedExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|NamedQuery",
+          "kind": "method",
+          "recv": "DB",
+          "name": "NamedQuery",
+          "sig": "func (*DB) NamedQuery(query string, arg interface{}) (*Rows, error)",
+          "doc": "使用此 DB 的 NamedQuery。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.NamedQuery"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|NamedQueryContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "NamedQueryContext",
+          "sig": "func (*DB) NamedQueryContext(ctx context.Context, query string, arg interface{}) (*Rows, error)",
+          "doc": "使用此 DB 的 NamedQueryContext。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.NamedQueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|PrepareNamed",
+          "kind": "method",
+          "recv": "DB",
+          "name": "PrepareNamed",
+          "sig": "func (*DB) PrepareNamed(query string) (*NamedStmt, error)",
+          "doc": "PrepareNamed 返回 sqlx.NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.PrepareNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|PrepareNamedContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "PrepareNamedContext",
+          "sig": "func (*DB) PrepareNamedContext(ctx context.Context, query string) (*NamedStmt, error)",
+          "doc": "PrepareNamedContext 返回 sqlx.NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.PrepareNamedContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Preparex",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Preparex",
+          "sig": "func (*DB) Preparex(query string) (*Stmt, error)",
+          "doc": "Preparex 返回 sqlx.Stmt 而不是 sql.Stmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Preparex"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|PreparexContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "PreparexContext",
+          "sig": "func (*DB) PreparexContext(ctx context.Context, query string) (*Stmt, error)",
+          "doc": "PreparexContext 返回 sqlx.Stmt 而不是 sql.Stmt。\n\n提供的上下文用于准备语句，而不是执行语句。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.PreparexContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|QueryRowx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "QueryRowx",
+          "sig": "func (*DB) QueryRowx(query string, args ...interface{}) *Row",
+          "doc": "QueryRowx 查询数据库并返回 *sqlx.Row。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|QueryRowxContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "QueryRowxContext",
+          "sig": "func (*DB) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "QueryRowxContext 查询数据库并返回 *sqlx.Row。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Queryx",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Queryx",
+          "sig": "func (*DB) Queryx(query string, args ...interface{}) (*Rows, error)",
+          "doc": "Queryx 查询数据库并返回 *sqlx.Rows。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|QueryxContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "QueryxContext",
+          "sig": "func (*DB) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "QueryxContext 查询数据库并返回 *sqlx.Rows。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Rebind",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Rebind",
+          "sig": "func (*DB) Rebind(query string) string",
+          "doc": "Rebind 将查询从 QUESTION 转换为 DB 驱动的 bindvar 类型。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Rebind"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Select",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Select",
+          "sig": "func (*DB) Select(dest interface{}, query string, args ...interface{}) error",
+          "doc": "使用此 DB 的 Select。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|SelectContext",
+          "kind": "method",
+          "recv": "DB",
+          "name": "SelectContext",
+          "sig": "func (*DB) SelectContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "使用此 DB 的 SelectContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|DB|Unsafe",
+          "kind": "method",
+          "recv": "DB",
+          "name": "Unsafe",
+          "sig": "func (*DB) Unsafe() *DB",
+          "doc": "Unsafe 返回一个 DB 版本，当 SQL 结果中的列在目标结构体中没有对应字段时，扫描会静默成功。由此 DB 创建的 sqlx.Stmt 和 sqlx.Tx 将继承其安全行为。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB.Unsafe"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|ExecerContext|ExecContext",
+          "kind": "method",
+          "recv": "ExecerContext",
+          "name": "ExecContext",
+          "sig": "func (ExecerContext) ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ExecerContext.ExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Execer|Exec",
+          "kind": "method",
+          "recv": "Execer",
+          "name": "Exec",
+          "sig": "func (Execer) Exec(query string, args ...interface{}) (sql.Result, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Execer.Exec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Close",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Close",
+          "sig": "func (*NamedStmt) Close() error",
+          "doc": "Close 关闭命名语句。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Close"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Exec",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Exec",
+          "sig": "func (*NamedStmt) Exec(arg interface{}) (sql.Result, error)",
+          "doc": "Exec 使用传入的结构体执行命名语句。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Exec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|ExecContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "ExecContext",
+          "sig": "func (*NamedStmt) ExecContext(ctx context.Context, arg interface{}) (sql.Result, error)",
+          "doc": "ExecContext 使用传入的结构体执行命名语句。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.ExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Get",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Get",
+          "sig": "func (*NamedStmt) Get(dest interface{}, arg interface{}) error",
+          "doc": "使用此 NamedStmt 的 Get\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|GetContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "GetContext",
+          "sig": "func (*NamedStmt) GetContext(ctx context.Context, dest interface{}, arg interface{}) error",
+          "doc": "使用此 NamedStmt 的 GetContext\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|MustExec",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "MustExec",
+          "sig": "func (*NamedStmt) MustExec(arg interface{}) sql.Result",
+          "doc": "MustExec 执行 NamedStmt，出错时 panic\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|MustExecContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "MustExecContext",
+          "sig": "func (*NamedStmt) MustExecContext(ctx context.Context, arg interface{}) sql.Result",
+          "doc": "MustExecContext 执行 NamedStmt，出错时 panic\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Params",
+          "kind": "field",
+          "recv": "NamedStmt",
+          "name": "Params",
+          "sig": "Params []string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Params"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Query",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Query",
+          "sig": "func (*NamedStmt) Query(arg interface{}) (*sql.Rows, error)",
+          "doc": "Query 使用结构体参数执行命名语句，返回行。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Query"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryContext",
+          "sig": "func (*NamedStmt) QueryContext(ctx context.Context, arg interface{}) (*sql.Rows, error)",
+          "doc": "QueryContext 使用结构体参数执行命名语句，返回行。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryRow",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryRow",
+          "sig": "func (*NamedStmt) QueryRow(arg interface{}) *Row",
+          "doc": "QueryRow 针对数据库执行命名语句。由于 sqlx 无法创建预先设置了绑定错误条件的 *sql.Row，sqlx 改为返回 *sqlx.Row。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryRow"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryRowContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryRowContext",
+          "sig": "func (*NamedStmt) QueryRowContext(ctx context.Context, arg interface{}) *Row",
+          "doc": "QueryRowContext 针对数据库执行命名语句。由于 sqlx 无法创建预先设置了绑定错误条件的 *sql.Row，sqlx 改为返回 *sqlx.Row。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryRowContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryRowx",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryRowx",
+          "sig": "func (*NamedStmt) QueryRowx(arg interface{}) *Row",
+          "doc": "此 NamedStmt 的 QueryRowx。由于 QueryRow 的限制，这是 QueryRow 的别名。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryRowxContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryRowxContext",
+          "sig": "func (*NamedStmt) QueryRowxContext(ctx context.Context, arg interface{}) *Row",
+          "doc": "此 NamedStmt 的 QueryRowxContext。由于 QueryRow 的限制，这是 QueryRow 的别名。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryString",
+          "kind": "field",
+          "recv": "NamedStmt",
+          "name": "QueryString",
+          "sig": "QueryString string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryString"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Queryx",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Queryx",
+          "sig": "func (*NamedStmt) Queryx(arg interface{}) (*Rows, error)",
+          "doc": "使用此 NamedStmt 的 Queryx\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|QueryxContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "QueryxContext",
+          "sig": "func (*NamedStmt) QueryxContext(ctx context.Context, arg interface{}) (*Rows, error)",
+          "doc": "使用此 NamedStmt 的 QueryxContext\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Select",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Select",
+          "sig": "func (*NamedStmt) Select(dest interface{}, arg interface{}) error",
+          "doc": "使用此 NamedStmt 的 Select\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|SelectContext",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "SelectContext",
+          "sig": "func (*NamedStmt) SelectContext(ctx context.Context, dest interface{}, arg interface{}) error",
+          "doc": "使用此 NamedStmt 的 SelectContext\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Stmt",
+          "kind": "field",
+          "recv": "NamedStmt",
+          "name": "Stmt",
+          "sig": "Stmt *Stmt",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx",
+            "name": "Stmt",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Stmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|NamedStmt|Unsafe",
+          "kind": "method",
+          "recv": "NamedStmt",
+          "name": "Unsafe",
+          "sig": "func (*NamedStmt) Unsafe() *NamedStmt",
+          "doc": "Unsafe 创建 NamedStmt 的不安全版本",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt.Unsafe"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|PreparerContext|PrepareContext",
+          "kind": "method",
+          "recv": "PreparerContext",
+          "name": "PrepareContext",
+          "sig": "func (PreparerContext) PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#PreparerContext.PrepareContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Preparer|Prepare",
+          "kind": "method",
+          "recv": "Preparer",
+          "name": "Prepare",
+          "sig": "func (Preparer) Prepare(query string) (*sql.Stmt, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Preparer.Prepare"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|QueryerContext|QueryContext",
+          "kind": "method",
+          "recv": "QueryerContext",
+          "name": "QueryContext",
+          "sig": "func (QueryerContext) QueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QueryerContext.QueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|QueryerContext|QueryRowxContext",
+          "kind": "method",
+          "recv": "QueryerContext",
+          "name": "QueryRowxContext",
+          "sig": "func (QueryerContext) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QueryerContext.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|QueryerContext|QueryxContext",
+          "kind": "method",
+          "recv": "QueryerContext",
+          "name": "QueryxContext",
+          "sig": "func (QueryerContext) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QueryerContext.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Queryer|Query",
+          "kind": "method",
+          "recv": "Queryer",
+          "name": "Query",
+          "sig": "func (Queryer) Query(query string, args ...interface{}) (*sql.Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Queryer.Query"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Queryer|QueryRowx",
+          "kind": "method",
+          "recv": "Queryer",
+          "name": "QueryRowx",
+          "sig": "func (Queryer) QueryRowx(query string, args ...interface{}) *Row",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Queryer.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Queryer|Queryx",
+          "kind": "method",
+          "recv": "Queryer",
+          "name": "Queryx",
+          "sig": "func (Queryer) Queryx(query string, args ...interface{}) (*Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Queryer.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|MapScan",
+          "kind": "method",
+          "recv": "Rows",
+          "name": "MapScan",
+          "sig": "func (*Rows) MapScan(dest map[string]interface{}) error",
+          "doc": "使用此 Rows 的 MapScan。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.MapScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|Mapper",
+          "kind": "field",
+          "recv": "Rows",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|Rows",
+          "kind": "field",
+          "recv": "Rows",
+          "name": "Rows",
+          "sig": "*sql.Rows",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "Rows",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.Rows"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|SliceScan",
+          "kind": "method",
+          "recv": "Rows",
+          "name": "SliceScan",
+          "sig": "func (*Rows) SliceScan() ([]interface{}, error)",
+          "doc": "使用此 Rows 的 SliceScan。",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.SliceScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Rows|StructScan",
+          "kind": "method",
+          "recv": "Rows",
+          "name": "StructScan",
+          "sig": "func (*Rows) StructScan(dest interface{}) error",
+          "doc": "StructScan 类似于 sql.Rows.Scan，但将单行扫描到单个结构体中。当 Select() 的内存占用可能过高时，可使用此方法并手动遍历 Rows。*Rows.StructScan 会缓存将列位置匹配到字段的反射工作，以避免每次扫描的这部分开销，这意味着对同一 Rows 实例使用不同结构体类型运行 StructScan 是不安全的。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows.StructScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|ColumnTypes",
+          "kind": "method",
+          "recv": "Row",
+          "name": "ColumnTypes",
+          "sig": "func (*Row) ColumnTypes() ([]*sql.ColumnType, error)",
+          "doc": "ColumnTypes 返回底层的 sql.Rows.ColumnTypes()，或延迟的错误",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "ColumnType",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.ColumnTypes"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|Columns",
+          "kind": "method",
+          "recv": "Row",
+          "name": "Columns",
+          "sig": "func (*Row) Columns() ([]string, error)",
+          "doc": "Columns 返回底层的 sql.Rows.Columns()，或通常由 Row.Scan() 返回的延迟错误",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.Columns"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|Err",
+          "kind": "method",
+          "recv": "Row",
+          "name": "Err",
+          "sig": "func (*Row) Err() error",
+          "doc": "Err 返回扫描时遇到的错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.Err"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|MapScan",
+          "kind": "method",
+          "recv": "Row",
+          "name": "MapScan",
+          "sig": "func (*Row) MapScan(dest map[string]interface{}) error",
+          "doc": "使用此 Rows 的 MapScan。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.MapScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|Mapper",
+          "kind": "field",
+          "recv": "Row",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|Scan",
+          "kind": "method",
+          "recv": "Row",
+          "name": "Scan",
+          "sig": "func (*Row) Scan(dest ...interface{}) error",
+          "doc": "Scan 是 sql.Row.Scan 的固定实现，不会在存在内部 rows 对象的底层错误时将其丢弃。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|SliceScan",
+          "kind": "method",
+          "recv": "Row",
+          "name": "SliceScan",
+          "sig": "func (*Row) SliceScan() ([]interface{}, error)",
+          "doc": "使用此 Rows 的 SliceScan。",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.SliceScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Row|StructScan",
+          "kind": "method",
+          "recv": "Row",
+          "name": "StructScan",
+          "sig": "func (*Row) StructScan(dest interface{}) error",
+          "doc": "将单行 StructScan 到 dest。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row.StructScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Get",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "Get",
+          "sig": "func (*Stmt) Get(dest interface{}, args ...interface{}) error",
+          "doc": "使用预处理语句的 Get。\n任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|GetContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "GetContext",
+          "sig": "func (*Stmt) GetContext(ctx context.Context, dest interface{}, args ...interface{}) error",
+          "doc": "使用预处理语句的 GetContext。\n任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Mapper",
+          "kind": "field",
+          "recv": "Stmt",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|MustExec",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "MustExec",
+          "sig": "func (*Stmt) MustExec(args ...interface{}) sql.Result",
+          "doc": "使用此语句的 MustExec（panic）。注意错误输出中的查询部分将为空白，因为 Stmt 不会暴露其查询。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|MustExecContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "MustExecContext",
+          "sig": "func (*Stmt) MustExecContext(ctx context.Context, args ...interface{}) sql.Result",
+          "doc": "使用此语句的 MustExecContext（panic）。注意错误输出中的查询部分将为空白，因为 Stmt 不会暴露其查询。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|QueryRowx",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "QueryRowx",
+          "sig": "func (*Stmt) QueryRowx(args ...interface{}) *Row",
+          "doc": "使用此语句的 QueryRowx。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|QueryRowxContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "QueryRowxContext",
+          "sig": "func (*Stmt) QueryRowxContext(ctx context.Context, args ...interface{}) *Row",
+          "doc": "使用此语句的 QueryRowxContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Queryx",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "Queryx",
+          "sig": "func (*Stmt) Queryx(args ...interface{}) (*Rows, error)",
+          "doc": "使用此语句的 Queryx。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|QueryxContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "QueryxContext",
+          "sig": "func (*Stmt) QueryxContext(ctx context.Context, args ...interface{}) (*Rows, error)",
+          "doc": "使用此语句的 QueryxContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Select",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "Select",
+          "sig": "func (*Stmt) Select(dest interface{}, args ...interface{}) error",
+          "doc": "使用预处理语句的 Select。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|SelectContext",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "SelectContext",
+          "sig": "func (*Stmt) SelectContext(ctx context.Context, dest interface{}, args ...interface{}) error",
+          "doc": "使用预处理语句的 SelectContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Stmt",
+          "kind": "field",
+          "recv": "Stmt",
+          "name": "Stmt",
+          "sig": "*sql.Stmt",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "Stmt",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Stmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Stmt|Unsafe",
+          "kind": "method",
+          "recv": "Stmt",
+          "name": "Unsafe",
+          "sig": "func (*Stmt) Unsafe() *Stmt",
+          "doc": "Unsafe 返回一个 Stmt 版本，当 SQL 结果中的列在目标结构体中没有对应字段时，扫描会静默成功。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt.Unsafe"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|BindNamed",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "BindNamed",
+          "sig": "func (*Tx) BindNamed(query string, arg interface{}) (string, []interface{}, error)",
+          "doc": "BindNamed 在事务的 bindvar 类型中绑定查询。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.BindNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|DriverName",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "DriverName",
+          "sig": "func (*Tx) DriverName() string",
+          "doc": "DriverName 返回开启此事务的 DB 所使用的 driverName。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.DriverName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Get",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Get",
+          "sig": "func (*Tx) Get(dest interface{}, query string, args ...interface{}) error",
+          "doc": "在事务中 Get。\n任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|GetContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "GetContext",
+          "sig": "func (*Tx) GetContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "在事务和上下文中 GetContext。\n任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Mapper",
+          "kind": "field",
+          "recv": "Tx",
+          "name": "Mapper",
+          "sig": "Mapper *reflectx.Mapper",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "Mapper",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|MustExec",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "MustExec",
+          "sig": "func (*Tx) MustExec(query string, args ...interface{}) sql.Result",
+          "doc": "MustExec 在事务中运行 MustExec。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|MustExecContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "MustExecContext",
+          "sig": "func (*Tx) MustExecContext(ctx context.Context, query string, args ...interface{}) sql.Result",
+          "doc": "MustExecContext 在事务中运行 MustExecContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedExec",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedExec",
+          "sig": "func (*Tx) NamedExec(query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExec 在事务中执行命名查询。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedExecContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedExecContext",
+          "sig": "func (*Tx) NamedExecContext(ctx context.Context, query string, arg interface{}) (sql.Result, error)",
+          "doc": "使用此 Tx 的 NamedExecContext。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedQuery",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedQuery",
+          "sig": "func (*Tx) NamedQuery(query string, arg interface{}) (*Rows, error)",
+          "doc": "在事务中 NamedQuery。\n任何命名占位符参数都会被替换为 arg 中的字段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedQuery"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedStmt",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedStmt",
+          "sig": "func (*Tx) NamedStmt(stmt *NamedStmt) *NamedStmt",
+          "doc": "NamedStmt 返回在事务中运行的预处理语句版本。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedStmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|NamedStmtContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "NamedStmtContext",
+          "sig": "func (*Tx) NamedStmtContext(ctx context.Context, stmt *NamedStmt) *NamedStmt",
+          "doc": "NamedStmtContext 返回在事务中运行的预处理语句版本。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.NamedStmtContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|PrepareNamed",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "PrepareNamed",
+          "sig": "func (*Tx) PrepareNamed(query string) (*NamedStmt, error)",
+          "doc": "PrepareNamed 返回 sqlx.NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.PrepareNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|PrepareNamedContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "PrepareNamedContext",
+          "sig": "func (*Tx) PrepareNamedContext(ctx context.Context, query string) (*NamedStmt, error)",
+          "doc": "PrepareNamedContext 返回 sqlx.NamedStmt",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "NamedStmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.PrepareNamedContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Preparex",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Preparex",
+          "sig": "func (*Tx) Preparex(query string) (*Stmt, error)",
+          "doc": "Preparex 在事务中准备语句。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Preparex"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|PreparexContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "PreparexContext",
+          "sig": "func (*Tx) PreparexContext(ctx context.Context, query string) (*Stmt, error)",
+          "doc": "PreparexContext 返回 sqlx.Stmt 而不是 sql.Stmt。\n\n提供的上下文用于准备语句，而不是执行语句。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.PreparexContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|QueryRowx",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "QueryRowx",
+          "sig": "func (*Tx) QueryRowx(query string, args ...interface{}) *Row",
+          "doc": "在事务中 QueryRowx。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|QueryRowxContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "QueryRowxContext",
+          "sig": "func (*Tx) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "在事务和上下文中 QueryRowxContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Queryx",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Queryx",
+          "sig": "func (*Tx) Queryx(query string, args ...interface{}) (*Rows, error)",
+          "doc": "在事务中 Queryx。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|QueryxContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "QueryxContext",
+          "sig": "func (*Tx) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "在事务和上下文中 QueryxContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Rebind",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Rebind",
+          "sig": "func (*Tx) Rebind(query string) string",
+          "doc": "在事务的 bindvar 类型中重绑定查询。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Rebind"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Select",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Select",
+          "sig": "func (*Tx) Select(dest interface{}, query string, args ...interface{}) error",
+          "doc": "在事务中 Select。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|SelectContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "SelectContext",
+          "sig": "func (*Tx) SelectContext(ctx context.Context, dest interface{}, query string, args ...interface{}) error",
+          "doc": "在事务和上下文中 SelectContext。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Stmtx",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Stmtx",
+          "sig": "func (*Tx) Stmtx(stmt interface{}) *Stmt",
+          "doc": "Stmtx 返回在事务中运行的预处理语句版本。提供的 stmt 可以是 *sql.Stmt 或 *sqlx.Stmt。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Stmtx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|StmtxContext",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "StmtxContext",
+          "sig": "func (*Tx) StmtxContext(ctx context.Context, stmt interface{}) *Stmt",
+          "doc": "StmtxContext 返回在事务中运行的预处理语句版本。提供的 stmt 可以是 *sql.Stmt 或 *sqlx.Stmt。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.StmtxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Tx",
+          "kind": "field",
+          "recv": "Tx",
+          "name": "Tx",
+          "sig": "*sql.Tx",
+          "doc": "",
+          "var_type": {
+            "pkg": "database/sql",
+            "name": "Tx",
+            "ptr": true
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Tx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|Tx|Unsafe",
+          "kind": "method",
+          "recv": "Tx",
+          "name": "Unsafe",
+          "sig": "func (*Tx) Unsafe() *Tx",
+          "doc": "Unsafe 返回一个 Tx 版本，当 SQL 结果中的列在目标结构体中没有对应字段时，扫描会静默成功。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Tx",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx.Unsafe"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|Exec",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "Exec",
+          "sig": "func (*qStmt) Exec(query string, args ...interface{}) (sql.Result, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.Exec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|ExecContext",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "ExecContext",
+          "sig": "func (*qStmt) ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.ExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|Query",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "Query",
+          "sig": "func (*qStmt) Query(query string, args ...interface{}) (*sql.Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.Query"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|QueryContext",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "QueryContext",
+          "sig": "func (*qStmt) QueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.QueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|QueryRowx",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "QueryRowx",
+          "sig": "func (*qStmt) QueryRowx(query string, args ...interface{}) *Row",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.QueryRowx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|QueryRowxContext",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "QueryRowxContext",
+          "sig": "func (*qStmt) QueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Row",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.QueryRowxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|Queryx",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "Queryx",
+          "sig": "func (*qStmt) Queryx(query string, args ...interface{}) (*Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.Queryx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx|qStmt|QueryxContext",
+          "kind": "method",
+          "recv": "qStmt",
+          "name": "QueryxContext",
+          "sig": "func (*qStmt) QueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#qStmt.QueryxContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||AT",
+          "kind": "const",
+          "name": "AT",
+          "sig": "const AT",
+          "doc": "Rebind、BindMap 和 BindStruct 支持的 bindvar 类型。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#AT"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||BindDriver",
+          "kind": "func",
+          "name": "BindDriver",
+          "sig": "func BindDriver(driverName string, bindType int)",
+          "doc": "BindDriver 将 driverName 的 BindType 设置为 bindType。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#BindDriver"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||BindNamed",
+          "kind": "func",
+          "name": "BindNamed",
+          "sig": "func BindNamed(bindType int, query string, arg interface{}) (string, []interface{}, error)",
+          "doc": "BindNamed 将结构体或映射绑定到带命名参数的查询。\n已弃用：请改用 sqlx.Named`，此方法未来可能被移除。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#BindNamed"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||BindType",
+          "kind": "func",
+          "name": "BindType",
+          "sig": "func BindType(driverName string) int",
+          "doc": "BindType 返回给定 drivername 的数据库对应的 bindtype。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#BindType"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||ColScanner",
+          "kind": "type",
+          "name": "ColScanner",
+          "sig": "type ColScanner interface {\n\tColumns() ([]string, error)\n\tScan(dest ...interface{}) error\n\tErr() error\n}",
+          "doc": "ColScanner 是 MapScan 和 SliceScan 使用的接口",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ColScanner"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Conn",
+          "kind": "type",
+          "name": "Conn",
+          "sig": "type Conn struct {\n\t*sql.Conn\n\tdriverName\tstring\n\tunsafe\t\tbool\n\tMapper\t\t*reflectx.Mapper\n}",
+          "doc": "Conn 是对 sql.Conn 的包装，提供额外功能",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Conn"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Connect",
+          "kind": "func",
+          "name": "Connect",
+          "sig": "func Connect(driverName, dataSourceName string) (*DB, error)",
+          "doc": "连接到数据库并通过 ping 进行验证。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Connect"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||ConnectContext",
+          "kind": "func",
+          "name": "ConnectContext",
+          "sig": "func ConnectContext(ctx context.Context, driverName, dataSourceName string) (*DB, error)",
+          "doc": "ConnectContext 连接到数据库并通过 ping 进行验证。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ConnectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||DB",
+          "kind": "type",
+          "name": "DB",
+          "sig": "type DB struct {\n\t*sql.DB\n\tdriverName\tstring\n\tunsafe\t\tbool\n\tMapper\t\t*reflectx.Mapper\n}",
+          "doc": "DB 是对 sql.DB 的包装，会在 Open 时记录 driverName，主要用于使用正确的 bindvar 自动绑定命名查询。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DB"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||DOLLAR",
+          "kind": "const",
+          "name": "DOLLAR",
+          "sig": "const DOLLAR",
+          "doc": "Rebind、BindMap 和 BindStruct 支持的 bindvar 类型。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#DOLLAR"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Execer",
+          "kind": "type",
+          "name": "Execer",
+          "sig": "type Execer interface {\n\tExec(query string, args ...interface{}) (sql.Result, error)\n}",
+          "doc": "Execer 是 MustExec 和 LoadFile 使用的接口",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Execer"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||ExecerContext",
+          "kind": "type",
+          "name": "ExecerContext",
+          "sig": "type ExecerContext interface {\n\tExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error)\n}",
+          "doc": "ExecerContext 是 MustExecContext 和 LoadFileContext 使用的接口",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ExecerContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Ext",
+          "kind": "type",
+          "name": "Ext",
+          "sig": "type Ext interface {\n\tbinder\n\tQueryer\n\tExecer\n}",
+          "doc": "Ext 是联合接口，可以绑定、查询和执行，供 NamedQuery 和 NamedExec 使用。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Ext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||ExtContext",
+          "kind": "type",
+          "name": "ExtContext",
+          "sig": "type ExtContext interface {\n\tbinder\n\tQueryerContext\n\tExecerContext\n}",
+          "doc": "ExtContext 是带 Context 的联合接口，可以绑定、查询和执行，供 NamedQueryContext 和 NamedExecContext 使用。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#ExtContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Get",
+          "kind": "func",
+          "name": "Get",
+          "sig": "func Get(q Queryer, dest interface{}, query string, args ...interface{}) error",
+          "doc": "Get 使用提供的 Queryer 执行 QueryRow，并将结果行扫描到 dest。如果 dest 可扫描，结果必须只有一列。否则使用 StructScan。Get 将像 row.Scan 一样返回 sql.ErrNoRows。\n任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Get"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||GetContext",
+          "kind": "func",
+          "name": "GetContext",
+          "sig": "func GetContext(ctx context.Context, q QueryerContext, dest interface{}, query string, args ...interface{}) error",
+          "doc": "GetContext 使用提供的 Queryer 执行 QueryRow，并将结果行扫描到 dest。如果 dest 可扫描，结果必须只有一列。否则使用 StructScan。Get 将像 row.Scan 一样返回 sql.ErrNoRows。任何占位符参数都会被替换为提供的参数。\n如果结果集为空，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#GetContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||In",
+          "kind": "func",
+          "name": "In",
+          "sig": "func In(query string, args ...interface{}) (string, []interface{}, error)",
+          "doc": "In 扩展 args 中的切片值，返回修改后的查询字符串和新参数列表，可由数据库执行。`query` 应使用 `?` bindVar。返回值使用 `?` bindVar。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#In"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||LoadFile",
+          "kind": "func",
+          "name": "LoadFile",
+          "sig": "func LoadFile(e Execer, path string) (*sql.Result, error)",
+          "doc": "LoadFile 执行文件中的每条语句（作为对 Exec 的单次调用）。\n如果在定位或读取路径处的文件时遇到错误，LoadFile 可能返回 nil *sql.Result。LoadFile 会将整个文件读入内存，因此不适合加载大型数据转储，但可用于初始化模式或加载索引。\n\nFIXME: 对于 mattn/go-sqlite3 或 go-mysql-driver/mysql 驱动，这在多语句文件中并非真正有效；pq 在这里似乎是个例外。通过要求某些具有 DriverName() 的东西然后尝试拆分查询来检测这一点将很难做对，其当前特定于驱动的行为被认为至少在其错误性上并不复杂。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#LoadFile"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||LoadFileContext",
+          "kind": "func",
+          "name": "LoadFileContext",
+          "sig": "func LoadFileContext(ctx context.Context, e ExecerContext, path string) (*sql.Result, error)",
+          "doc": "LoadFileContext 执行文件中的每条语句（作为对 Exec 的单次调用）。\n如果在定位或读取路径处的文件时遇到错误，LoadFileContext 可能返回 nil *sql.Result。LoadFile 会将整个文件读入内存，因此不适合加载大型数据转储，但可用于初始化模式或加载索引。\n\nFIXME: 对于 mattn/go-sqlite3 或 go-mysql-driver/mysql 驱动，这在多语句文件中并非真正有效；pq 在这里似乎是个例外。通过要求某些具有 DriverName() 的东西然后尝试拆分查询来检测这一点将很难做对，其当前特定于驱动的行为被认为至少在其错误性上并不复杂。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#LoadFileContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MapScan",
+          "kind": "func",
+          "name": "MapScan",
+          "sig": "func MapScan(r ColScanner, dest map[string]interface{}) error",
+          "doc": "MapScan 将单行扫描到 dest map[string]interface{}。\n当 SQL 结果可能不受你控制时（例如，如果你正在为执行来自输入的 SQL 的 SQL 服务器构建接口），可使用此方法获取结果。请不要将其用作主要接口！这会就地修改传入的映射，因此请谨慎重用同一映射。结果中出现多次的列将相互覆盖！",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MapScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MustConnect",
+          "kind": "func",
+          "name": "MustConnect",
+          "sig": "func MustConnect(driverName, dataSourceName string) *DB",
+          "doc": "MustConnect 连接到数据库，出错时 panic。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MustConnect"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MustExec",
+          "kind": "func",
+          "name": "MustExec",
+          "sig": "func MustExec(e Execer, query string, args ...interface{}) sql.Result",
+          "doc": "MustExec 使用 e 执行查询，如果发生错误则 panic。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MustExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MustExecContext",
+          "kind": "func",
+          "name": "MustExecContext",
+          "sig": "func MustExecContext(ctx context.Context, e ExecerContext, query string, args ...interface{}) sql.Result",
+          "doc": "MustExecContext 使用 e 执行查询，如果发生错误则 panic。\n任何占位符参数都会被替换为提供的参数。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MustExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||MustOpen",
+          "kind": "func",
+          "name": "MustOpen",
+          "sig": "func MustOpen(driverName, dataSourceName string) *DB",
+          "doc": "MustOpen 与 sql.Open 相同，但返回 *sqlx.DB，出错时 panic。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#MustOpen"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NAMED",
+          "kind": "const",
+          "name": "NAMED",
+          "sig": "const NAMED",
+          "doc": "Rebind、BindMap 和 BindStruct 支持的 bindvar 类型。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NAMED"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NameMapper",
+          "kind": "var",
+          "name": "NameMapper",
+          "sig": "var NameMapper = strings.ToLower",
+          "doc": "NameMapper 用于将列名映射到结构体字段名。默认情况下，它使用 strings.ToLower 将结构体字段名转为小写。可以将其设置为任意值，但建议在 sqlx 使用之前设置，因为名称到字段的映射会在首次用于某类型后被缓存。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NameMapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Named",
+          "kind": "func",
+          "name": "Named",
+          "sig": "func Named(query string, arg interface{}) (string, []interface{}, error)",
+          "doc": "Named 接收使用命名参数的查询和参数，返回一个包含可由数据库执行的参数列表的新查询。返回值使用 `?` bindvar。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Named"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedExec",
+          "kind": "func",
+          "name": "NamedExec",
+          "sig": "func NamedExec(e Ext, query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExec 使用 BindStruct 获取驱动可执行的查询，然后对结果运行 Exec。返回绑定或查询执行本身的错误。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedExec"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedExecContext",
+          "kind": "func",
+          "name": "NamedExecContext",
+          "sig": "func NamedExecContext(ctx context.Context, e ExtContext, query string, arg interface{}) (sql.Result, error)",
+          "doc": "NamedExecContext 使用 BindStruct 获取驱动可执行的查询，然后对结果运行 Exec。返回绑定或查询执行本身的错误。",
+          "results": [
+            {
+              "pkg": "database/sql",
+              "name": "Result",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedExecContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedQuery",
+          "kind": "func",
+          "name": "NamedQuery",
+          "sig": "func NamedQuery(e Ext, query string, arg interface{}) (*Rows, error)",
+          "doc": "NamedQuery 绑定命名查询，然后使用提供的 Ext（sqlx.Tx, sqlx.Db）对结果运行 Query。它同时支持结构体和 map[string]interface{} 类型。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedQuery"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedQueryContext",
+          "kind": "func",
+          "name": "NamedQueryContext",
+          "sig": "func NamedQueryContext(ctx context.Context, e ExtContext, query string, arg interface{}) (*Rows, error)",
+          "doc": "NamedQueryContext 绑定命名查询，然后使用提供的 Ext（sqlx.Tx, sqlx.Db）对结果运行 Query。它同时支持结构体和 map[string]interface{} 类型。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Rows",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedQueryContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NamedStmt",
+          "kind": "type",
+          "name": "NamedStmt",
+          "sig": "type NamedStmt struct {\n\tParams\t\t[]string\n\tQueryString\tstring\n\tStmt\t\t*Stmt\n}",
+          "doc": "NamedStmt 是一个执行命名查询的预编译语句。  它的准备方式与执行 NamedQuery 相同，\n但执行时需传入结构体或映射。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NamedStmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||NewDb",
+          "kind": "func",
+          "name": "NewDb",
+          "sig": "func NewDb(db *sql.DB, driverName string) *DB",
+          "doc": "NewDb 为已存在的 *sql.DB 返回一个新的 sqlx DB 包装器。\n命名查询支持需要原始数据库的 driverName。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#NewDb"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Open",
+          "kind": "func",
+          "name": "Open",
+          "sig": "func Open(driverName, dataSourceName string) (*DB, error)",
+          "doc": "Open 与 sql.Open 相同，但返回的是 *sqlx.DB。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "DB",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Open"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Preparer",
+          "kind": "type",
+          "name": "Preparer",
+          "sig": "type Preparer interface {\n\tPrepare(query string) (*sql.Stmt, error)\n}",
+          "doc": "Preparer 是 Preparex 使用的接口。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Preparer"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||PreparerContext",
+          "kind": "type",
+          "name": "PreparerContext",
+          "sig": "type PreparerContext interface {\n\tPrepareContext(ctx context.Context, query string) (*sql.Stmt, error)\n}",
+          "doc": "PreparerContext 是 PreparexContext 使用的接口。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#PreparerContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Preparex",
+          "kind": "func",
+          "name": "Preparex",
+          "sig": "func Preparex(p Preparer, query string) (*Stmt, error)",
+          "doc": "Preparex 准备一条语句。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Preparex"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||PreparexContext",
+          "kind": "func",
+          "name": "PreparexContext",
+          "sig": "func PreparexContext(ctx context.Context, p PreparerContext, query string) (*Stmt, error)",
+          "doc": "PreparexContext 准备一条语句。\n\n提供的上下文用于语句的准备阶段，而非\n语句的执行阶段。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx",
+              "name": "Stmt",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#PreparexContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||QUESTION",
+          "kind": "const",
+          "name": "QUESTION",
+          "sig": "const QUESTION",
+          "doc": "Rebind、BindMap 和 BindStruct 支持的 bindvar 类型。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QUESTION"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Queryer",
+          "kind": "type",
+          "name": "Queryer",
+          "sig": "type Queryer interface {\n\tQuery(query string, args ...interface{}) (*sql.Rows, error)\n\tQueryx(query string, args ...interface{}) (*Rows, error)\n\tQueryRowx(query string, args ...interface{}) *Row\n}",
+          "doc": "Queryer 是 Get 和 Select 使用的接口",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Queryer"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||QueryerContext",
+          "kind": "type",
+          "name": "QueryerContext",
+          "sig": "type QueryerContext interface {\n\tQueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error)\n\tQueryxContext(ctx context.Context, query string, args ...interface{}) (*Rows, error)\n\tQueryRowxContext(ctx context.Context, query string, args ...interface{}) *Row\n}",
+          "doc": "QueryerContext 是 GetContext 和 SelectContext 使用的接口",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#QueryerContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Rebind",
+          "kind": "func",
+          "name": "Rebind",
+          "sig": "func Rebind(bindType int, query string) string",
+          "doc": "将查询从默认绑定类型 (QUESTION) 重新绑定为目标绑定类型。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rebind"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Row",
+          "kind": "type",
+          "name": "Row",
+          "sig": "type Row struct {\n\terr\terror\n\tunsafe\tbool\n\trows\t*sql.Rows\n\tMapper\t*reflectx.Mapper\n}",
+          "doc": "Row 是对 sql.Row 的重新实现，以便访问底层的\nsql.Rows.Columns() 数据，这是 StructScan 所必需的。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Row"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Rows",
+          "kind": "type",
+          "name": "Rows",
+          "sig": "type Rows struct {\n\t*sql.Rows\n\tunsafe\tbool\n\tMapper\t*reflectx.Mapper\n\t// these fields cache memory use for a rows during iteration w/ structScan\n\tstarted\tbool\n\tfields\t[][]int\n\tvalues\t[]interface{}\n}",
+          "doc": "Rows 是 sql.Rows 的包装器，它在循环执行 StructScan 期间\n缓存开销较大的 reflect 操作",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Rows"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Select",
+          "kind": "func",
+          "name": "Select",
+          "sig": "func Select(q Queryer, dest interface{}, query string, args ...interface{}) error",
+          "doc": "Select 使用提供的 Queryer 执行查询，并将每一行 StructScan 到\ndest 中，dest 必须是切片。如果切片元素是可扫描的，那么\n结果集必须只有一列。否则使用 StructScan。\n*sql.Rows 会被自动关闭。\n任何占位符参数都会被替换为提供的 args。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Select"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||SelectContext",
+          "kind": "func",
+          "name": "SelectContext",
+          "sig": "func SelectContext(ctx context.Context, q QueryerContext, dest interface{}, query string, args ...interface{}) error",
+          "doc": "SelectContext 使用提供的 Queryer 执行查询，并将每一行 StructScan 到\ndest 中，dest 必须是切片。如果切片元素是可扫描的，\n那么结果集必须只有一列。否则使用\nStructScan。*sql.Rows 会被自动关闭。\n任何占位符参数都会被替换为提供的 args。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#SelectContext"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||SliceScan",
+          "kind": "func",
+          "name": "SliceScan",
+          "sig": "func SliceScan(r ColScanner) ([]interface{}, error)",
+          "doc": "SliceScan 扫描一行，返回类似 MapScan 值的 []interface{}。\n此函数主要用于列数未知的场景。\n由于可以直接将 []interface{} 传递给 Scan，\n建议这样做，因为它不必为每行分配新的\n切片。",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#SliceScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Stmt",
+          "kind": "type",
+          "name": "Stmt",
+          "sig": "type Stmt struct {\n\t*sql.Stmt\n\tunsafe\tbool\n\tMapper\t*reflectx.Mapper\n}",
+          "doc": "Stmt 是 sql.Stmt 的 sqlx 包装器，提供额外功能",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Stmt"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||StructScan",
+          "kind": "func",
+          "name": "StructScan",
+          "sig": "func StructScan(rows rowsi, dest interface{}) error",
+          "doc": "StructScan 将 sql.Rows 或 sqlx.Rows 中的所有行扫描到 dest 切片中。\nStructScan 会扫描整个 rows 结果，因此如果你不想\n为整个结果分配结构体，请使用 Queryx 并参阅 sqlx.Rows.StructScan。\n如果 rows 是 sqlx.Rows，它将使用其映射器，否则使用默认映射器。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#StructScan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||Tx",
+          "kind": "type",
+          "name": "Tx",
+          "sig": "type Tx struct {\n\t*sql.Tx\n\tdriverName\tstring\n\tunsafe\t\tbool\n\tMapper\t\t*reflectx.Mapper\n}",
+          "doc": "Tx 是 sql.Tx 的 sqlx 包装器，提供额外功能",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#Tx"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx||UNKNOWN",
+          "kind": "const",
+          "name": "UNKNOWN",
+          "sig": "const UNKNOWN = iota",
+          "doc": "Rebind、BindMap 和 BindStruct 支持的 bindvar 类型。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx#UNKNOWN"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/jmoiron/sqlx/reflectx",
+      "name": "reflectx",
+      "package_doc": "Package reflectx 实现了标准 reflect 库的扩展，适用于\n实现编组与解组包。主要的 Mapper 类型\n允许以 Go 兼容的命名属性访问方式访问，包括访问嵌入的\n结构体属性，以及使用函数和结构体标签来\n自定义字段名。",
+      "entries": [
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Children",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Children",
+          "sig": "Children []*FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Children"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Embedded",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Embedded",
+          "sig": "Embedded bool",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Embedded"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Field",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Field",
+          "sig": "Field reflect.StructField",
+          "doc": "",
+          "var_type": {
+            "pkg": "reflect",
+            "name": "StructField",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Field"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Index",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Index",
+          "sig": "Index []int",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "int",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Index"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Name",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Name",
+          "sig": "Name string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Name"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Options",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Options",
+          "sig": "Options map[string]string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Options"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Parent",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Parent",
+          "sig": "Parent *FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Parent"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Path",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Path",
+          "sig": "Path string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Path"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|FieldInfo|Zero",
+          "kind": "field",
+          "recv": "FieldInfo",
+          "name": "Zero",
+          "sig": "Zero reflect.Value",
+          "doc": "",
+          "var_type": {
+            "pkg": "reflect",
+            "name": "Value",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo.Zero"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|FieldByName",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "FieldByName",
+          "sig": "func (*Mapper) FieldByName(v reflect.Value, name string) reflect.Value",
+          "doc": "FieldByName 按映射名称返回字段的 reflect.Value。\n如果 v 的 Kind 不是 Struct，或 v 无法间接指向 Struct 类型，则会 panic。\n如果未找到该名称，则返回零值 Value。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.FieldByName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|FieldMap",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "FieldMap",
+          "sig": "func (*Mapper) FieldMap(v reflect.Value) map[string]reflect.Value",
+          "doc": "FieldMap 返回映射器中字段名到 reflect 值的映射。\n如果 v 的 Kind 不是 Struct，或 v 无法间接指向结构体类型，则会 panic。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.FieldMap"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|FieldsByName",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "FieldsByName",
+          "sig": "func (*Mapper) FieldsByName(v reflect.Value, names []string) []reflect.Value",
+          "doc": "FieldsByName 返回与该值的名称切片相对应的值切片。\n如果 v 的 Kind 不是 Struct，或 v 无法间接指向结构体类型，则会 panic。\n对每个未找到的名称返回零值 Value。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.FieldsByName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|TraversalsByName",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "TraversalsByName",
+          "sig": "func (*Mapper) TraversalsByName(t reflect.Type, names []string) [][]int",
+          "doc": "TraversalsByName 返回一个 int 切片的切片，表示每个映射名称的\n结构体遍历路径。如果 t 不是结构体或无法间接指向结构体，则会 panic。\n对每个未找到的名称返回空的 int 切片。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.TraversalsByName"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|TraversalsByNameFunc",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "TraversalsByNameFunc",
+          "sig": "func (*Mapper) TraversalsByNameFunc(t reflect.Type, names []string, fn func(int, []int) error) error",
+          "doc": "TraversalsByNameFunc 遍历映射名称，并以每个名称的索引和该名称表示的\n结构体遍历路径调用 fn。如果 t 不是结构体或无法间接指向结构体，\n则会 panic。返回 fn 返回的第一个错误，或 nil。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.TraversalsByNameFunc"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|Mapper|TypeMap",
+          "kind": "method",
+          "recv": "Mapper",
+          "name": "TypeMap",
+          "sig": "func (*Mapper) TypeMap(t reflect.Type) *StructMap",
+          "doc": "TypeMap 返回字段字符串到 int 切片的映射，该 int 切片表示\n在结构体中到达该字段的遍历路径。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "StructMap",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper.TypeMap"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|GetByPath",
+          "kind": "method",
+          "recv": "StructMap",
+          "name": "GetByPath",
+          "sig": "func (StructMap) GetByPath(path string) *FieldInfo",
+          "doc": "GetByPath 返回给定字符串路径对应的 *FieldInfo。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "FieldInfo",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.GetByPath"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|GetByTraversal",
+          "kind": "method",
+          "recv": "StructMap",
+          "name": "GetByTraversal",
+          "sig": "func (StructMap) GetByTraversal(index []int) *FieldInfo",
+          "doc": "GetByTraversal 返回给定整数路径对应的 *FieldInfo。它\n类似于 reflect.FieldByIndex，但使用缓存的遍历路径，\n而不是每次都重新执行 reflect 机制。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "FieldInfo",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.GetByTraversal"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|Index",
+          "kind": "field",
+          "recv": "StructMap",
+          "name": "Index",
+          "sig": "Index []*FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.Index"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|Names",
+          "kind": "field",
+          "recv": "StructMap",
+          "name": "Names",
+          "sig": "Names map[string]*FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.Names"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|Paths",
+          "kind": "field",
+          "recv": "StructMap",
+          "name": "Paths",
+          "sig": "Paths map[string]*FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.Paths"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx|StructMap|Tree",
+          "kind": "field",
+          "recv": "StructMap",
+          "name": "Tree",
+          "sig": "Tree *FieldInfo",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/reflectx",
+            "name": "FieldInfo",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap.Tree"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||Deref",
+          "kind": "func",
+          "name": "Deref",
+          "sig": "func Deref(t reflect.Type) reflect.Type",
+          "doc": "Deref 是用于 reflect.Types 的 Indirect",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Type",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Deref"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||FieldByIndexes",
+          "kind": "func",
+          "name": "FieldByIndexes",
+          "sig": "func FieldByIndexes(v reflect.Value, indexes []int) reflect.Value",
+          "doc": "FieldByIndexes 返回给定值中由结构体遍历路径\n指定的字段的值。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldByIndexes"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||FieldByIndexesReadOnly",
+          "kind": "func",
+          "name": "FieldByIndexesReadOnly",
+          "sig": "func FieldByIndexesReadOnly(v reflect.Value, indexes []int) reflect.Value",
+          "doc": "FieldByIndexesReadOnly 返回特定结构体遍历路径的值，\n但不负责分配 nil 指针，因为该值\n将用于读取而非设置。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldByIndexesReadOnly"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||FieldInfo",
+          "kind": "type",
+          "name": "FieldInfo",
+          "sig": "type FieldInfo struct {\n\tIndex\t\t[]int\n\tPath\t\tstring\n\tField\t\treflect.StructField\n\tZero\t\treflect.Value\n\tName\t\tstring\n\tOptions\t\tmap[string]string\n\tEmbedded\tbool\n\tChildren\t[]*FieldInfo\n\tParent\t\t*FieldInfo\n}",
+          "doc": "FieldInfo 是结构体字段的元数据。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#FieldInfo"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||Mapper",
+          "kind": "type",
+          "name": "Mapper",
+          "sig": "type Mapper struct {\n\tcache\t\tmap[reflect.Type]*StructMap\n\ttagName\t\tstring\n\ttagMapFunc\tfunc(string) string\n\tmapFunc\t\tfunc(string) string\n\tmutex\t\tsync.Mutex\n}",
+          "doc": "Mapper 是名称到结构体字段的通用映射器。Mapper\n的行为与标准库中大多数编组器类似，遵循字段标签进行名称映射，\n但也提供基本的转换函数。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#Mapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||NewMapper",
+          "kind": "func",
+          "name": "NewMapper",
+          "sig": "func NewMapper(tagName string) *Mapper",
+          "doc": "NewMapper 返回一个新的映射器，使用 tagName 作为其结构体字段标签。\n如果 tagName 是空字符串，则忽略它。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "Mapper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#NewMapper"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||NewMapperFunc",
+          "kind": "func",
+          "name": "NewMapperFunc",
+          "sig": "func NewMapperFunc(tagName string, f func(string) string) *Mapper",
+          "doc": "NewMapperFunc 返回一个新的映射器，它可选地遵循字段标签和\n由 f 给出的结构体字段名映射函数。标签优先，但\n对于任何其他字段，映射后的名称为 f(field.Name)",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "Mapper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#NewMapperFunc"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||NewMapperTagFunc",
+          "kind": "func",
+          "name": "NewMapperTagFunc",
+          "sig": "func NewMapperTagFunc(tagName string, mapFunc, tagMapFunc func(string) string) *Mapper",
+          "doc": "NewMapperTagFunc 返回一个新的映射器，包含字段名映射器\n以及标签值映射器。这对于像 json 这样\n值可能形如 \"name,omitempty\" 的标签很有用。",
+          "results": [
+            {
+              "pkg": "github.com/jmoiron/sqlx/reflectx",
+              "name": "Mapper",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#NewMapperTagFunc"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/reflectx||StructMap",
+          "kind": "type",
+          "name": "StructMap",
+          "sig": "type StructMap struct {\n\tTree\t*FieldInfo\n\tIndex\t[]*FieldInfo\n\tPaths\tmap[string]*FieldInfo\n\tNames\tmap[string]*FieldInfo\n}",
+          "doc": "StructMap 是结构体字段元数据的索引。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/reflectx#StructMap"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/jmoiron/sqlx/types",
+      "name": "types",
+      "package_doc": "Package types 提供了一些有用的类型，实现了 `sql.Scanner`\n和 `driver.Valuer` 接口，适合作为 database/sql 的扫描目标\n和值目标。",
+      "entries": [
+        {
+          "key": "github.com/jmoiron/sqlx/types|BitBool|Scan",
+          "kind": "method",
+          "recv": "BitBool",
+          "name": "Scan",
+          "sig": "func (*BitBool) Scan(src interface{}) error",
+          "doc": "Scan 实现 sql.Scanner 接口，\n并将来自 MySQL 的位字段转换为 BitBool",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#BitBool.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|BitBool|Value",
+          "kind": "method",
+          "recv": "BitBool",
+          "name": "Value",
+          "sig": "func (BitBool) Value() (driver.Value, error)",
+          "doc": "Value 实现 driver.Valuer 接口，\n并将 BitBool 转换为位字段 (BIT(1)) 以便 MySQL 存储。",
+          "results": [
+            {
+              "pkg": "database/sql/driver",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#BitBool.Value"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|GzippedText|Scan",
+          "kind": "method",
+          "recv": "GzippedText",
+          "name": "Scan",
+          "sig": "func (*GzippedText) Scan(src interface{}) error",
+          "doc": "Scan 实现 sql.Scanner 接口，解压来自网络\n传输的值，并将原始结果存储到 GzippedText 中。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#GzippedText.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|GzippedText|Value",
+          "kind": "method",
+          "recv": "GzippedText",
+          "name": "Value",
+          "sig": "func (GzippedText) Value() (driver.Value, error)",
+          "doc": "Value 实现 driver.Valuer 接口，压缩此 GzippedText 的原始值。",
+          "results": [
+            {
+              "pkg": "database/sql/driver",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#GzippedText.Value"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|MarshalJSON",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "MarshalJSON",
+          "sig": "func (JSONText) MarshalJSON() ([]byte, error)",
+          "doc": "MarshalJSON 返回 *j 作为 j 的 JSON 编码。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "byte",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.MarshalJSON"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|Scan",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "Scan",
+          "sig": "func (*JSONText) Scan(src interface{}) error",
+          "doc": "Scan 将 src 存储到 *j 中。不进行任何验证。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|String",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "String",
+          "sig": "func (JSONText) String() string",
+          "doc": "String 支持 JSONText 类型的格式化输出。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.String"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|Unmarshal",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "Unmarshal",
+          "sig": "func (*JSONText) Unmarshal(v interface{}) error",
+          "doc": "Unmarshal 将 j 中的 json 解组到 v，与 json.Unmarshal 相同。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.Unmarshal"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|UnmarshalJSON",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "UnmarshalJSON",
+          "sig": "func (*JSONText) UnmarshalJSON(data []byte) error",
+          "doc": "UnmarshalJSON 将 *j 设置为 data 的副本",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.UnmarshalJSON"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|JSONText|Value",
+          "kind": "method",
+          "recv": "JSONText",
+          "name": "Value",
+          "sig": "func (JSONText) Value() (driver.Value, error)",
+          "doc": "Value 将 j 作为值返回。这会执行一次验证性解组到另一个\nRawMessage。如果 j 是无效 json，则返回错误。",
+          "results": [
+            {
+              "pkg": "database/sql/driver",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText.Value"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|NullJSONText|JSONText",
+          "kind": "field",
+          "recv": "NullJSONText",
+          "name": "JSONText",
+          "sig": "JSONText",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/jmoiron/sqlx/types",
+            "name": "JSONText",
+            "ptr": false
+          },
+          "embedded": true,
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText.JSONText"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|NullJSONText|Scan",
+          "kind": "method",
+          "recv": "NullJSONText",
+          "name": "Scan",
+          "sig": "func (*NullJSONText) Scan(value interface{}) error",
+          "doc": "Scan 实现 Scanner 接口。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText.Scan"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|NullJSONText|Valid",
+          "kind": "field",
+          "recv": "NullJSONText",
+          "name": "Valid",
+          "sig": "Valid bool",
+          "doc": "如果 JSONText 不为 NULL，则 Valid 为 true",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText.Valid"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types|NullJSONText|Value",
+          "kind": "method",
+          "recv": "NullJSONText",
+          "name": "Value",
+          "sig": "func (NullJSONText) Value() (driver.Value, error)",
+          "doc": "Value 实现 driver Valuer 接口。",
+          "results": [
+            {
+              "pkg": "database/sql/driver",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText.Value"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types||BitBool",
+          "kind": "type",
+          "name": "BitBool",
+          "sig": "type BitBool bool",
+          "doc": "BitBool 是针对 MySQL 类型 BIT(1) 的 bool 实现。\n此类型让你避免为 MySQL 的布尔类型 TINYINT 浪费整个字节。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#BitBool"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types||GzippedText",
+          "kind": "type",
+          "name": "GzippedText",
+          "sig": "type GzippedText []byte",
+          "doc": "GzippedText 是一个 []byte，可透明地压缩提交到\n数据库的数据，并解压从数据库 Scan 出的数据。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#GzippedText"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types||JSONText",
+          "kind": "type",
+          "name": "JSONText",
+          "sig": "type JSONText json.RawMessage",
+          "doc": "JSONText 是 json.RawMessage，其底层是 []byte。\nValue() 验证源中的 json 格式，如果\njson 无效则返回错误。Scan 不进行验证。JSONText 还\n实现了 `Unmarshal`，将内部的 json 解组到 interface{}",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#JSONText"
+        },
+        {
+          "key": "github.com/jmoiron/sqlx/types||NullJSONText",
+          "kind": "type",
+          "name": "NullJSONText",
+          "sig": "type NullJSONText struct {\n\tJSONText\n\tValid\tbool\t// Valid is true if JSONText is not NULL\n}",
+          "doc": "NullJSONText 表示可能为 null 的 JSONText。\nNullJSONText 实现了 scanner 接口，因此\n可用作扫描目标，类似于 NullString。",
+          "url": "https://pkg.go.dev/github.com/jmoiron/sqlx/types#NullJSONText"
+        }
+      ]
+    }
+  ]
+}

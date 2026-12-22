@@ -113,6 +113,122 @@ Use the terms in the official `goravel/docs` `zh_CN` guide:
 | collection | 集合 |
 | feature flag | 功能开关 |
 
+## Cobra
+
+| English | Chinese |
+| --- | --- |
+| command | 命令 |
+| root command | 根命令 |
+| subcommand | 子命令 |
+| flag | 标志 |
+| argument | 参数 |
+| usage | 用法 |
+| completion / shell completion | 补全 / shell 补全 |
+| hook | 钩子 |
+| deprecated | 已弃用 |
+
+## Viper
+
+| English | Chinese |
+| --- | --- |
+| configuration / config | 配置 |
+| config file | 配置文件 |
+| key | 键 |
+| default | 默认值 |
+| environment variable | 环境变量 |
+| flag | 标志 |
+| alias | 别名 |
+| remote provider | 远程提供者 |
+| watch / watch config | 监听 / 监听配置 |
+| unmarshal | 反序列化 |
+| override | 覆盖 |
+
+## validator
+
+| English | Chinese |
+| --- | --- |
+| validation | 验证 |
+| validator | 验证器 |
+| struct | 结构体 |
+| field | 字段 |
+| tag | 标签 |
+| rule | 规则 |
+| translation | 翻译 |
+| custom validation | 自定义验证 |
+| required | 必填 |
+| error | 错误 |
+
+## uuid
+
+| English | Chinese |
+| --- | --- |
+| UUID | UUID |
+| version | 版本 |
+| variant | 变体 |
+| parse | 解析 |
+| generate | 生成 |
+| nil UUID | 空 UUID |
+| random | 随机 |
+
+## sqlx
+
+| English | Chinese |
+| --- | --- |
+| database | 数据库 |
+| query | 查询 |
+| row | 行 |
+| scan | 扫描 |
+| struct scan | 结构体扫描 |
+| named query | 命名查询 |
+| transaction | 事务 |
+| mapper | 映射器 |
+| embedded / embed | 内嵌 |
+| prepared statement | 预处理语句 |
+
+## zap
+
+| English | Chinese |
+| --- | --- |
+| logger | 日志记录器 |
+| log level / level | 日志级别 / 级别 |
+| encoder | 编码器 |
+| field | 字段 |
+| core | 核心 |
+| sugar / sugared logger | 语法糖 / 语法糖日志记录器 |
+| hook | 钩子 |
+| sync | 同步 |
+| caller | 调用者 |
+| sampling | 采样 |
+| stacktrace | 堆栈跟踪 |
+
+## logrus
+
+| English | Chinese |
+| --- | --- |
+| logger | 日志记录器 |
+| level | 级别 |
+| formatter | 格式化器 |
+| hook | 钩子 |
+| field / fields | 字段 |
+| entry | 条目 |
+| output | 输出 |
+| timestamp | 时间戳 |
+
+## Testify
+
+| English | Chinese |
+| --- | --- |
+| assertion / assert | 断言 |
+| require | 必须（断言失败即终止测试） |
+| test suite / suite | 测试套件 |
+| mock / mockery | 模拟 / mock |
+| expectation | 预期 |
+| matcher | 匹配器 |
+| message | 消息 |
+| object | 对象 |
+| difference / diff | 差异 |
+| HTTP test | HTTP 测试 |
+
 ## General
 
 - Keep `Deprecated:` as `已弃用：`.

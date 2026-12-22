@@ -1,0 +1,2298 @@
+{
+  "module": "github.com/go-playground/validator/v10",
+  "version": "v10.30.6",
+  "license": "MIT",
+  "source": "https://github.com/go-playground/validator",
+  "packages": [
+    {
+      "pkg": "github.com/go-playground/validator/v10",
+      "name": "validator",
+      "package_doc": "validator 包基于标签为结构体和单个字段实现值验证。\n\n它还可以处理嵌套结构体的跨字段与跨结构体验证，\n并支持深入校验任意类型的数组和映射。\n\n更多示例见 https://github.com/go-playground/validator/tree/master/_examples\n\n# 单例\n\nValidator 被设计为线程安全，并作为单例实例使用。\n它会缓存关于结构体和验证的信息，\n本质上每种结构体类型只解析一次验证标签。\n使用多个实例会失去缓存带来的好处。\n非线程安全的函数在文档中已明确标注。\n\n# 验证函数返回类型 error\n\n这样做实际上正是标准库的做法，参见此处的\nfile.Open 方法：\n\n\thttps://golang.org/pkg/os/#Open.\n\n作者返回类型 \"error\" 是为了避免下面讨论的问题，\n即 err 总是 != nil：\n\n\thttp://stackoverflow.com/a/29138676/3158232\n\thttps://github.com/go-playground/validator/issues/134\n\nValidator 仅在验证输入错误时返回 InvalidValidationError，否则返回 nil 或\n作为 error 类型的 ValidationErrors；因此，在你的代码中只需检查\n返回的 error 是否为 nil，如果不为 nil，再检查它是否为\nInvalidValidationError（如有必要，大多数情况下不需要），然后将其类型转换为\nValidationErrors，例如 err.(validator.ValidationErrors)。\n\n# 自定义验证函数\n\n可以添加自定义验证函数。示例：\n\n\t// 结构体\n\tfunc customFunc(fl validator.FieldLevel) bool {\n\n\t\tif fl.Field().String() == \"invalid\" {\n\t\t\treturn false\n\t\t}\n\n\t\treturn true\n\t}\n\n\tvalidate.RegisterValidation(\"custom tag name\", customFunc)\n\t// 注意：使用与现有函数相同的标签名\n\t//       会覆盖现有的函数\n\n# Valuer 接口\n\n自定义类型可以实现 Valuer 接口以返回应被验证的值。当类型包装了另一个值，\n且你希望验证针对解包后的值运行时，这会很有用。\n\n\ttype Nullable[T any] struct {\n\t\tData T\n\t}\n\n\tfunc (n Nullable[T]) ValidatorValue() any {\n\t\treturn n.Data\n\t}\n\n\ttype Config struct {\n\t\tName string `validate:\"required\"`\n\t}\n\n\ttype Record struct {\n\t\tConfig Nullable[Config] `validate:\"required\"`\n\t}\n\n\tr := Record{\n\t\tConfig: Nullable[Config]{\n\t\t\tData: Config{Name: \"validator\"},\n\t\t},\n\t}\n\n\terr := validate.Struct(r)\n\n该库还通过 RegisterCustomTypeFunc 支持类似 sql/driver.Valuer 的类型。\n两种方式的示例请参见 _examples/valuer/main.go 和\n_examples/custom/main.go。\n\n# 跨字段验证\n\n可以通过以下标签进行跨字段验证：\n  - eqfield\n  - nefield\n  - gtfield\n  - gtefield\n  - ltfield\n  - ltefield\n  - eqcsfield\n  - necsfield\n  - gtcsfield\n  - gtecsfield\n  - ltcsfield\n  - ltecsfield\n\n不过，如果需要某些自定义的跨字段验证，可以通过\n自定义验证来实现。\n\n为什么不只提供跨字段验证标签（即只用 eqcsfield 而不用\neqfield）？\n\n原因在于效率。如果你想检查同一结构体内的字段，\n\"eqfield\" 只需在同一结构体上查找该字段（1 层）。但如果\n使用 \"eqcsfield\"，它可能位于向下多层。示例：\n\n\ttype Inner struct {\n\t\tStartDate time.Time\n\t}\n\n\ttype Outer struct {\n\t\tInnerStructField *Inner\n\t\tCreatedAt time.Time      `validate:\"ltecsfield=InnerStructField.StartDate\"`\n\t}\n\n\tnow := time.Now()\n\n\tinner := &Inner{\n\t\tStartDate: now,\n\t}\n\n\touter := &Outer{\n\t\tInnerStructField: inner,\n\t\tCreatedAt: now,\n\t}\n\n\terrs := validate.Struct(outer)\n\n\t// 注意：调用 validate.Struct(val) 时，topStruct 是传入函数的顶层结构体\n\t//       调用 validate.VarWithValue(val, field, tag) 时，val 是\n\t//       你传入的任何内容，结构体、字段……\n\t//       调用 validate.Var(field, tag) 时，val 是字段本身\n\n# 多个验证器\n\n字段上的多个验证器将按定义的顺序处理。示例：\n\n\ttype Test struct {\n\t\tField `validate:\"max=10,min=1\"`\n\t}\n\n\t// 先检查 max，再检查 min\n\n错误的验证器定义不会被库处理。示例：\n\n\ttype Test struct {\n\t\tField `validate:\"min=10,max=0\"`\n\t}\n\n\t// 这个 min max 定义永远不会成功\n\n# 使用验证器标签\n\n内置的跨字段验证仅比较同一结构体上的字段。\n如果需要跨字段 + 跨结构体验证，应实现自己的\n自定义验证器。\n\n逗号（\",\"）是验证标签的默认分隔符。如果你希望\n参数中包含逗号（即 excludesall=,），需要使用\nUTF-8 十六进制表示 0x2C，代码中会将其替换为逗号，\n因此上述写法会变成 excludesall=0x2C。\n\n\ttype Test struct {\n\t\tField `validate:\"excludesall=,\"`    // 错误！不要包含逗号。\n\t\tField `validate:\"excludesall=0x2C\"` // 正确！使用 UTF-8 十六进制表示。\n\t}\n\n竖线（\"|\"）是验证标签的“或”分隔符。如果你希望\n参数中包含竖线，即 excludesall=|，需要使用\nUTF-8 十六进制表示 0x7C，代码中会将其替换为竖线，\n因此上述写法会变成 excludesall=0x7C\n\n\ttype Test struct {\n\t\tField `validate:\"excludesall=|\"`    // 错误！不要包含竖线！\n\t\tField `validate:\"excludesall=0x7C\"` // 正确！使用 UTF-8 十六进制表示。\n\t}\n\n# 构建标签\n\n该库提供了一个用于优化构建体积的构建标签。如果你不使用\n`validateFn`，可以添加 `validator_novalidatefn` 构建标签以启用更好的\n死代码消除。使用此构建标签后，任何 `validateFn` 标签的使用都会触发 panic。\n\n# 内置验证器和标签\n\n以下是当前内置验证器的列表：\n\n# 跳过的字段\n\n告知验证跳过此结构体字段；这在忽略内嵌结构体\n不被验证时特别方便。（用法：-）\n\n\t用法：-\n\n# 或运算符\n\n这是“或”运算符，允许使用多个验证器并\n接受其中任意一个。（用法：rgb|rgba）<-- 这将允许接受\nrgb 或 rgba 颜色。它也可以与“与”组合使用，例如\n（用法：omitempty,rgb|rgba）\n\n\t用法：|\n\n# 仅结构体\n\n当遇到一个嵌套结构体字段并包含此标志时，\n会运行该嵌套结构体上的任何验证，但不会验证其\n任何嵌套结构体字段。如果你在程序中\n知道该结构体是有效的，但需要确认它已被赋值，\n这会很有用。\n注意：结构体本身只能使用 \"required\" 和 \"omitempty\"。\n\n\t用法：structonly\n\n# 不运行结构体级别验证\n\n与 structonly 标签相同，但不会运行任何结构体级别的验证。\n\n\t用法：nostructlevel\n\n# 省略空值\n\n允许条件验证，例如，如果字段未设置\n值（由 \"required\" 验证器判定），则不会运行\nmin 或 max 等其他验证，但如果设置了值，验证就会运行。\n\n\t用法：omitempty\n\n# 省略 nil\n\n允许在值为 nil 时跳过验证（与 omitempty 相同，但\n仅针对 nil 值）。\n\n\t用法：omitnil\n\n# 省略零值\n\n允许在值为零值时跳过验证。\n对于指针，检查指针是否为 nil 或底层值是否为零值。\n对于切片和映射，检查值是否为 nil 或为空。\n否则，行为与 omitempty 相同。\n\n\t用法：omitzero\n\n# 深入\n\n这会指示验证器深入切片、数组或映射，并使用后续的\n验证标签验证该层级的切片、数组或映射。\n也支持多维嵌套，每深入一层都需要\n另一个 dive 标签。dive 有一些子标签：'keys' 和 'endkeys'，请参见\n下方的 Keys 与 EndKeys 小节。\n\n\t用法：dive\n\n示例 #1\n\n\t[][]string 使用验证标签 \"gt=0,dive,len=1,dive,required\"\n\t// gt=0 将应用于 []\n\t// len=1 将应用于 []string\n\t// required 将应用于 string\n\n示例 #2\n\n\t[][]string 使用验证标签 \"gt=0,dive,dive,required\"\n\t// gt=0 将应用于 []\n\t// []string 将跳过验证\n\t// required 将应用于 string\n\nKeys 与 EndKeys\n\n这些标签需紧跟在 dive 标签之后一起使用，并告知验证器\n'keys' 与 'endkeys' 之间的任何内容应用于映射的键而不是\n值；可以把它想象成针对映射键而非值的 'dive' 标签。\n也支持多维嵌套，每层你希望验证的键都需要\n另一对 'keys' 和 'endkeys' 标签。这些标签仅对映射有效。\n\n\t用法：dive,keys,othertagvalidation(s),endkeys,valuevalidationtags\n\n示例 #1\n\n\tmap[string]string 使用验证标签 \"gt=0,dive,keys,eq=1|eq=2,endkeys,required\"\n\t// gt=0 将应用于映射本身\n\t// eq=1|eq=2 将应用于映射的键\n\t// required 将应用于映射的值\n\n示例 #2\n\n\tmap[[2]string]string 使用验证标签 \"gt=0,dive,keys,dive,eq=1|eq=2,endkeys,required\"\n\t// gt=0 将应用于映射本身\n\t// eq=1|eq=2 将应用于映射键中的每个数组元素\n\t// required 将应用于映射的值\n\n# 必填\n\n验证值不是数据类型的默认零值。\n对于数字，确保值不为零。对于字符串，确保值\n不为 \"\"。对于布尔值，确保值不为 false。对于切片、映射、指针、接口、通道和函数，\n确保值不为 nil。对于结构体，当使用 WithRequiredStructEnabled 时，确保值不是零值。\n\n\t用法：required\n\n# 条件必填（如果）\n\n仅当所有其他指定字段都等于指定字段后面的值时，\n待验证字段才必须存在且非空。对于字符串，确保值不为 \"\"。\n对于切片、映射、指针、接口、通道和函数，确保值不为 nil。\n对于结构体，确保值不是零值。\n在参数中多次使用相同字段名将在运行时触发 panic。\n\n\t用法：required_if\n\n示例：\n\n\t// 如果 Field1 等于给定的参数，则要求该字段必填：\n\t用法：required_if=Field1 foobar\n\n\t// 如果 Field1 和 Field2 分别等于给定的值，则要求该字段必填：\n\t用法：required_if=Field1 foo Field2 bar\n\n# 条件必填（除非）\n\n除非所有其他指定字段都等于指定字段后面的值，\n否则待验证字段必须存在且非空。对于字符串，确保值不为 \"\"。\n对于切片、映射、指针、接口、通道和函数，确保值不为 nil。\n对于结构体，确保值不是零值。\n\n\t用法：required_unless\n\n示例：\n\n\t// 除非 Field1 等于给定的参数，否则要求该字段必填：\n\t用法：required_unless=Field1 foobar\n\n\t// 除非 Field1 和 Field2 分别等于给定的值，否则要求该字段必填：\n\t用法：required_unless=Field1 foo Field2 bar\n\n# 随同必填\n\n仅当任何其他指定字段存在时，\n待验证字段才必须存在且非空。对于字符串，确保值\n不为 \"\"。对于切片、映射、指针、接口、通道和函数，\n确保值不为 nil。对于结构体，确保值不是零值。\n\n\t用法：required_with\n\n示例：\n\n\t// 如果 Field1 存在，则要求该字段必填：\n\t用法：required_with=Field1\n\n\t// 如果 Field1 或 Field2 存在，则要求该字段必填：\n\t用法：required_with=Field1 Field2\n\n# 全部随同必填\n\n仅当所有其他指定字段都存在时，\n待验证字段才必须存在且非空。对于字符串，确保值\n不为 \"\"。对于切片、映射、指针、接口、通道和函数，\n确保值不为 nil。对于结构体，确保值不是零值。\n\n\t用法：required_with_all\n\n示例：\n\n\t// 如果 Field1 和 Field2 都存在，则要求该字段必填：\n\t用法：required_with_all=Field1 Field2\n\n# 缺失必填\n\n仅当任何其他指定字段不存在时，\n待验证字段才必须存在且非空。对于字符串，确保值\n不为 \"\"。对于切片、映射、指针、接口、通道和函数，\n确保值不为 nil。对于结构体，确保值不是零值。\n\n\t用法：required_without\n\n示例：\n\n\t// 如果 Field1 不存在，则要求该字段必填：\n\t用法：required_without=Field1\n\n\t// 如果 Field1 或 Field2 不存在，则要求该字段必填：\n\t用法：required_without=Field1 Field2\n\n# 全部缺失必填\n\n仅当所有其他指定字段都不存在时，\n待验证字段才必须存在且非空。对于字符串，确保值\n不为 \"\"。对于切片、映射、指针、接口、通道和函数，\n确保值不为 nil。对于结构体，确保值不是零值。\n\n\t用法：required_without_all\n\n示例：\n\n\t// 如果 Field1 和 Field2 都不存在，则要求该字段必填：\n\t用法：required_without_all=Field1 Field2\n\n# 条件排除（如果）\n\n仅当所有其他指定字段都等于指定字段后面的值时，\n待验证字段才必须不存在或不为空。对于字符串，确保值不为 \"\"。\n对于切片、映射、指针、接口、通道和函数，确保值不为 nil。\n对于结构体，确保值不是零值。\n\n\t用法：excluded_if\n\n示例：\n\n\t// 如果 Field1 等于给定的参数，则排除该字段：\n\t用法：excluded_if=Field1 foobar\n\n\t// 如果 Field1 和 Field2 分别等于给定的值，则排除该字段：\n\t用法：excluded_if=Field1 foo Field2 bar\n\n# 条件排除（除非）\n\n待验证字段必须不存在或为空，除非所有其他指定字段都等于\n指定字段后面的值。对于字符串，确保值不为 \"\"。\n对于切片、映射、指针、接口、通道和函数，确保值不为 nil。\n对于结构体，确保值不是零值。\n\n\t用法：excluded_unless\n\n示例：\n\n\t// 除非 Field1 等于给定的参数，否则排除该字段：\n\t用法：excluded_unless=Field1 foobar\n\n\t// 除非 Field1 和 Field2 分别等于给定的值，否则排除该字段：\n\t用法：excluded_unless=Field1 foo Field2 bar\n\n# 默认值\n\n验证值等于默认值，几乎与 required\n相反。\n\n\t用法：isdefault\n\n# 长度\n\n对于数字，len 将确保值\n等于给定的参数。对于字符串，检查\n字符串长度恰好为该字符数。对于切片、\n数组和映射，验证项目数量。\n\n示例 #1\n\n\t用法：len=10\n\n示例 #2（time.Duration）\n\n对于 time.Duration，len 将确保值等于参数中\n给定的时长。\n\n\t用法：len=1h30m\n\n# 最大值\n\n对于数字，max 将确保值\n小于或等于给定的参数。对于字符串，检查\n字符串长度至多为该字符数。对于\n切片、数组和映射，验证项目数量。\n\n示例 #1\n\n\t用法：max=10\n\n示例 #2（time.Duration）\n\n对于 time.Duration，max 将确保值小于或等于\n参数中给定的时长。\n\n\t用法：max=1h30m\n\n# 最小值\n\n对于数字，min 将确保值\n大于或等于给定的参数。对于字符串，检查\n字符串长度至少为该字符数。对于切片、\n数组和映射，验证项目数量。\n\n示例 #1\n\n\t用法：min=10\n\n示例 #2（time.Duration）\n\n对于 time.Duration，min 将确保值大于或等于\n参数中给定的时长。\n\n\t用法：min=1h30m\n\n# 等于\n\n对于字符串和数字，eq 将确保值\n等于给定的参数。对于切片、数组和映射，\n验证项目数量。\n\n示例 #1\n\n\t用法：eq=10\n\n示例 #2（time.Duration）\n\n对于 time.Duration，eq 将确保值等于参数中\n给定的时长。\n\n\t用法：eq=1h30m\n\n# 不等于\n\n对于字符串和数字，ne 将确保值不\n等于给定的参数。对于切片、数组和映射，\n验证项目数量。\n\n示例 #1\n\n\t用法：ne=10\n\n示例 #2（time.Duration）\n\n对于 time.Duration，ne 将确保值不等于\n参数中给定的时长。\n\n\t用法：ne=1h30m\n\n# 其中之一\n\n对于字符串、int 和 uint，oneof 将确保值\n是参数中的值之一。参数应该是\n以空白分隔的值列表。值可以\n是字符串或数字。要匹配包含空格的字符串，\n请将目标字符串放在单引号中。有点像“枚举”。\n\n\t用法：oneof=red green\n\t       oneof='red green' 'blue yellow'\n\t       oneof=5 7 9\n\n# 其中之一（不区分大小写）\n\n与 oneof 相同，但不区分大小写，因此只接受字符串。\n\n\t用法：oneofci=red green\n\t       oneofci='red green' 'blue yellow'\n\n# 不在所列值中\n\n对于字符串、int 和 uint，noneof 将确保值不是\n参数中的值之一。参数应该是以空白分隔的值列表。\n值可以是字符串或数字。要反向匹配包含空格的字符串，请将目标字符串放在单引号中。\n有点像“枚举”。\n\n\t用法：noneof=red green\n\t       noneof='red green' 'blue yellow'\n\t\t   noneof=5 7 9\n\n# 不在所列值中（不区分大小写）\n与 noneof 相同，但不区分大小写，因此只接受字符串。\n\n\t用法：noneofci=red green\n\t       noneofci='red green' 'blue yellow'\n\n# 大于\n\n对于数字，这将确保值大于\n给定的参数。对于字符串，检查字符串长度\n大于该字符数。对于切片、数组\n和映射，验证项目数量。\n\n示例 #1\n\n\t用法：gt=10\n\n示例 #2（time.Time）\n\n对于 time.Time，确保时间值大于 time.Now.UTC()。\n\n\t用法：gt\n\n示例 #3（time.Duration）\n\n对于 time.Duration，gt 将确保值大于\n参数中给定的时长。\n\n\t用法：gt=1h30m\n\n# 大于或等于\n\n与上面的 'min' 相同。保留两者是为了让\n与 'len' 的术语对应更容易。\n\n示例 #1\n\n\t用法：gte=10\n\n示例 #2（time.Time）\n\n对于 time.Time，确保时间值大于或等于 time.Now.UTC()。\n\n\t用法：gte\n\n示例 #3（time.Duration）\n\n对于 time.Duration，gte 将确保值大于或等于\n参数中给定的时长。\n\n\t用法：gte=1h30m\n\n# 小于\n\n对于数字，这将确保值小于给定的参数。\n对于字符串，检查字符串长度小于该\n字符数。对于切片、数组和映射，验证项目数量。\n\n示例 #1\n\n\t用法：lt=10\n\n示例 #2（time.Time）\n\n对于 time.Time，确保时间值小于 time.Now.UTC()。\n\n\t用法：lt\n\n示例 #3（time.Duration）\n\n对于 time.Duration，lt 将确保值小于\n参数中给定的时长。\n\n\t用法：lt=1h30m\n\n# 小于或等于\n\n与上面的 'max' 相同。保留两者是为了让\n与 'len' 的术语对应更容易。\n\n示例 #1\n\n\t用法：lte=10\n\n示例 #2（time.Time）\n\n对于 time.Time，确保时间值小于或等于 time.Now.UTC()。\n\n\t用法：lte\n\n示例 #3（time.Duration）\n\n对于 time.Duration，lte 将确保值小于或等于\n参数中给定的时长。\n\n\t用法：lte=1h30m\n\n# 字段等于另一字段\n\n这将验证字段值是否等于另一个字段的值，无论是在\n结构体内还是传入的字段。\n\n示例 #1：\n\n\t// 在 Password 字段上使用以下方式进行验证：\n\t用法：eqfield=ConfirmPassword\n\n示例 #2：\n\n\t// 通过字段进行验证：\n\tvalidate.VarWithValue(password, confirmpassword, \"eqfield\")\n\n字段等于另一字段（相对）\n\n这与 eqfield 相同，只是相对于顶层结构体验证\n所提供的字段。\n\n\t用法：eqcsfield=InnerStructField.Field)\n\n# 字段不等于另一字段\n\n这将验证字段值是否不等于另一个字段的值，无论是在\n结构体内还是传入的字段。\n\n示例：\n\n\t// 确认两种颜色不相同：\n\t//\n\t// 在 Color 字段上进行验证：\n\t用法：nefield=Color2\n\n\t// 通过字段进行验证：\n\tvalidate.VarWithValue(color1, color2, \"nefield\")\n\n字段不等于另一字段（相对）\n\n这与 nefield 相同，只是相对于顶层结构体验证\n所提供的字段。\n\n\t用法：necsfield=InnerStructField.Field\n\n# 字段大于另一字段\n\n仅对数字、time.Duration 和 time.Time 类型有效，这将验证\n字段值是否大于另一个字段的值，无论是在结构体内还是传入的\n字段。用法示例用于验证开始日期和结束日期：\n\n示例 #1：\n\n\t// 在 End 字段上使用以下方式进行验证：\n\tvalidate.Struct Usage(gtfield=Start)\n\n示例 #2：\n\n\t// 通过字段进行验证：\n\tvalidate.VarWithValue(start, end, \"gtfield\")\n\n# 字段大于另一相对字段\n\n这与 gtfield 相同，只是相对于顶层结构体验证\n所提供的字段。\n\n\t用法：gtcsfield=InnerStructField.Field\n\n# 字段大于或等于另一字段\n\n仅对数字、time.Duration 和 time.Time 类型有效，这将验证\n字段值是否大于或等于另一个字段的值，无论是在结构体内还是传入的\n字段。用法示例用于验证开始日期和结束日期：\n\n示例 #1：\n\n\t// 在 End 字段上使用以下方式进行验证：\n\tvalidate.Struct Usage(gtefield=Start)\n\n示例 #2：\n\n\t// 通过字段进行验证：\n\tvalidate.VarWithValue(start, end, \"gtefield\")\n\n# 字段大于或等于另一相对字段\n\n这与 gtefield 相同，只是相对于顶层结构体验证\n所提供的字段。\n\n\t用法：gtecsfield=InnerStructField.Field\n\n# 字段小于另一字段\n\n仅对数字、time.Duration 和 time.Time 类型有效，这将验证\n字段值是否小于另一个字段的值，无论是在结构体内还是传入的\n字段。用法示例用于验证开始日期和结束日期：\n\n示例 #1：\n\n\t// 在 End 字段上使用以下方式进行验证：\n\tvalidate.Struct Usage(ltfield=Start)\n\n示例 #2：\n\n\t// 通过字段进行验证：\n\tvalidate.VarWithValue(start, end, \"ltfield\")\n\n# 字段小于另一相对字段\n\n这与 ltfield 相同，只是相对于顶层结构体验证\n所提供的字段。\n\n\t用法：ltcsfield=InnerStructField.Field\n\n# 字段小于或等于另一字段\n\n仅对数字、time.Duration 和 time.Time 类型有效，这将验证\n字段值是否小于或等于另一个字段的值，无论是在结构体内还是传入的\n字段。用法示例用于验证开始日期和结束日期：\n\n示例 #1：\n\n\t// 在 End 字段上使用以下方式进行验证：\n\tvalidate.Struct Usage(ltefield=Start)\n\n示例 #2：\n\n\t// 通过字段进行验证：\n\tvalidate.VarWithValue(start, end, \"ltefield\")\n\n# 字段小于或等于另一相对字段\n\n这与 ltefield 相同，只是相对于顶层结构体验证\n所提供的字段。\n\n\t用法：ltecsfield=InnerStructField.Field\n\n# 字段包含另一字段\n\n这与 contains 相同，但用于结构体字段。应仅与\n字符串类型一起使用。其他类型的行为请参见\nreflect.Value.String() 的行为。\n\n\t用法：fieldcontains=InnerStructField.Field\n\n# 字段排除另一字段的值\n\n验证当前字段的字符串值不包含参数所命名字段的\n字符串值。应仅与\n字符串类型一起使用。如果无法解析引用的字段，验证会成功。\n其他类型的行为请参见 reflect.Value.String() 的行为。\n\n\t用法：fieldexcludes=InnerStructField.Field\n\n# 唯一\n\n对于数组和切片，unique 将确保没有重复项。\n对于映射，unique 将确保没有重复值。\n对于结构体切片，unique 将确保通过参数指定的\n结构体字段中没有重复值。\n\n\t// 对于数组、切片和映射：\n\t用法：unique\n\n\t// 对于结构体切片：\n\t用法：unique=field\n\n# ValidateFn\n\n验证对象响应一个可返回 error 或 bool 的方法。\n默认情况下，它期望存在 `Validate() error` 接口，并检查该方法\n不返回错误。可以使用两种签名指定其他方法：\n如果方法返回 error，则检查返回值是否为 nil。\n如果方法返回布尔值，则检查值是否为 true。\n\n\t// 使用默认方法 Validate() error\n\t用法：validateFn\n\n\t// 使用自定义方法 IsValid() bool（或 error）\n\t用法：validateFn=IsValid\n\n# 仅字母\n\n验证字符串值仅包含 ASCII 字母字符\n\n\t用法：alpha\n\n# 字母和空格\n\n验证字符串值仅包含 ASCII 字母字符和空格\n\n\t用法：alphaspace\n\n# 字母数字\n\n验证字符串值仅包含 ASCII 字母数字字符\n\n\t用法：alphanum\n\n# 字母数字和空格\n\n验证字符串值仅包含 ASCII 字母数字字符和空格\n\n\t用法：alphanumspace\n\n# Unicode 字母\n\n验证字符串值仅包含 Unicode 字母字符\n\n\t用法：alphaunicode\n\n# Unicode 字母数字\n\n验证字符串值仅包含 Unicode 字母数字字符\n\n\t用法：alphanumunicode\n\n# 布尔值\n\n验证字符串值可以使用 strconv.ParseBool 成功解析为布尔值\n\n\t用法：boolean\n\n# 数字\n\n验证字符串值仅包含数字值。\n对于整数或浮点数，返回 true。\n\n\t用法：number\n\n# 数值\n\n验证字符串值包含基本数值。\n基本数值不包括指数等……\n对于整数或浮点数，返回 true。\n\n\t用法：numeric\n\n# 十六进制字符串\n\n验证字符串值包含有效的十六进制数。\n\n\t用法：hexadecimal\n\n# 十六进制颜色字符串\n\n验证字符串值包含有效的十六进制颜色，包括\n井号 (#)\n\n\t用法：hexcolor\n\n# 小写字符串\n\n验证字符串值仅包含小写字符。空字符串不是有效的小写字符串。\n\n\t用法：lowercase\n\n# 大写字符串\n\n验证字符串值仅包含大写字符。空字符串不是有效的大写字符串。\n\n\t用法：uppercase\n\n# RGB 字符串\n\n验证字符串值包含有效的 rgb 颜色\n\n\t用法：rgb\n\n# RGBA 字符串\n\n验证字符串值包含有效的 rgba 颜色\n\n\t用法：rgba\n\n# HSL 字符串\n\n验证字符串值包含有效的 hsl 颜色\n\n\t用法：hsl\n\n# HSLA 字符串\n\n验证字符串值包含有效的 hsla 颜色\n\n\t用法：hsla\n\n# CMYK 字符串\n\n验证字符串值包含有效的 cmyk 颜色\n\n\t用法：cmyk\n\n# E.164 电话号码字符串\n\n验证字符串值包含有效的 E.164 电话号码\nhttps://en.wikipedia.org/wiki/E.164（例如 +1123456789）\n\n\t用法：e164\n\n# 电子邮件字符串\n\n验证字符串值包含有效的电子邮件\n这可能不符合任何 rfc 标准的所有可能性，但\n任何电子邮件提供商也不会接受所有可能性。\n\n\t用法：email\n\n# JSON 字符串\n\n验证字符串值是有效的 JSON\n\n\t用法：json\n\n# JWT 字符串\n\n验证字符串值是有效的 JWT\n\n\t用法：jwt\n\n# 文件\n\n验证字符串值包含有效的文件路径，并且\n该文件存在于机器上。\n这是通过 os.Stat 完成的，它是一个与平台无关的函数。\n\n\t用法：file\n\n# 图片路径\n\n验证字符串值包含有效的文件路径，并且\n该文件存在于机器上且是图片。\n这是通过 os.Stat 和 github.com/gabriel-vasile/mimetype 完成的\n\n\t用法：image\n\n# MIME 类型路径\n\n验证字符串值包含有效的文件路径，并且\n该文件存在于机器上并匹配所提供的 MIME 类型，\n形式为 type/subtype 或 type/*。\n这是通过 os.Stat 和 github.com/gabriel-vasile/mimetype 完成的\n\n\t用法：mimetype=image/png\n\t用法：mimetype=image/*\n\n# 文件路径\n\n验证字符串值包含有效的文件路径，但不\n验证该文件是否存在。\n这是通过 os.Stat 完成的，它是一个与平台无关的函数。\n\n\t用法：filepath\n\n# URL 字符串\n\n验证字符串值包含有效的 url\n它将接受 golang request uri 接受的任何 url，但必须包含\n协议模式，例如 http:// 或 rtmp://\n\n\t用法：url\n\n# URI 字符串\n\n验证字符串值包含有效的 uri\n它将接受 golang request uri 接受的任何 uri\n\n\t用法：uri\n\n# URN RFC 8141 字符串\n\n验证字符串值包含符合 RFC 8141 规范的有效 URN。\n\n\t用法：urn_rfc8141\n\n# URN RFC 2141 字符串\n\n验证字符串值包含符合 RFC 2141 规范的有效 URN。\n\n\t用法：urn_rfc2141\n\n# Base32 字符串\n\n验证字符串值包含有效的 base32 值。\n尽管空字符串是有效的 base32，但这会将空字符串\n报告为错误；如果你希望接受空字符串为有效，可以\n将其与 omitempty 标签一起使用。\n\n\t用法：base32\n\n# Base64 字符串\n\n验证字符串值包含有效的 base64 值。\n尽管空字符串是有效的 base64，但这会将空字符串\n报告为错误；如果你希望接受空字符串为有效，可以\n将其与 omitempty 标签一起使用。\n\n\t用法：base64\n\n# Base64URL 字符串\n\n验证字符串值包含符合 RFC4648 规范的有效 base64 URL 安全值。\n尽管空字符串是有效的 base64 URL 安全值，但这会将\n空字符串报告为错误；如果你希望接受空字符串为有效，\n可以将其与 omitempty 标签一起使用。\n\n\t用法：base64url\n\n# Base64RawURL 字符串\n\n验证字符串值包含有效的 base64 URL 安全值，\n但不带 = 填充，符合 RFC4648 规范第 3.2 节。\n尽管空字符串是有效的 base64 URL 安全值，但这会将\n空字符串报告为错误；如果你希望接受空字符串为有效，\n可以将其与 omitempty 标签一起使用。\n\n\t用法：base64rawurl\n\n# 比特币地址\n\n验证字符串值包含有效的比特币地址。\n检查字符串格式以确保其匹配 P2PKH、P2SH 三种格式之一，\n并执行校验和验证。\n\n\t用法：btc_addr\n\n比特币 Bech32 地址（segwit）\n\n验证字符串值包含符合 bip-0173（https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki）定义的有效比特币 Bech32 地址\n特别感谢 Pieter Wuille 提供参考实现。\n\n\t用法：btc_addr_bech32\n\n# 以太坊地址\n\n验证字符串值包含有效的以太坊地址。\n检查字符串格式以确保其匹配标准以太坊地址格式。\n\n\t用法：eth_addr\n\n# 包含\n\n验证字符串值包含该子字符串值。\n\n\t用法：contains=@\n\n# 包含任意字符\n\n验证字符串值包含子字符串值中的任何 Unicode 码点。\n\n\t用法：containsany=!@#?\n\n# 包含符文\n\n验证字符串值包含所提供的 rune 值。\n\n\t用法：containsrune=@\n\n# 排除\n\n验证字符串值不包含该子字符串值。\n\n\t用法：excludes=@\n\n# 排除全部\n\n验证字符串值不包含子字符串值中的任何 Unicode 码点。\n\n\t用法：excludesall=!@#?\n\n# 排除符文\n\n验证字符串值不包含所提供的 rune 值。\n\n\t用法：excludesrune=@\n\n# 以……开头\n\n验证字符串值以所提供的字符串值开头\n\n\t用法：startswith=hello\n\n# 以……结尾\n\n验证字符串值以所提供的字符串值结尾\n\n\t用法：endswith=goodbye\n\n# 不以……开头\n\n验证字符串值不以所提供的字符串值开头\n\n\t用法：startsnotwith=hello\n\n# 不以……结尾\n\n验证字符串值不以所提供的字符串值结尾\n\n\t用法：endsnotwith=goodbye\n\n# 国际标准书号\n\n验证字符串值包含有效的 isbn10 或 isbn13 值。\n\n\t用法：isbn\n\n# 国际标准书号 10\n\n验证字符串值包含有效的 isbn10 值。\n\n\t用法：isbn10\n\n# 国际标准书号 13\n\n验证字符串值包含有效的 isbn13 值。\n\n\t用法：isbn13\n\n# 通用唯一标识符 UUID\n\n验证字符串值包含有效的 UUID。小写和大写十六进制数字均可接受。\n\n\t用法：uuid\n\n# 通用唯一标识符 UUID v3\n\n验证字符串值包含有效的版本 3 UUID。大写 UUID 值将无法通过——请改用 `uuid3_rfc4122`。\n\n\t用法：uuid3\n\n# 通用唯一标识符 UUID v4\n\n验证字符串值包含有效的版本 4 UUID。大写 UUID 值将无法通过——请改用 `uuid4_rfc4122`。\n\n\t用法：uuid4\n\n# 通用唯一标识符 UUID v5\n\n验证字符串值包含有效的版本 5 UUID。大写 UUID 值将无法通过——请改用 `uuid5_rfc4122`。\n\n\t用法：uuid5\n\n# 通用唯一标识符 UUID v7\n\n验证字符串值包含有效的版本 7 UUID（RFC 9562）。大写 UUID 值将无法通过。\n\n\t用法：uuid7\n\n# 通用唯一词典序可排序标识符 ULID\n\n验证字符串值包含有效的 ULID 值。\n\n\t用法：ulid\n\n# ASCII\n\n验证字符串值仅包含 ASCII 字符。\n注意：如果字符串为空，此验证结果为 true。\n\n\t用法：ascii\n\n# 可打印 ASCII\n\n验证字符串值仅包含可打印 ASCII 字符。\n注意：如果字符串为空，此验证结果为 true。\n\n\t用法：printascii\n\n# 多字节字符\n\n验证字符串值包含一个或多个多字节字符。\n注意：如果字符串为空，此验证结果为 true。\n\n\t用法：multibyte\n\n# Data URL\n\n验证字符串值包含有效的 DataURI。\n注意：这还会验证数据部分是否为有效的 base64\n\n\t用法：datauri\n\n# 纬度\n\n验证字符串值包含有效的纬度。\n\n\t用法：latitude\n\n# 经度\n\n验证字符串值包含有效的经度。\n\n\t用法：longitude\n\n# 雇主识别号 EIN\n\n验证字符串值包含有效的美国雇主识别号。\n\n\t用法：ein\n\n# 社会安全号码 SSN\n\n验证字符串值包含有效的美国社会安全号码。\n\n\t用法：ssn\n\n# 互联网协议地址 IP\n\n验证字符串值包含有效的 IP 地址。\n\n\t用法：ip\n\n# 互联网协议地址 IPv4\n\n验证字符串值包含有效的 v4 IP 地址。\n\n\t用法：ipv4\n\n# 互联网协议地址 IPv6\n\n验证字符串值包含有效的 v6 IP 地址。\n\n\t用法：ipv6\n\n# 无类别域间路由 CIDR\n\n验证字符串值包含有效的 CIDR 地址。\n\n\t用法：cidr\n\n# 无类别域间路由 CIDRv4\n\n验证字符串值包含有效的 v4 CIDR 地址。\n\n\t用法：cidrv4\n\n# 无类别域间路由 CIDRv6\n\n验证字符串值包含有效的 v6 CIDR 地址。\n\n\t用法：cidrv6\n\n# 传输控制协议地址 TCP\n\n验证字符串值包含有效的可解析 TCP 地址。\n\n\t用法：tcp_addr\n\n# 传输控制协议地址 TCPv4\n\n验证字符串值包含有效的可解析 v4 TCP 地址。\n\n\t用法：tcp4_addr\n\n# 传输控制协议地址 TCPv6\n\n验证字符串值包含有效的可解析 v6 TCP 地址。\n\n\t用法：tcp6_addr\n\n# 用户数据报协议地址 UDP\n\n验证字符串值包含有效的可解析 UDP 地址。\n\n\t用法：udp_addr\n\n# 用户数据报协议地址 UDPv4\n\n验证字符串值包含有效的可解析 v4 UDP 地址。\n\n\t用法：udp4_addr\n\n# 用户数据报协议地址 UDPv6\n\n验证字符串值包含有效的可解析 v6 UDP 地址。\n\n\t用法：udp6_addr\n\n# 互联网协议地址 IP\n\n验证字符串值包含有效的可解析 IP 地址。\n\n\t用法：ip_addr\n\n# 互联网协议地址 IPv4\n\n验证字符串值包含有效的可解析 v4 IP 地址。\n\n\t用法：ip4_addr\n\n# 互联网协议地址 IPv6\n\n验证字符串值包含有效的可解析 v6 IP 地址。\n\n\t用法：ip6_addr\n\n# Unix 域套接字端点地址\n\n验证字符串值包含有效的 Unix 地址。\n\n\t用法：unix_addr\n\n# Unix 域套接字是否存在\n\n验证指定路径是否存在 Unix 域套接字文件。\n它会检查基于文件系统的套接字和 Linux 抽象套接字（以 @ 为前缀）。\n对于文件系统套接字，验证路径存在且为套接字文件。\n对于 Linux 上的抽象套接字，检查 /proc/net/unix。\n\n\t用法：uds_exists\n\n# 媒体访问控制地址 MAC\n\n验证字符串值包含有效的 MAC 地址。\n\n\t用法：mac\n\n注意：有关接受的格式和类型，请参见 Go 的 ParseMAC：\n\n\thttp://golang.org/src/net/mac.go?s=866:918#L29\n\n# 主机名 RFC 952\n\n验证字符串值是根据 RFC 952 的有效主机名 https://tools.ietf.org/html/rfc952\n\n\t用法：hostname\n\n# 主机名 RFC 1123\n\n验证字符串值是根据 RFC 1123 的有效主机名 https://tools.ietf.org/html/rfc1123\n\n\t用法：hostname_rfc1123，或者如果你希望在标签中继续使用 'hostname'，请创建别名。\n\n# 主机名标签\n\n验证字符串值是根据 RFC 1123 https://tools.ietf.org/rfc1123 的有效主机名标签\n（即 'label.domain.name' 中的 'label'）。\n\n\t用法：hostname_label\n\n完全限定域名 (FQDN)\n\n验证字符串值包含有效的 FQDN。\n\n\t用法：fqdn\n\n# HTML 标签\n\n验证字符串值似乎是 HTML 元素标签，\n包括 https://developer.mozilla.org/en-US/docs/Web/HTML/Element 中描述的那些\n\n\t用法：html\n\n# HTML 编码\n\n验证字符串值是十进制或十六进制格式的正确字符引用\n\n\t用法：html_encoded\n\n# URL 编码\n\n验证字符串值是根据 https://tools.ietf.org/html/rfc3986#section-2.1 的\n百分号编码（URL 编码）\n\n\t用法：url_encoded\n\n# 目录\n\n验证字符串值包含有效的目录，并且\n该目录存在于机器上。\n这是通过 os.Stat 完成的，它是一个与平台无关的函数。\n\n\t用法：dir\n\n# 目录路径\n\n验证字符串值包含有效的目录路径，但不\n要求该目录存在。现有目录无论末尾是否带分隔符都可接受，\n具体由 os.Stat 判定。\n如果目录不存在，路径必须以 os.PathSeparator 结尾；\n否则会被拒绝，因为无法将其与文件路径区分开。\n例如，可以使用 filepath.Join(\"parent\", \"new-directory\") + string(os.PathSeparator)\n在创建目录之前验证目录路径。\n\n\t用法：dirpath\n\n# HostPort\n\n验证字符串值包含有效的 DNS 主机名和端口，\n可用于验证通常传给套接字和连接的字段。\n\n\t用法：hostname_port\n\n# 端口\n\n验证整数值（有符号或无符号）位于 1-65,535 的有效端口范围内。\n\n\t用法：port\n\n# 日期时间\n\n验证字符串值是基于所提供日期时间格式的有效日期时间。\n提供的格式必须与 https://golang.org/pkg/time/ 文档中所述的官方 Go 时间格式布局匹配\n\n\t用法：datetime=2006-01-02\n\n# 时长\n\n验证字符串值是 time.ParseDuration 可接受的有效时长，\n例如 \"300ms\"、\"-1.5h\" 或 \"2h45m\"。非字符串字段（包括 time.Duration）将验证失败。\n参见：https://pkg.go.dev/time#ParseDuration\n\n\t用法：duration\n\n# Iso3166-1 alpha-2\n\n验证字符串值是基于 iso3166-1 alpha-2 标准的有效国家代码。\n参见：https://www.iso.org/iso-3166-country-codes.html\n\n\t用法：iso3166_1_alpha2\n\n# Iso3166-1 alpha-3\n\n验证字符串值是基于 iso3166-1 alpha-3 标准的有效国家代码。\n参见：https://www.iso.org/iso-3166-country-codes.html\n\n\t用法：iso3166_1_alpha3\n\n# Iso3166-1 alpha-numeric\n\n验证字符串值是基于 iso3166-1 alpha-numeric 标准的有效国家代码。\n参见：https://www.iso.org/iso-3166-country-codes.html\n\n\t用法：iso3166_1_alpha3\n\n# BCP 47 语言标签\n\n验证字符串值是有效的 BCP 47 语言标签，由 language.Parse 解析。\n更多信息见 https://pkg.go.dev/golang.org/x/text/language\n\n\t用法：bcp47_language_tag\n\n# BCP 47 严格语言标签\n\n验证字符串值是严格遵循 RFC 5646 规则的有效 BCP 47 语言标签，\n不同于 language.Parse，后者还接受 Unicode 扩展。\n变体子标签不能在同一标签内重复（不区分大小写）。\n参见 https://www.rfc-editor.org/rfc/bcp/bcp47.txt\n\n\t用法：bcp47_strict_language_tag\n\nBIC（SWIFT 代码 - 2022 标准）\n\n验证字符串值是有效的商业标识符代码（SWIFT 代码），定义于 ISO 9362:2022。\n更多信息见 https://www.iso.org/standard/84108.html\n\n\t用法：bic\n\nBIC（SWIFT 代码 - 2014 标准）\n\n验证字符串值是有效的商业标识符代码（SWIFT 代码），定义于 ISO 9362:2014。\n更多信息见 https://www.iso.org/standard/60390.html\n\n\t用法：bic_iso_9362_2014\n\n# RFC 1035 标签\n\n验证字符串值是有效的 dns RFC 1035 标签，定义于 RFC 1035。\n更多信息见 https://datatracker.ietf.org/doc/html/rfc1035\n\n\t用法：dns_rfc1035_label\n\n# 时区\n\n验证字符串值是基于系统上存在的时区数据库的有效时区。\n尽管 time.LoadLocation golang 函数允许空值和 Local 值，但此验证器不允许。\n更多信息见 https://golang.org/pkg/time/#LoadLocation\n\n\t用法：timezone\n\n# 语义化版本\n\n验证字符串值是有效的 semver 版本，定义于 Semantic Versioning 2.0.0。\n更多信息见 https://semver.org/\n\n\t用法：semver\n\n# CVE 标识符\n\n验证字符串值是有效的 cve id，定义于 cve mitre。\n更多信息见 https://cve.mitre.org/\n\n\t用法：cve\n\n# 信用卡\n\n验证字符串值包含使用 Luhn 算法验证的有效信用卡号。\n\n\t用法：credit_card\n\n# Luhn 校验和\n\n\t用法：luhn_checksum\n\n验证字符串或 (u)int 值包含使用 Luhn 算法的有效校验和。\n\n# MongoDB\n\n验证字符串是有效的 24 字符十六进制字符串或有效的连接字符串。\n\n\t用法：mongodb\n\t       mongodb_connection_string\n\n示例：\n\n\ttype Test struct {\n\t\tObjectIdField         string `validate:\"mongodb\"`\n\t\tConnectionStringField string `validate:\"mongodb_connection_string\"`\n\t}\n\n# Cron\n\n验证字符串值包含有效的 cron 表达式。\n\n\t用法：cron\n\n# SpiceDb ObjectID/权限/对象类型\n\n验证字符串可用于指定用途的 SpiceDb。如果未给出用途，则假定用途为 'id'。\n\n\t用法：spicedb=id|permission|type\n\n# 别名验证器和标签\n\n别名验证器和标签\n注意：返回错误时，\"FieldError\" 中返回的标签将是\n别名标签，除非 dive 标签是该别名的一部分。dive 标签之后的所有内容\n不会报告为别名标签。此外，上述情况中的\n\"ActualTag\" 将是别名中实际失败的标签。\n\n以下是当前内置别名标签的列表：\n\n\t\"iscolor\"\n\t\t别名为 \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"（用法：iscolor）\n\t\"country_code\"\n\t\t别名为 \"iso3166_1_alpha2|iso3166_1_alpha3|iso3166_1_alpha_numeric\"（用法：country_code）\n\t\"eu_country_code\"\n\t\t别名为 \"iso3166_1_alpha2_eu|iso3166_1_alpha3_eu|iso3166_1_alpha_numeric_eu\"（用法：eu_country_code）\n\n验证器说明：\n\n\tregex\n\t\t不会添加正则验证器，因为逗号和 = 号可以是\n\t\t正则的一部分，会与验证定义冲突。尽管\n\t\t可以变通处理，但那样会失去使用纯正则的意义。\n\t\t此外，这种方法虽然快速但粗糙，而且正则变得更难\n\t\t维护且不可复用，所以这更多是一种编程理念\n\t\t而非其他。\n\n\t\t应当创建新的验证器函数来替代；可以在\n\t\t验证器函数中使用正则，甚至可以在 regexes.go 中预编译以获得\n\t\t更高效率。\n\n\t\t以及最好的理由是，你可以提交拉取请求，我们就能继续\n\t\t为此包的验证库添加内容！\n\n# 非标准验证器\n\n一些经常需要但比内置验证器更复杂的\n验证规则集合。\n非标准验证器必须像自己的自定义验证函数一样\n手动注册。\n\n注册和使用示例：\n\n\ttype Test struct {\n\t\tTestField string `validate:\"yourtag\"`\n\t}\n\n\tt := &Test{\n\t\tTestField: \"Test\",\n\t}\n\n\tvalidate := validator.New()\n\tvalidate.RegisterValidation(\"yourtag\", validators.NotBlank)\n\n以下是当前非标准验证器的列表：\n\n\tNotBlank\n\t\t验证值不为空白或长度不为零。\n\t\t对于字符串，确保它们不只是空格。对于通道、映射、切片和数组，\n\t\t确保它们的长度不为零。对于其他类型，要求值非空。\n\n\t\t用法：notblank\n\n# Panic\n\n当提供错误输入时，此包会 panic，这是有意设计的，这样的错误代码\n不应进入生产环境。\n\n\ttype Test struct {\n\t\tTestField string `validate:\"nonexistentfunction=1\"`\n\t}\n\n\tt := &Test{\n\t\tTestField: \"Test\",\n\t}\n\n\tvalidate.Struct(t) // 这将触发 panic",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|ActualTag",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "ActualTag",
+          "sig": "func (FieldError) ActualTag() string",
+          "doc": "ActualTag 返回验证失败的校验标签，即使使用了别名，\n也会返回别名中实际失败的标签。\n如果某个 'or' 校验失败，将返回整个 or 表达式。\n\neg. 别名 \"iscolor\": \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\n将返回 \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.ActualTag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Error",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Error",
+          "sig": "func (FieldError) Error() string",
+          "doc": "Error 返回 FieldError 的错误消息",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Error"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Field",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Field",
+          "sig": "func (FieldError) Field() string",
+          "doc": "Field 返回字段名称，标签名优先于字段的\n实际名称。\n\n必须注册 `RegisterTagNameFunc` 才能获取标签值。\n\neg. JSON 名称 \"fname\"\n参见 StructField 进行对比",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Field"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Kind",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Kind",
+          "sig": "func (FieldError) Kind() reflect.Kind",
+          "doc": "Kind 返回 Field 的反射 Kind\n\neg. time.Time 的 kind 是 struct",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Kind"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Namespace",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Namespace",
+          "sig": "func (FieldError) Namespace() string",
+          "doc": "Namespace 返回字段错误的命名空间，标签名优先于字段的\n实际名称。\n\neg. JSON 名称 \"User.fname\"\n\n参见 StructNamespace() 获取返回实际名称的版本。\n\n注意：使用 validate.Field(...) 校验单个基本类型字段时，该字段可能为空，\n因为无法提取其名称",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Namespace"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Param",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Param",
+          "sig": "func (FieldError) Param() string",
+          "doc": "Param 返回字符串形式的参数值用于比较；\n这也有助于生成错误消息",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Param"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|StructField",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "StructField",
+          "sig": "func (FieldError) StructField() string",
+          "doc": "StructField 在能够确定时返回结构体中字段的实际名称。\n\neg.  \"FirstName\"\n参见 Field 进行对比",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.StructField"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|StructNamespace",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "StructNamespace",
+          "sig": "func (FieldError) StructNamespace() string",
+          "doc": "StructNamespace 返回字段错误的命名空间，使用字段的\n实际名称。\n\neg. \"User.FirstName\" 参见 Namespace 进行对比\n\n注意：使用 validate.Field(...) 校验单个基本类型字段时，该字段可能为空，\n因为无法提取其名称",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.StructNamespace"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Tag",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Tag",
+          "sig": "func (FieldError) Tag() string",
+          "doc": "Tag 返回验证失败的校验标签。如果校验使用了\n别名，将返回别名而不是实际失败的\n底层标签。\n\neg. 别名 \"iscolor\": \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\n将返回 \"iscolor\"",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Tag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Translate",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Translate",
+          "sig": "func (FieldError) Translate(ut ut.Translator) string",
+          "doc": "Translate 使用提供的 'ut.Translator' 和已注册的 'TranslationFunc'\n返回 FieldError 的翻译后错误\n\n注意：如果找不到已注册的翻译器，则返回与\n调用 fe.Error() 相同的结果",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Translate"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Type",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Type",
+          "sig": "func (FieldError) Type() reflect.Type",
+          "doc": "Type 返回 Field 的反射 Type\n\neg. time.Time 的类型是 time.Time",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Type",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Type"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldError|Value",
+          "kind": "method",
+          "recv": "FieldError",
+          "name": "Value",
+          "sig": "func (FieldError) Value() interface{}",
+          "doc": "Value 返回字段的实际值，以备创建错误\n消息",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError.Value"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|ExtractType",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "ExtractType",
+          "sig": "func (FieldLevel) ExtractType(field reflect.Value) (value reflect.Value, kind reflect.Kind, nullable bool)",
+          "doc": "ExtractType 获取字段值实际的基础类型。\n它会深入指针、customTypes 并返回\n基础值及其 kind。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.ExtractType"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|Field",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "Field",
+          "sig": "func (FieldLevel) Field() reflect.Value",
+          "doc": "Field 返回当前用于校验的字段",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.Field"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|FieldName",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "FieldName",
+          "sig": "func (FieldLevel) FieldName() string",
+          "doc": "FieldName 返回字段名称，标签名\n优先于字段的实际名称。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.FieldName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetStructFieldOK",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetStructFieldOK",
+          "sig": "func (FieldLevel) GetStructFieldOK() (reflect.Value, reflect.Kind, bool)",
+          "doc": "GetStructFieldOK 遍历父结构体以获取 param 中给定命名空间指定的字段\n并返回该字段、字段 kind 以及是否成功\n获取该字段。\n\n注意：未成功时 ok 为 false，当嵌套结构体为 nil 时可能发生，\n此时字段不存在，无法获取。\n\n已弃用：请改用 GetStructFieldOK2()，它还会返回该值是否可为空。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetStructFieldOK"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetStructFieldOK2",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetStructFieldOK2",
+          "sig": "func (FieldLevel) GetStructFieldOK2() (reflect.Value, reflect.Kind, bool, bool)",
+          "doc": "GetStructFieldOK2 遍历父结构体以获取 param 中给定命名空间指定的字段\n并返回该字段、字段 kind、是否为可空类型以及\n是否成功获取。\n\n注意：未成功时 ok 为 false，当嵌套结构体为 nil 时可能发生，\n此时字段不存在，无法获取。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetStructFieldOK2"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetStructFieldOKAdvanced",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetStructFieldOKAdvanced",
+          "sig": "func (FieldLevel) GetStructFieldOKAdvanced(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool)",
+          "doc": "GetStructFieldOKAdvanced 与 GetStructFieldOK 相同，不同之处在于它接受父结构体作为起点来查找\n字段和命名空间，为校验器提供了更强的扩展性。\n\n已弃用：请改用 GetStructFieldOKAdvanced2()，它还会返回该值是否可为空。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetStructFieldOKAdvanced"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetStructFieldOKAdvanced2",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetStructFieldOKAdvanced2",
+          "sig": "func (FieldLevel) GetStructFieldOKAdvanced2(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool, bool)",
+          "doc": "GetStructFieldOKAdvanced2 与 GetStructFieldOK 相同，不同之处在于它接受父结构体作为起点来查找\n字段和命名空间，为校验器提供了更强的扩展性。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetStructFieldOKAdvanced2"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|GetTag",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "GetTag",
+          "sig": "func (FieldLevel) GetTag() string",
+          "doc": "GetTag 返回当前校验的标签名",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.GetTag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|Param",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "Param",
+          "sig": "func (FieldLevel) Param() string",
+          "doc": "Param 返回针对当前字段进行校验的参数",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.Param"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|Parent",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "Parent",
+          "sig": "func (FieldLevel) Parent() reflect.Value",
+          "doc": "Parent 返回当前字段的父结构体（如果有）\n若调用的是 'VarWithValue' 则返回比较值",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.Parent"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|StructFieldName",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "StructFieldName",
+          "sig": "func (FieldLevel) StructFieldName() string",
+          "doc": "StructFieldName 返回结构体字段的名称",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.StructFieldName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|FieldLevel|Top",
+          "kind": "method",
+          "recv": "FieldLevel",
+          "name": "Top",
+          "sig": "func (FieldLevel) Top() reflect.Value",
+          "doc": "Top 返回顶层结构体（如果有）",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel.Top"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|InvalidValidationError|Error",
+          "kind": "method",
+          "recv": "InvalidValidationError",
+          "name": "Error",
+          "sig": "func (*InvalidValidationError) Error() string",
+          "doc": "Error 返回 InvalidValidationError 消息",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#InvalidValidationError.Error"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|InvalidValidationError|Type",
+          "kind": "field",
+          "recv": "InvalidValidationError",
+          "name": "Type",
+          "sig": "Type reflect.Type",
+          "doc": "",
+          "var_type": {
+            "pkg": "reflect",
+            "name": "Type",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#InvalidValidationError.Type"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|Current",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "Current",
+          "sig": "func (StructLevel) Current() reflect.Value",
+          "doc": "Current 返回当前结构体。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.Current"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|ExtractType",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "ExtractType",
+          "sig": "func (StructLevel) ExtractType(field reflect.Value) (value reflect.Value, kind reflect.Kind, nullable bool)",
+          "doc": "ExtractType 获取字段值实际的基础类型。\n它会深入指针、customTypes 并返回\n基础值及其 kind。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.ExtractType"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|Parent",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "Parent",
+          "sig": "func (StructLevel) Parent() reflect.Value",
+          "doc": "Parent 返回当前字段的父结构体（如果有）",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.Parent"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|ReportError",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "ReportError",
+          "sig": "func (StructLevel) ReportError(field interface{}, fieldName, structFieldName string, tag, param string)",
+          "doc": "ReportError 仅通过传递字段和标签信息来报告错误\n\n说明：\n\nfieldName 和 structFieldName 会追加到校验器当前所在的现有\n命名空间。例如根据嵌套情况传递 'FirstName' 或\n'Names[0]'\n\ntag 可以是已有的校验标签，也可以是你自行编造的\n内容，另一端如何处理由你决定。",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.ReportError"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|ReportValidationErrors",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "ReportValidationErrors",
+          "sig": "func (StructLevel) ReportValidationErrors(relativeNamespace, relativeActualNamespace string, errs ValidationErrors)",
+          "doc": "ReportValidationErrors 仅通过传递 ValidationErrors 来报告错误\n\n说明：\n\nrelativeNamespace 和 relativeActualNamespace 会追加到\n校验器当前所在的现有命名空间。\n例如根据嵌套情况传递 'User.FirstName' 或 'Users[0].FirstName'。\n大多数情况下它们为空，除非你在低于\n当前字段深度的层级进行校验",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.ReportValidationErrors"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|Top",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "Top",
+          "sig": "func (StructLevel) Top() reflect.Value",
+          "doc": "Top 返回顶层结构体（如果有）",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.Top"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|StructLevel|Validator",
+          "kind": "method",
+          "recv": "StructLevel",
+          "name": "Validator",
+          "sig": "func (StructLevel) Validator() *Validate",
+          "doc": "Validator 返回主校验对象，以防需要在内部调用校验。\n这样你就不必使用匿名函数来访问 validate\n实例。",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Validate",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel.Validator"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterAlias",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterAlias",
+          "sig": "func (*Validate) RegisterAlias(alias, tags string)",
+          "doc": "RegisterAlias 注册单个校验标签的映射，该标签\n定义了一组常见或复杂的校验，以简化向结构体添加\n校验。\n\n注意：此函数不是线程安全的，应在任何校验之前全部注册",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterAlias"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterCustomTypeFunc",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterCustomTypeFunc",
+          "sig": "func (*Validate) RegisterCustomTypeFunc(fn CustomTypeFunc, types ...interface{})",
+          "doc": "RegisterCustomTypeFunc 为多个类型注册 CustomTypeFunc\n\n注意：此方法不是线程安全的，应在任何校验之前全部注册",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterCustomTypeFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterStructValidation",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterStructValidation",
+          "sig": "func (*Validate) RegisterStructValidation(fn StructLevelFunc, types ...interface{})",
+          "doc": "RegisterStructValidation 为多个类型注册 StructLevelFunc。\n\n注意：\n- 此方法不是线程安全的，应在任何校验之前全部注册",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterStructValidation"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterStructValidationCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterStructValidationCtx",
+          "sig": "func (*Validate) RegisterStructValidationCtx(fn StructLevelFuncCtx, types ...interface{})",
+          "doc": "RegisterStructValidationCtx 为多个类型注册 StructLevelFuncCtx，并允许通过 context.Context 传递\n上下文校验信息。\n\n注意：\n- 此方法不是线程安全的，应在任何校验之前全部注册",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterStructValidationCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterStructValidationMapRules",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterStructValidationMapRules",
+          "sig": "func (*Validate) RegisterStructValidationMapRules(rules map[string]string, types ...interface{})",
+          "doc": "RegisterStructValidationMapRules 注册 validate map 规则。\n请注意，map 校验规则会取代结构体上已定义的规则（如果存在）。\n\n注意：此方法不是线程安全的，应在任何校验之前全部注册",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterStructValidationMapRules"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterTagNameFunc",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterTagNameFunc",
+          "sig": "func (*Validate) RegisterTagNameFunc(fn TagNameFunc)",
+          "doc": "RegisterTagNameFunc 注册一个函数用于获取 StructFields 的替代名称。\n\neg. 使用为结构体的 JSON 表示指定的名称，而不是普通的 Go 字段名：\n\n\tvalidate.RegisterTagNameFunc(func(fld reflect.StructField) string {\n\t    name := strings.SplitN(fld.Tag.Get(\"json\"), \",\", 2)[0]\n\t    // skip if tag key says it should be ignored\n\t    if name == \"-\" {\n\t        return \"\"\n\t    }\n\t    return name\n\t})",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterTagNameFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterTranslation",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterTranslation",
+          "sig": "func (*Validate) RegisterTranslation(tag string, trans ut.Translator, registerFn RegisterTranslationsFunc, translationFn TranslationFunc) (err error)",
+          "doc": "RegisterTranslation 针对提供的标签注册翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterTranslation"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterValidation",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterValidation",
+          "sig": "func (*Validate) RegisterValidation(tag string, fn Func, callValidationEvenIfNull ...bool) error",
+          "doc": "RegisterValidation 添加一个使用给定标签的校验\n\n说明：\n- 如果该键已存在，之前的校验函数将被替换。\n- 此方法不是线程安全的，应在任何校验之前全部注册",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterValidation"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|RegisterValidationCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "RegisterValidationCtx",
+          "sig": "func (*Validate) RegisterValidationCtx(tag string, fn FuncCtx, callValidationEvenIfNull ...bool) error",
+          "doc": "RegisterValidationCtx 与 RegisterValidation 相同，但接受 FuncCtx 校验，\n从而支持 context.Context 校验。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.RegisterValidationCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|SetTagName",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "SetTagName",
+          "sig": "func (*Validate) SetTagName(name string)",
+          "doc": "SetTagName 允许更改默认标签名 'validate'",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.SetTagName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|Struct",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "Struct",
+          "sig": "func (*Validate) Struct(s interface{}) error",
+          "doc": "Struct 校验结构体的导出字段，并自动校验嵌套结构体，除非另有指定。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.Struct"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructCtx",
+          "sig": "func (*Validate) StructCtx(ctx context.Context, s interface{}) (err error)",
+          "doc": "StructCtx 校验结构体的导出字段，并自动校验嵌套结构体，除非另有指定，\n同时允许通过 context.Context 传递上下文校验信息。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructExcept",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructExcept",
+          "sig": "func (*Validate) StructExcept(s interface{}, fields ...string) error",
+          "doc": "StructExcept 校验除传入字段之外的所有字段。\n字段可以相对于所提供结构体的命名空间形式提供，\n即 NestedStruct.Field 或 NestedArrayField[0].Struct.Name\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructExcept"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructExceptCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructExceptCtx",
+          "sig": "func (*Validate) StructExceptCtx(ctx context.Context, s interface{}, fields ...string) (err error)",
+          "doc": "StructExceptCtx 校验除传入字段之外的所有字段，并允许通过\ncontext.Context 传递上下文校验信息\n字段可以相对于所提供结构体的命名空间形式提供\n即 NestedStruct.Field 或 NestedArrayField[0].Struct.Name\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructExceptCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructFiltered",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructFiltered",
+          "sig": "func (*Validate) StructFiltered(s interface{}, fn FilterFunc) error",
+          "doc": "StructFiltered 校验通过 FilterFunc 检查的结构体导出字段，并自动校验\n嵌套结构体，除非另有指定。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructFiltered"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructFilteredCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructFilteredCtx",
+          "sig": "func (*Validate) StructFilteredCtx(ctx context.Context, s interface{}, fn FilterFunc) (err error)",
+          "doc": "StructFilteredCtx 校验通过 FilterFunc 检查的结构体导出字段，并自动校验\n嵌套结构体，除非另有指定，同时允许通过\ncontext.Context 传递上下文校验信息。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructFilteredCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructPartial",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructPartial",
+          "sig": "func (*Validate) StructPartial(s interface{}, fields ...string) error",
+          "doc": "StructPartial 仅校验传入的字段，忽略其他所有字段。\n字段可以相对于所提供结构体的命名空间形式提供，\n例如 NestedStruct.Field 或 NestedArrayField[0].Struct.Name\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructPartial"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|StructPartialCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "StructPartialCtx",
+          "sig": "func (*Validate) StructPartialCtx(ctx context.Context, s interface{}, fields ...string) (err error)",
+          "doc": "StructPartialCtx 仅校验传入的字段，忽略其他所有字段，并允许通过\ncontext.Context 传递上下文校验信息\n字段可以相对于所提供结构体的命名空间形式提供\n例如 NestedStruct.Field 或 NestedArrayField[0].Struct.Name\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.StructPartialCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|ValidateMap",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "ValidateMap",
+          "sig": "func (*Validate) ValidateMap(data map[string]interface{}, rules map[string]interface{}) map[string]interface{}",
+          "doc": "ValidateMap 根据标签映射校验 map 数据",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.ValidateMap"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|ValidateMapCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "ValidateMapCtx",
+          "sig": "func (Validate) ValidateMapCtx(ctx context.Context, data map[string]interface{}, rules map[string]interface{}) map[string]interface{}",
+          "doc": "ValidateMapCtx 使用校验规则映射校验 map，并允许通过\ncontext.Context 传递上下文校验信息。",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.ValidateMapCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|Var",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "Var",
+          "sig": "func (*Validate) Var(field interface{}, tag string) error",
+          "doc": "Var 使用标签风格校验单个变量。\neg.\nvar i int\nvalidate.Var(i, \"gt=1,lt=10\")\n\n警告：可以传入结构体进行校验，例如 time.Time 是结构体或\n如果你拥有自定义类型并已注册自定义类型处理器，因此必须\n允许；然而若尝试校验一个本应\n传给 'validate.Struct' 的结构体，将发生不可预见的校验。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。\n校验可能包含多个错误的 Array、Slice 和 maps 字段",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.Var"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarCtx",
+          "sig": "func (*Validate) VarCtx(ctx context.Context, field interface{}, tag string) (err error)",
+          "doc": "VarCtx 使用标签风格校验单个变量，并允许通过\ncontext.Context 传递上下文校验信息。\neg.\nvar i int\nvalidate.Var(i, \"gt=1,lt=10\")\n\n警告：可以传入结构体进行校验，例如 time.Time 是结构体或\n如果你拥有自定义类型并已注册自定义类型处理器，因此必须\n允许；然而若尝试校验一个本应\n传给 'validate.Struct' 的结构体，将发生不可预见的校验。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。\n校验可能包含多个错误的 Array、Slice 和 maps 字段",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarWithKey",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarWithKey",
+          "sig": "func (*Validate) VarWithKey(key string, field interface{}, tag string) error",
+          "doc": "VarWithKey 使用标签风格校验单个变量，并带有一个键以包含在返回的错误中\neg.\nvar s string\nvalidate.VarWithKey(\"email_address\", s, \"required,email\")\n\n警告：可以传入结构体进行校验，例如 time.Time 是结构体或\n如果你拥有自定义类型并已注册自定义类型处理器，因此必须\n允许；然而若尝试校验一个本应\n传给 'validate.Struct' 的结构体，将发生不可预见的校验。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。\n校验可能包含多个错误的 Array、Slice 和 maps 字段",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarWithKey"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarWithKeyCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarWithKeyCtx",
+          "sig": "func (*Validate) VarWithKeyCtx(ctx context.Context, key string, field interface{}, tag string) (err error)",
+          "doc": "VarWithKeyCtx 使用标签风格校验单个变量，并带有一个键以包含在返回的错误中\n同时允许通过 context.Context 传递上下文校验信息。\neg.\nvar s string\nvalidate.VarWithKeyCtx(\"email_address\", s, \"required,email\")\n\n警告：可以传入结构体进行校验，例如 time.Time 是结构体或\n如果你拥有自定义类型并已注册自定义类型处理器，因此必须\n允许；然而若尝试校验一个本应\n传给 'validate.Struct' 的结构体，将发生不可预见的校验。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。\n校验可能包含多个错误的 Array、Slice 和 maps 字段",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarWithKeyCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarWithValue",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarWithValue",
+          "sig": "func (*Validate) VarWithValue(field interface{}, other interface{}, tag string) error",
+          "doc": "VarWithValue 使用标签风格校验单个变量，并与另一个变量/字段的值进行比对\neg.\ns1 := \"abcd\"\ns2 := \"abcd\"\nvalidate.VarWithValue(s1, s2, \"eqcsfield\") // returns true\n\n警告：可以传入结构体进行校验，例如 time.Time 是结构体或\n如果你拥有自定义类型并已注册自定义类型处理器，因此必须\n允许；然而若尝试校验一个本应\n传给 'validate.Struct' 的结构体，将发生不可预见的校验。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。\n校验可能包含多个错误的 Array、Slice 和 maps 字段",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarWithValue"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Validate|VarWithValueCtx",
+          "kind": "method",
+          "recv": "Validate",
+          "name": "VarWithValueCtx",
+          "sig": "func (*Validate) VarWithValueCtx(ctx context.Context, field interface{}, other interface{}, tag string) (err error)",
+          "doc": "VarWithValueCtx 使用标签风格校验单个变量，并与另一个变量/字段的值进行比对，并\n允许通过 context.Context 传递上下文校验信息。\neg.\ns1 := \"abcd\"\ns2 := \"abcd\"\nvalidate.VarWithValue(s1, s2, \"eqcsfield\") // returns true\n\n警告：可以传入结构体进行校验，例如 time.Time 是结构体或\n如果你拥有自定义类型并已注册自定义类型处理器，因此必须\n允许；然而若尝试校验一个本应\n传给 'validate.Struct' 的结构体，将发生不可预见的校验。\n\n传入错误值时返回 InvalidValidationError，否则返回 nil 或 ValidationErrors 作为 error。\n若 error 不为 nil，你需要进行类型断言，例如 err.(validator.ValidationErrors)，以访问错误数组。\n校验可能包含多个错误的 Array、Slice 和 maps 字段",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate.VarWithValueCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|ValidationErrors|Error",
+          "kind": "method",
+          "recv": "ValidationErrors",
+          "name": "Error",
+          "sig": "func (ValidationErrors) Error() string",
+          "doc": "Error 用于开发和调试，不应用作生产错误消息。\n它允许 ValidationErrors 实现 Error 接口。\n创建针对你的应用的错误消息的所有信息都包含在\nValidationErrors 数组中的 FieldError 内",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#ValidationErrors.Error"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|ValidationErrors|Translate",
+          "kind": "method",
+          "recv": "ValidationErrors",
+          "name": "Translate",
+          "sig": "func (ValidationErrors) Translate(ut ut.Translator) ValidationErrorsTranslations",
+          "doc": "Translate 翻译所有 ValidationErrors",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "ValidationErrorsTranslations",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#ValidationErrors.Translate"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|Valuer|ValidatorValue",
+          "kind": "method",
+          "recv": "Valuer",
+          "name": "ValidatorValue",
+          "sig": "func (Valuer) ValidatorValue() any",
+          "doc": "ValidatorValue 返回应被校验的值。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "any",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Valuer.ValidatorValue"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|ActualTag",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "ActualTag",
+          "sig": "func (*fieldError) ActualTag() string",
+          "doc": "ActualTag 返回验证失败的校验标签，即使使用了\n别名，也会返回别名中实际失败的标签。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.ActualTag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Error",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Error",
+          "sig": "func (*fieldError) Error() string",
+          "doc": "Error 返回 fieldError 的错误消息",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Error"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Field",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Field",
+          "sig": "func (*fieldError) Field() string",
+          "doc": "Field 返回字段名称，标签名优先于\n字段的实际名称。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Field"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Kind",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Kind",
+          "sig": "func (*fieldError) Kind() reflect.Kind",
+          "doc": "Kind 返回 Field 的反射 Kind",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Kind"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Namespace",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Namespace",
+          "sig": "func (*fieldError) Namespace() string",
+          "doc": "Namespace 返回字段错误的命名空间，标签名\n优先于字段的实际名称。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Namespace"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Param",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Param",
+          "sig": "func (*fieldError) Param() string",
+          "doc": "Param 返回字符串形式的参数值用于比较；这也会\n有助于生成错误消息",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Param"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|StructField",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "StructField",
+          "sig": "func (*fieldError) StructField() string",
+          "doc": "StructField 在能够确定时返回结构体中字段的实际名称。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.StructField"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|StructNamespace",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "StructNamespace",
+          "sig": "func (*fieldError) StructNamespace() string",
+          "doc": "StructNamespace 返回字段错误的命名空间，使用字段的\n实际名称。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.StructNamespace"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Tag",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Tag",
+          "sig": "func (*fieldError) Tag() string",
+          "doc": "Tag 返回验证失败的校验标签。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Tag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Translate",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Translate",
+          "sig": "func (*fieldError) Translate(ut ut.Translator) string",
+          "doc": "Translate 使用提供的 'ut.Translator' 和已注册的 'TranslationFunc'\n返回 FieldError 的翻译后错误\n\n注意：如果找不到已注册的翻译，则返回原始的\n未翻译错误消息。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Translate"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Type",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Type",
+          "sig": "func (*fieldError) Type() reflect.Type",
+          "doc": "Type 返回 Field 的反射 Type",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Type",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Type"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|fieldError|Value",
+          "kind": "method",
+          "recv": "fieldError",
+          "name": "Value",
+          "sig": "func (*fieldError) Value() interface{}",
+          "doc": "Value 返回字段的实际值，以备创建错误\n消息",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#fieldError.Value"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|structCache|Get",
+          "kind": "method",
+          "recv": "structCache",
+          "name": "Get",
+          "sig": "func (*structCache) Get(key reflect.Type) (c *cStruct, found bool)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "cStruct",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#structCache.Get"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|structCache|Set",
+          "kind": "method",
+          "recv": "structCache",
+          "name": "Set",
+          "sig": "func (*structCache) Set(key reflect.Type, value *cStruct)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#structCache.Set"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|tagCache|Get",
+          "kind": "method",
+          "recv": "tagCache",
+          "name": "Get",
+          "sig": "func (*tagCache) Get(key string) (c *cTag, found bool)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "cTag",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#tagCache.Get"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|tagCache|Set",
+          "kind": "method",
+          "recv": "tagCache",
+          "name": "Set",
+          "sig": "func (*tagCache) Set(key string, value *cTag)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#tagCache.Set"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Current",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Current",
+          "sig": "func (*validate) Current() reflect.Value",
+          "doc": "Current 返回当前结构体。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Current"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|ExtractType",
+          "kind": "method",
+          "recv": "validate",
+          "name": "ExtractType",
+          "sig": "func (*validate) ExtractType(field reflect.Value) (reflect.Value, reflect.Kind, bool)",
+          "doc": "ExtractType 获取字段值实际的基础类型。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.ExtractType"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Field",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Field",
+          "sig": "func (*validate) Field() reflect.Value",
+          "doc": "Field 返回当前用于校验的字段",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Field"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|FieldName",
+          "kind": "method",
+          "recv": "validate",
+          "name": "FieldName",
+          "sig": "func (*validate) FieldName() string",
+          "doc": "FieldName 返回字段名称，标签名\n优先于字段的实际名称。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.FieldName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetStructFieldOK",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetStructFieldOK",
+          "sig": "func (*validate) GetStructFieldOK() (reflect.Value, reflect.Kind, bool)",
+          "doc": "GetStructFieldOK 返回 Param 返回针对当前字段进行校验的参数\n\n已弃用：请改用 GetStructFieldOK2()，它还会返回该值是否可为空。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetStructFieldOK"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetStructFieldOK2",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetStructFieldOK2",
+          "sig": "func (*validate) GetStructFieldOK2() (reflect.Value, reflect.Kind, bool, bool)",
+          "doc": "GetStructFieldOK2 返回 Param 返回针对当前字段进行校验的参数",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetStructFieldOK2"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetStructFieldOKAdvanced",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetStructFieldOKAdvanced",
+          "sig": "func (*validate) GetStructFieldOKAdvanced(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool)",
+          "doc": "GetStructFieldOKAdvanced 与 GetStructFieldOK 相同，不同之处在于它接受父结构体作为起点来查找\n字段和命名空间，为校验器提供了更强的扩展性。\n\n已弃用：请改用 GetStructFieldOKAdvanced2()，它还会返回该值是否可为空。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetStructFieldOKAdvanced"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetStructFieldOKAdvanced2",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetStructFieldOKAdvanced2",
+          "sig": "func (*validate) GetStructFieldOKAdvanced2(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool, bool)",
+          "doc": "GetStructFieldOKAdvanced2 与 GetStructFieldOK 相同，不同之处在于它接受父结构体作为起点来查找\n字段和命名空间，为校验器提供了更强的扩展性。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            },
+            {
+              "pkg": "reflect",
+              "name": "Kind",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetStructFieldOKAdvanced2"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|GetTag",
+          "kind": "method",
+          "recv": "validate",
+          "name": "GetTag",
+          "sig": "func (*validate) GetTag() string",
+          "doc": "GetTag 返回当前校验的标签名",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.GetTag"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Param",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Param",
+          "sig": "func (*validate) Param() string",
+          "doc": "Param 返回针对当前字段进行校验的参数",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Param"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Parent",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Parent",
+          "sig": "func (*validate) Parent() reflect.Value",
+          "doc": "Parent 返回当前结构体的父级\n\n注意：如果不是嵌套结构体，这可能与当前正在校验的\n结构体相同。\n\n仅在 Struct 和 Field 层级校验中被调用，\n其他情况下不应依赖其返回准确值。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Parent"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|ReportError",
+          "kind": "method",
+          "recv": "validate",
+          "name": "ReportError",
+          "sig": "func (*validate) ReportError(field interface{}, fieldName, structFieldName, tag, param string)",
+          "doc": "ReportError 仅通过传递字段和标签信息来报告错误",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.ReportError"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|ReportValidationErrors",
+          "kind": "method",
+          "recv": "validate",
+          "name": "ReportValidationErrors",
+          "sig": "func (*validate) ReportValidationErrors(relativeNamespace, relativeStructNamespace string, errs ValidationErrors)",
+          "doc": "ReportValidationErrors 报告在 Struct 层级校验中运行校验所获得的 ValidationErrors。\n\n注意：此函数会将当前命名空间前置到相对命名空间之前。",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.ReportValidationErrors"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|StructFieldName",
+          "kind": "method",
+          "recv": "validate",
+          "name": "StructFieldName",
+          "sig": "func (*validate) StructFieldName() string",
+          "doc": "StructFieldName 返回结构体字段的名称",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.StructFieldName"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Top",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Top",
+          "sig": "func (*validate) Top() reflect.Value",
+          "doc": "Top 返回顶层结构体\n\n注意：如果不是嵌套结构体，这可能与当前正在校验的\n结构体相同。\n\n仅在 Struct 和 Field 层级校验中被调用，\n其他情况下不应依赖其返回准确值。",
+          "results": [
+            {
+              "pkg": "reflect",
+              "name": "Value",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Top"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10|validate|Validator",
+          "kind": "method",
+          "recv": "validate",
+          "name": "Validator",
+          "sig": "func (*validate) Validator() *Validate",
+          "doc": "Validator 返回主校验对象，以防需要在内部调用校验。",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Validate",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#validate.Validator"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||CustomTypeFunc",
+          "kind": "type",
+          "name": "CustomTypeFunc",
+          "sig": "type CustomTypeFunc func(field reflect.Value) interface{}",
+          "doc": "CustomTypeFunc 允许覆盖或添加自定义字段类型处理函数\nfield = 该类型的字段值，返回待校验的值\n例如来自 sql 驱动的 Valuer，参见 https://golang.org/src/database/sql/driver/types.go?s=1210:1293#L29",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#CustomTypeFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||FieldError",
+          "kind": "type",
+          "name": "FieldError",
+          "sig": "type FieldError interface {\n\n\t// Tag returns the validation tag that failed. if the\n\t// validation was an alias, this will return the\n\t// alias name and not the underlying tag that failed.\n\t//\n\t// eg. alias \"iscolor\": \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\n\t// will return \"iscolor\"\n\tTag() string\n\n\t// ActualTag returns the validation tag that failed, even if an\n\t// alias the actual tag within the alias will be returned.\n\t// If an 'or' validation fails the entire or will be returned.\n\t//\n\t// eg. alias \"iscolor\": \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\n\t// will return \"hexcolor|rgb|rgba|hsl|hsla|cmyk\"\n\tActualTag() string\n\n\t// Namespace returns the namespace for the field error, with the tag\n\t// name taking precedence over the field's actual name.\n\t//\n\t// eg. JSON name \"User.fname\"\n\t//\n\t// See StructNamespace() for a version that returns actual names.\n\t//\n\t// NOTE: this field can be blank when validating a single primitive field\n\t// using validate.Field(...) as there is no way to extract it's name\n\tNamespace() string\n\n\t// StructNamespace returns the namespace for the field error, with the field's\n\t// actual name.\n\t//\n\t// eg. \"User.FirstName\" see Namespace for comparison\n\t//\n\t// NOTE: this field can be blank when validating a single primitive field\n\t// using validate.Field(...) as there is no way to extract its name\n\tStructNamespace() string\n\n\t// Field returns the field's name with the tag name taking precedence over the\n\t// field's actual name.\n\t//\n\t// `RegisterTagNameFunc` must be registered to get tag value.\n\t//\n\t// eg. JSON name \"fname\"\n\t// see StructField for comparison\n\tField() string\n\n\t// StructField returns the field's actual name from the struct, when able to determine.\n\t//\n\t// eg.  \"FirstName\"\n\t// see Field for comparison\n\tStructField() string\n\n\t// Value returns the actual field's value in case needed for creating the error\n\t// message\n\tValue() interface{}\n\n\t// Param returns the param value, in string form for comparison; this will also\n\t// help with generating an error message\n\tParam() string\n\n\t// Kind returns the Field's reflect Kind\n\t//\n\t// eg. time.Time's kind is a struct\n\tKind() reflect.Kind\n\n\t// Type returns the Field's reflect Type\n\t//\n\t// eg. time.Time's type is time.Time\n\tType() reflect.Type\n\n\t// Translate returns the FieldError's translated error\n\t// from the provided 'ut.Translator' and registered 'TranslationFunc'\n\t//\n\t// NOTE: if no registered translator can be found it returns the same as\n\t// calling fe.Error()\n\tTranslate(ut ut.Translator) string\n\n\t// Error returns the FieldError's message\n\tError() string\n}",
+          "doc": "FieldError 包含所有用于获取错误详情的函数",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldError"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||FieldLevel",
+          "kind": "type",
+          "name": "FieldLevel",
+          "sig": "type FieldLevel interface {\n\n\t// Top returns the top level struct, if any\n\tTop() reflect.Value\n\n\t// Parent returns the current fields parent struct, if any or\n\t// the comparison value if called 'VarWithValue'\n\tParent() reflect.Value\n\n\t// Field returns current field for validation\n\tField() reflect.Value\n\n\t// FieldName returns the field's name with the tag\n\t// name taking precedence over the fields actual name.\n\tFieldName() string\n\n\t// StructFieldName returns the struct field's name\n\tStructFieldName() string\n\n\t// Param returns param for validation against current field\n\tParam() string\n\n\t// GetTag returns the current validations tag name\n\tGetTag() string\n\n\t// ExtractType gets the actual underlying type of field value.\n\t// It will dive into pointers, customTypes and return you the\n\t// underlying value and it's kind.\n\tExtractType(field reflect.Value) (value reflect.Value, kind reflect.Kind, nullable bool)\n\n\t// GetStructFieldOK traverses the parent struct to retrieve a specific field denoted by the provided namespace\n\t// in the param and returns the field, field kind and whether is was successful in retrieving\n\t// the field at all.\n\t//\n\t// NOTE: when not successful ok will be false, this can happen when a nested struct is nil and so the field\n\t// could not be retrieved because it didn't exist.\n\t//\n\t// Deprecated: Use GetStructFieldOK2() instead which also return if the value is nullable.\n\tGetStructFieldOK() (reflect.Value, reflect.Kind, bool)\n\n\t// GetStructFieldOKAdvanced is the same as GetStructFieldOK except that it accepts the parent struct to start looking for\n\t// the field and namespace allowing more extensibility for validators.\n\t//\n\t// Deprecated: Use GetStructFieldOKAdvanced2() instead which also return if the value is nullable.\n\tGetStructFieldOKAdvanced(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool)\n\n\t// GetStructFieldOK2 traverses the parent struct to retrieve a specific field denoted by the provided namespace\n\t// in the param and returns the field, field kind, if it's a nullable type and whether is was successful in retrieving\n\t// the field at all.\n\t//\n\t// NOTE: when not successful ok will be false, this can happen when a nested struct is nil and so the field\n\t// could not be retrieved because it didn't exist.\n\tGetStructFieldOK2() (reflect.Value, reflect.Kind, bool, bool)\n\n\t// GetStructFieldOKAdvanced2 is the same as GetStructFieldOK except that it accepts the parent struct to start looking for\n\t// the field and namespace allowing more extensibility for validators.\n\tGetStructFieldOKAdvanced2(val reflect.Value, namespace string) (reflect.Value, reflect.Kind, bool, bool)\n}",
+          "doc": "FieldLevel 包含校验字段所需的\n所有信息和辅助函数",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FieldLevel"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||FilterFunc",
+          "kind": "type",
+          "name": "FilterFunc",
+          "sig": "type FilterFunc func(ns []byte) bool",
+          "doc": "FilterFunc 是用于通过\nStructFiltered(...) 函数过滤字段的类型。\n返回 true 会使该字段被过滤/跳过，不参与\n校验",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FilterFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||Func",
+          "kind": "type",
+          "name": "Func",
+          "sig": "type Func func(fl FieldLevel) bool",
+          "doc": "Func 接受 FieldLevel 接口以满足所有\n校验需求。校验成功时返回值应为 true。",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Func"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||FuncCtx",
+          "kind": "type",
+          "name": "FuncCtx",
+          "sig": "type FuncCtx func(ctx context.Context, fl FieldLevel) bool",
+          "doc": "FuncCtx 接受 context.Context 和 FieldLevel 接口以满足所有\n校验需求。校验成功时返回值应为 true。",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#FuncCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||InvalidValidationError",
+          "kind": "type",
+          "name": "InvalidValidationError",
+          "sig": "type InvalidValidationError struct {\n\tType reflect.Type\n}",
+          "doc": "InvalidValidationError 描述传递给\n`Struct`、`StructExcept`、StructPartial` 或 `Field` 的无效参数",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#InvalidValidationError"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||New",
+          "kind": "func",
+          "name": "New",
+          "sig": "func New(options ...Option) *Validate",
+          "doc": "New 返回一个带有合理默认值的新 'validate' 实例。\nValidate 设计为线程安全并用作单例实例。\n它缓存关于你的结构体和校验的信息，\n本质上每种结构体类型只解析一次校验标签。\n使用多个实例会失去缓存带来的好处。",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Validate",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#New"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||Option",
+          "kind": "type",
+          "name": "Option",
+          "sig": "type Option func(*Validate)",
+          "doc": "Option 表示在初始化期间应用于校验器的配置选项。",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Option"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||RegisterTranslationsFunc",
+          "kind": "type",
+          "name": "RegisterTranslationsFunc",
+          "sig": "type RegisterTranslationsFunc func(ut ut.Translator) error",
+          "doc": "RegisterTranslationsFunc 允许为 'ut.Translator' 注册翻译\n以便在 'TranslationFunc' 中使用",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#RegisterTranslationsFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||StructLevel",
+          "kind": "type",
+          "name": "StructLevel",
+          "sig": "type StructLevel interface {\n\n\t// Validator returns the main validation object, in case one wants to call validations internally.\n\t// this is so you don't have to use anonymous functions to get access to the validate\n\t// instance.\n\tValidator() *Validate\n\n\t// Top returns the top level struct, if any\n\tTop() reflect.Value\n\n\t// Parent returns the current fields parent struct, if any\n\tParent() reflect.Value\n\n\t// Current returns the current struct.\n\tCurrent() reflect.Value\n\n\t// ExtractType gets the actual underlying type of field value.\n\t// It will dive into pointers, customTypes and return you the\n\t// underlying value and its kind.\n\tExtractType(field reflect.Value) (value reflect.Value, kind reflect.Kind, nullable bool)\n\n\t// ReportError reports an error just by passing the field and tag information\n\t//\n\t// NOTES:\n\t//\n\t// fieldName and structFieldName get appended to the existing\n\t// namespace that validator is on. e.g. pass 'FirstName' or\n\t// 'Names[0]' depending on the nesting\n\t//\n\t// tag can be an existing validation tag or just something you make up\n\t// and process on the flip side it's up to you.\n\tReportError(field interface{}, fieldName, structFieldName string, tag, param string)\n\n\t// ReportValidationErrors reports an error just by passing ValidationErrors\n\t//\n\t// NOTES:\n\t//\n\t// relativeNamespace and relativeActualNamespace get appended to the\n\t// existing namespace that validator is on.\n\t// e.g. pass 'User.FirstName' or 'Users[0].FirstName' depending\n\t// on the nesting. most of the time they will be blank, unless you validate\n\t// at a level lower the current field depth\n\tReportValidationErrors(relativeNamespace, relativeActualNamespace string, errs ValidationErrors)\n}",
+          "doc": "StructLevel 包含校验结构体所需的\n所有信息和辅助函数",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevel"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||StructLevelFunc",
+          "kind": "type",
+          "name": "StructLevelFunc",
+          "sig": "type StructLevelFunc func(sl StructLevel)",
+          "doc": "StructLevelFunc 接受结构体层级校验所需的所有值",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevelFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||StructLevelFuncCtx",
+          "kind": "type",
+          "name": "StructLevelFuncCtx",
+          "sig": "type StructLevelFuncCtx func(ctx context.Context, sl StructLevel)",
+          "doc": "StructLevelFuncCtx 接受结构体层级校验所需的所有值，\n并允许通过 context.Context 传递上下文校验信息。",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#StructLevelFuncCtx"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||TagNameFunc",
+          "kind": "type",
+          "name": "TagNameFunc",
+          "sig": "type TagNameFunc func(field reflect.StructField) string",
+          "doc": "TagNameFunc 允许添加自定义标签名解析器",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#TagNameFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||TranslationFunc",
+          "kind": "type",
+          "name": "TranslationFunc",
+          "sig": "type TranslationFunc func(ut ut.Translator, fe FieldError) string",
+          "doc": "TranslationFunc 是用于注册或覆盖\n自定义翻译的函数类型",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#TranslationFunc"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||Validate",
+          "kind": "type",
+          "name": "Validate",
+          "sig": "type Validate struct {\n\ttagName\t\t\tstring\n\tpool\t\t\t*sync.Pool\n\ttagNameFunc\t\tTagNameFunc\n\tstructLevelFuncs\tmap[reflect.Type]StructLevelFuncCtx\n\tcustomFuncs\t\tmap[reflect.Type]CustomTypeFunc\n\taliases\t\t\tmap[string]string\n\tvalidations\t\tmap[string]internalValidationFuncWrapper\n\ttransTagFunc\t\tmap[ut.Translator]map[string]TranslationFunc\t// map[<locale>]map[<tag>]TranslationFunc\n\trules\t\t\tmap[reflect.Type]map[string]string\n\ttagCache\t\t*tagCache\n\tstructCache\t\t*structCache\n\thasCustomFuncs\t\tbool\n\thasTagNameFunc\t\tbool\n\trequiredStructEnabled\tbool\n\tprivateFieldValidation\tbool\n\tomitBlankFieldNames\tbool\n}",
+          "doc": "Validate 包含校验器设置和缓存",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Validate"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||ValidationErrors",
+          "kind": "type",
+          "name": "ValidationErrors",
+          "sig": "type ValidationErrors []FieldError",
+          "doc": "ValidationErrors 是 FieldError 的数组，\n用于校验后的自定义错误消息。",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#ValidationErrors"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||ValidationErrorsTranslations",
+          "kind": "type",
+          "name": "ValidationErrorsTranslations",
+          "sig": "type ValidationErrorsTranslations map[string]string",
+          "doc": "ValidationErrorsTranslations 是翻译返回类型",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#ValidationErrorsTranslations"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||Valuer",
+          "kind": "type",
+          "name": "Valuer",
+          "sig": "type Valuer interface {\n\t// ValidatorValue returns the value that is supposed to be validated.\n\tValidatorValue() any\n}",
+          "doc": "Valuer 是一个接口，允许你在类型（包括泛型类型）上公开一个方法\n返回应被校验的值。",
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#Valuer"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||WithPrivateFieldValidation",
+          "kind": "func",
+          "name": "WithPrivateFieldValidation",
+          "sig": "func WithPrivateFieldValidation() Option",
+          "doc": "WithPrivateFieldValidation 通过使用 `unsafe` 包启用对未导出字段的校验。\n\n选择启用此功能即表示你知晓相关风险，并接受使用该功能当前或未来\n的任何后果。",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#WithPrivateFieldValidation"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||WithRequiredStructEnabled",
+          "kind": "func",
+          "name": "WithRequiredStructEnabled",
+          "sig": "func WithRequiredStructEnabled() Option",
+          "doc": "WithRequiredStructEnabled 启用对非指针结构体的 required 标签的应用，而不是忽略。\n\n将其设为可选行为，是为了与之前无法直接在结构体字段上应用结构体层级校验时的行为\n保持向后兼容。\n\n建议启用此选项，因为它将成为 v11+ 中的默认行为",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#WithRequiredStructEnabled"
+        },
+        {
+          "key": "github.com/go-playground/validator/v10||WithTagNameFuncBlankOmit",
+          "kind": "func",
+          "name": "WithTagNameFuncBlankOmit",
+          "sig": "func WithTagNameFuncBlankOmit() Option",
+          "doc": "WithTagNameFuncBlankOmit 使 RegisterTagNameFunc 返回空字符串时在错误命名空间中省略该字段\n而不是静默回退到\n结构体字段名。\n\n将其设为可选行为，是为了与依赖错误命名空间回退的现有调用方\n保持向后兼容。\n\n建议启用此选项，因为它将成为 v11+ 中的默认行为。",
+          "results": [
+            {
+              "pkg": "github.com/go-playground/validator/v10",
+              "name": "Option",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10#WithTagNameFuncBlankOmit"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/non-standard/validators",
+      "name": "validators",
+      "package_doc": "validators 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/non-standard/validators||NotBlank",
+          "kind": "func",
+          "name": "NotBlank",
+          "sig": "func NotBlank(fl validator.FieldLevel) bool",
+          "doc": "NotBlank 是校验函数，用于校验当前字段是否具有值或长度大于零，\n或不是仅由空格组成的字符串。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/non-standard/validators#NotBlank"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/ar",
+      "name": "ar",
+      "package_doc": "ar 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/ar||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/ar#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/de",
+      "name": "de",
+      "package_doc": "de 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/de||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/de#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/en",
+      "name": "en",
+      "package_doc": "en 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/en||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/en#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/es",
+      "name": "es",
+      "package_doc": "es 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/es||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/es#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/fa",
+      "name": "fa",
+      "package_doc": "fa 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/fa||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/fa#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/fr",
+      "name": "fr",
+      "package_doc": "fr 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/fr||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/fr#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/hy",
+      "name": "hy",
+      "package_doc": "hy 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/hy||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/hy#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/id",
+      "name": "id",
+      "package_doc": "id 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/id||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/id#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/it",
+      "name": "it",
+      "package_doc": "it 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/it||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/it#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/ja",
+      "name": "ja",
+      "package_doc": "ja 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/ja||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/ja#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/ko",
+      "name": "ko",
+      "package_doc": "ko 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/ko||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/ko#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/lv",
+      "name": "lv",
+      "package_doc": "lv 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/lv||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/lv#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/nl",
+      "name": "nl",
+      "package_doc": "nl 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/nl||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/nl#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/pl",
+      "name": "pl",
+      "package_doc": "pl 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/pl||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/pl#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/pt",
+      "name": "pt",
+      "package_doc": "pt 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/pt||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/pt#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/pt_BR",
+      "name": "pt_BR",
+      "package_doc": "pt_BR 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/pt_BR||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/pt_BR#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/ru",
+      "name": "ru",
+      "package_doc": "ru 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/ru||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/ru#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/th",
+      "name": "th",
+      "package_doc": "th 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/th||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/th#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/tr",
+      "name": "tr",
+      "package_doc": "tr 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/tr||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/tr#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/uk",
+      "name": "uk",
+      "package_doc": "uk 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/uk||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/uk#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/vi",
+      "name": "vi",
+      "package_doc": "vi 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/vi||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/vi#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/zh",
+      "name": "zh",
+      "package_doc": "zh 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/zh||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/zh#RegisterDefaultTranslations"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-playground/validator/v10/translations/zh_tw",
+      "name": "zh_tw",
+      "package_doc": "zh_tw 包。",
+      "entries": [
+        {
+          "key": "github.com/go-playground/validator/v10/translations/zh_tw||RegisterDefaultTranslations",
+          "kind": "func",
+          "name": "RegisterDefaultTranslations",
+          "sig": "func RegisterDefaultTranslations(v *validator.Validate, trans ut.Translator) (err error)",
+          "doc": "RegisterDefaultTranslations 为 validator 中所有内置标签注册一组默认翻译；\n你可以根据需要添加自己的翻译。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-playground/validator/v10/translations/zh_tw#RegisterDefaultTranslations"
+        }
+      ]
+    }
+  ]
+}
