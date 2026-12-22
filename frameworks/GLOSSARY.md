@@ -471,6 +471,47 @@ Use the terms in the official `goravel/docs` `zh_CN` guide:
 | namespace | 命名空间 |
 | connection pool | 连接池 |
 
+## Ent
+
+| English | Chinese |
+| --- | --- |
+| entity | 实体 |
+| schema / schema type | 模式 / 模式类型 |
+| field | 字段 |
+| edge | 边 |
+| node | 节点 |
+| client | 客户端 |
+| query | 查询 |
+| mutation | 变更 |
+| predicate | 谓词 |
+| selector | 选择器 |
+| ordering | 排序 |
+| eager load | 预加载 |
+| codegen / code generation | 代码生成 |
+| entc | entc |
+| template | 模板 |
+| migration | 迁移 |
+| Atlas | Atlas |
+| hook | 钩子 |
+| interceptor | 拦截器 |
+| privacy | 隐私策略 |
+| policy | 策略 |
+| graph traversal | 图遍历 |
+| SQL dialect | SQL 方言 |
+| driver | 驱动 |
+| annotation | 注解 |
+| descriptor | 描述符 |
+| enum | 枚举 |
+| generated | 生成的 |
+| struct tag | 结构体标签 |
+| upsert | 插入或更新 |
+| conflict | 冲突 |
+| table | 表 |
+| column | 列 |
+| foreign key | 外键 |
+| primary key | 主键 |
+| transaction | 事务 |
+
 ## General
 
 - Keep `Deprecated:` as `已弃用：`.
