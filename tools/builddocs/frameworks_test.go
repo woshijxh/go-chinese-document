@@ -19,8 +19,8 @@ func TestFrameworkSnapshot(t *testing.T) {
 	entries = expandGlobalInterfaces(entries)
 	entries = expandGlobalStructFields(entries)
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Key < entries[j].Key })
-	if len(entries) < 1800 {
-		t.Fatalf("framework entries = %d, want >= 1800", len(entries))
+	if len(entries) < 40000 {
+		t.Fatalf("framework entries = %d, want >= 40000", len(entries))
 	}
 	byKey := make(map[string]Entry, len(entries))
 	for _, e := range entries {
@@ -33,6 +33,92 @@ func TestFrameworkSnapshot(t *testing.T) {
 		if strings.Contains(key, "github.com/goravel/framework/mocks") ||
 			strings.HasPrefix(key, "github.com/goravel/framework/tests|") {
 			t.Errorf("Goravel generated/test package should be excluded: %s", key)
+		}
+	}
+	excludedPrefixes := []string{
+		"entgo.io/ent/entc/integration/",
+		"github.com/go-playground/validator/v10/_examples/",
+		"github.com/redis/go-redis/v9/extra/",
+		"github.com/cloudwego/hertz/cmd/hz",
+		"go.uber.org/zap/exp",
+		"github.com/spf13/viper/remote",
+	}
+	for key := range byKey {
+		for _, prefix := range excludedPrefixes {
+			if strings.HasPrefix(key, prefix) {
+				t.Errorf("excluded package should not be present: %s", key)
+			}
+		}
+	}
+	type libraryExpectation struct {
+		file         string
+		module       string
+		license      string
+		packageKey   string
+		packageName  string
+		symbolKey    string
+		typeFieldKey string
+	}
+	libraries := []libraryExpectation{
+		{"beego.json", "github.com/beego/beego/v2", "Apache-2.0", "github.com/beego/beego/v2||", "", "github.com/beego/beego/v2/client/cache|Cache|ClearAll", "github.com/beego/beego/v2/client/cache|MemoryCache|Every"},
+		{"chi.json", "github.com/go-chi/chi/v5", "MIT", "github.com/go-chi/chi/v5||", "", "github.com/go-chi/chi/v5|Context|Clone", "github.com/go-chi/chi/v5|Context|RoutePath"},
+		{"cobra.json", "github.com/spf13/cobra", "Apache-2.0", "github.com/spf13/cobra||", "", "github.com/spf13/cobra|Command|AddCommand", "github.com/spf13/cobra|Command|Aliases"},
+		{"echo.json", "github.com/labstack/echo/v4", "MIT", "github.com/labstack/echo/v4||", "", "github.com/labstack/echo/v4|BindUnmarshaler|UnmarshalParam", "github.com/labstack/echo/v4|BindingError|Field"},
+		{"ent.json", "entgo.io/ent", "Apache-2.0", "entgo.io/ent||", "", "entgo.io/ent|InterceptFunc|Intercept", "entgo.io/ent|Config|Table"},
+		{"fiber3.json", "github.com/gofiber/fiber/v3", "MIT", "github.com/gofiber/fiber/v3||", "", "github.com/gofiber/fiber/v3|App|AcquireCtx", "github.com/gofiber/fiber/v3|BindError|Err"},
+		{"gin.json", "github.com/gin-gonic/gin", "MIT", "github.com/gin-gonic/gin||", "", "github.com/gin-gonic/gin|Context|Abort", "github.com/gin-gonic/gin|Context|Accepted"},
+		{"goravel.json", "github.com/goravel/framework", "MIT", "github.com/goravel/framework/ai||", "", "github.com/goravel/framework/ai|FailoverRules|Match", "github.com/goravel/framework/ai||FailoverRules"},
+		{"goredis.json", "github.com/redis/go-redis/v9", "BSD-2-Clause", "github.com/redis/go-redis/v9||", "redis", "github.com/redis/go-redis/v9|AggregateBuilder|AddScores", "github.com/redis/go-redis/v9|ACLUser|ACLSelector"},
+		{"gorm.json", "gorm.io/gorm", "MIT", "gorm.io/gorm||", "", "gorm.io/gorm|ColumnType|ColumnType", "gorm.io/gorm|Config|AllowGlobalUpdate"},
+		{"hertz.json", "github.com/cloudwego/hertz", "Apache-2.0", "github.com/cloudwego/hertz||", "", "github.com/cloudwego/hertz/pkg/app|FS|NewRequestHandler", "github.com/cloudwego/hertz/pkg/app|FS|AcceptByteRange"},
+		{"laravel-go.json", "go.laravel.com", "MIT", "go.laravel.com||", "", "go.laravel.com|App|Call", "go.laravel.com|Argument|Description"},
+		{"logrus.json", "github.com/sirupsen/logrus", "MIT", "github.com/sirupsen/logrus||", "", "github.com/sirupsen/logrus|Entry|Bytes", "github.com/sirupsen/logrus|Entry|Buffer"},
+		{"mongo2.json", "go.mongodb.org/mongo-driver/v2", "Apache-2.0", "go.mongodb.org/mongo-driver/v2/bson||", "", "go.mongodb.org/mongo-driver/v2/bson|Binary|Equal", "go.mongodb.org/mongo-driver/v2/bson||A"},
+		{"pgx.json", "github.com/jackc/pgx/v5", "MIT", "github.com/jackc/pgx/v5||", "", "github.com/jackc/pgx/v5|BatchResults|Close", "github.com/jackc/pgx/v5|ConnConfig|DefaultQueryExecMode"},
+		{"sqlx.json", "github.com/jmoiron/sqlx", "MIT", "github.com/jmoiron/sqlx||", "", "github.com/jmoiron/sqlx|Conn|BeginTxx", "github.com/jmoiron/sqlx||ColScanner"},
+		{"testify.json", "github.com/stretchr/testify", "MIT", "github.com/stretchr/testify||", "", "github.com/stretchr/testify/assert|Assertions|Condition", "github.com/stretchr/testify/assert||Assertions"},
+		{"uuid.json", "github.com/google/uuid", "BSD-3-Clause", "github.com/google/uuid||", "", "github.com/google/uuid|NullUUID|MarshalBinary", "github.com/google/uuid|NullUUID|Valid"},
+		{"validator.json", "github.com/go-playground/validator/v10", "MIT", "github.com/go-playground/validator/v10||", "", "github.com/go-playground/validator/v10|FieldError|ActualTag", "github.com/go-playground/validator/v10||CustomTypeFunc"},
+		{"viper.json", "github.com/spf13/viper", "MIT", "github.com/spf13/viper||", "", "github.com/spf13/viper|ConfigFileAlreadyExistsError|Error", "github.com/spf13/viper||Codec"},
+		{"zap.json", "go.uber.org/zap", "MIT", "go.uber.org/zap||", "", "go.uber.org/zap|AtomicLevel|Enabled", "go.uber.org/zap|Config|Development"},
+	}
+	moduleLicense := make(map[string]string, len(libraries))
+	for _, lib := range libraries {
+		moduleLicense[lib.module] = lib.license
+		data := loadFrameworkFile(t, filepath.Join("..", "..", "frameworks", "zh", lib.file))
+		if data.Module != lib.module || data.License != lib.license {
+			t.Errorf("%s: module/license = %q/%q, want %q/%q", lib.file, data.Module, data.License, lib.module, lib.license)
+		}
+		for _, key := range []string{lib.packageKey, lib.symbolKey, lib.typeFieldKey} {
+			entry, ok := byKey[key]
+			if !ok {
+				t.Errorf("%s: missing representative entry: %s", lib.file, key)
+				continue
+			}
+			if !containsCJK(entry.Doc) {
+				t.Errorf("%s: %s doc is not Chinese: %q", lib.file, key, entry.Doc)
+			}
+			if entry.License != lib.license {
+				t.Errorf("%s: %s license = %q, want %q", lib.file, key, entry.License, lib.license)
+			}
+		}
+		if packageEntry, ok := byKey[lib.packageKey]; ok && lib.packageName != "" && packageEntry.Name != lib.packageName {
+			t.Errorf("%s: package name = %q, want %q", lib.file, packageEntry.Name, lib.packageName)
+		}
+	}
+	for _, entry := range entries {
+		matched := false
+		for module, want := range moduleLicense {
+			if entry.Pkg == module || strings.HasPrefix(entry.Pkg, module+"/") {
+				matched = true
+				if entry.License != want {
+					t.Errorf("%s: license = %q, want %q", entry.Key, entry.License, want)
+				}
+				break
+			}
+		}
+		if !matched {
+			t.Errorf("%s: package %s belongs to no expected framework module", entry.Key, entry.Pkg)
 		}
 	}
 	for _, key := range []string{
@@ -60,6 +146,38 @@ func TestFrameworkSnapshot(t *testing.T) {
 	}
 	if !strings.Contains(byKey["github.com/gin-gonic/gin||"].Doc, "快照") {
 		t.Errorf("gin package doc missing snapshot: %q", byKey["github.com/gin-gonic/gin||"].Doc)
+	}
+}
+
+func TestFrameworkFilesPresent(t *testing.T) {
+	dir := filepath.Join("..", "..", "frameworks", "zh")
+	for _, name := range []string{
+		"beego.json",
+		"chi.json",
+		"cobra.json",
+		"echo.json",
+		"ent.json",
+		"fiber3.json",
+		"gin.json",
+		"goravel.json",
+		"goredis.json",
+		"gorm.json",
+		"hertz.json",
+		"laravel-go.json",
+		"logrus.json",
+		"mongo2.json",
+		"pgx.json",
+		"sqlx.json",
+		"testify.json",
+		"uuid.json",
+		"validator.json",
+		"viper.json",
+		"zap.json",
+	} {
+		data := loadFrameworkFile(t, filepath.Join(dir, name))
+		if len(data.Packages) == 0 {
+			t.Errorf("%s: packages is empty", name)
+		}
 	}
 }
 

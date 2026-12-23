@@ -195,6 +195,19 @@ mod tests {
     }
 
     #[test]
+    fn renders_real_library_licenses_in_the_footer() {
+        for (pkg, name, license) in [
+            ("github.com/redis/go-redis/v9", "NewClient", "BSD-2-Clause"),
+            ("github.com/beego/beego/v2/server/web", "NewControllerRegister", "Apache-2.0"),
+            ("github.com/gin-gonic/gin", "Default", "MIT"),
+        ] {
+            let entry = find(pkg, "", name).unwrap_or_else(|| panic!("missing {pkg}.{name}"));
+            let md = render(entry);
+            assert!(md.contains(&format!("机器翻译（框架源码 {license}）")), "card:\n{md}");
+        }
+    }
+
+    #[test]
     fn falls_back_to_notice_when_license_is_missing() {
         let md = render(&third_party_entry(""));
         assert!(md.contains("机器翻译（开源许可见 NOTICE）"), "card:\n{md}");

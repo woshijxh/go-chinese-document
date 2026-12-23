@@ -76,6 +76,11 @@ mod tests {
     }
 
     #[test]
+    fn package_name_reads_the_declared_go_package_name() {
+        assert_eq!(package_name("github.com/redis/go-redis/v9"), Some("redis"));
+    }
+
+    #[test]
     fn finds_package_symbols() {
         let value = find("fmt", "", "Println").expect("missing fmt.Println");
         assert_eq!(value.kind, Kind::Func);

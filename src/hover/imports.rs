@@ -186,6 +186,39 @@ mod tests {
     }
 
     #[test]
+    fn default_alias_uses_the_declared_package_name() {
+        let imports = parse(&lex(
+            "import (\n\t\"github.com/redis/go-redis/v9\"\n\t\"github.com/go-playground/validator/v10\"\n)",
+        ));
+        assert_eq!(
+            imports[0],
+            Import {
+                alias: "redis".into(),
+                path: "github.com/redis/go-redis/v9".into()
+            }
+        );
+        assert_eq!(
+            imports[1],
+            Import {
+                alias: "validator".into(),
+                path: "github.com/go-playground/validator/v10".into()
+            }
+        );
+    }
+
+    #[test]
+    fn explicit_alias_wins_over_the_declared_package_name() {
+        let imports = parse(&lex("import r \"github.com/redis/go-redis/v9\""));
+        assert_eq!(
+            imports[0],
+            Import {
+                alias: "r".into(),
+                path: "github.com/redis/go-redis/v9".into()
+            }
+        );
+    }
+
+    #[test]
     fn finds_import_paths_by_offset() {
         let source = "import (\n\t\"fmt\"\n\th \"net/http\"\n)";
         let lexed = lex(source);
