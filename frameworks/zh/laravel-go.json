@@ -6,6 +6,7 @@
   "packages": [
     {
       "pkg": "go.laravel.com",
+      "name": "laravel",
       "package_doc": "laravel 包用于构建并运行 Laravel 应用。\n\n[App] 实现了 [http.Handler]，将你的路由、Laravel 的默认中间件以及你的配置组合在一起。在 [Options] 中描述应用，并在 main 中将其传给 [Run]：\n\n\tfunc main() {\n\t\tlaravel.Run(laravel.Options{\n\t\t\tRoutes: laravel.Routes{Web: routes.Web, API: routes.API, Health: \"/up\"},\n\t\t})\n\t}\n\n[Run] 解析命令行并执行所请求的命令，在没有给定命令时默认执行 serve，同时还会执行内置命令（如 migrate）以及你注册的任何自定义 [Command] 值。由于 [App] 是一个 [http.Handler]，你也可以用 [New] 构造一个实例，并直接将其传给 [http.Server] 或 [net/http/httptest]。",
       "entries": [
         {

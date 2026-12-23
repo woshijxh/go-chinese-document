@@ -1779,6 +1779,9 @@ mod tests {
             ),
             Some("github.com/labstack/echo/v4|Context|JSON")
         );
+        let source = "import \"go.laravel.com\"\nfunc f() { _ = laravel.New() }";
+        assert_eq!(key(source, "New"), Some("go.laravel.com||New"));
+        assert_eq!(key(source, "laravel."), Some("go.laravel.com||"));
     }
 
     #[test]

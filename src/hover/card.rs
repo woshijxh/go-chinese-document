@@ -208,6 +208,14 @@ mod tests {
     }
 
     #[test]
+    fn renders_inherited_library_license_on_promoted_entries() {
+        let entry = find("github.com/jmoiron/sqlx", "Conn", "BeginTx")
+            .expect("missing sqlx.Conn.BeginTx");
+        let md = render(entry);
+        assert!(md.contains("机器翻译（框架源码 MIT）"), "card:\n{md}");
+    }
+
+    #[test]
     fn falls_back_to_notice_when_license_is_missing() {
         let md = render(&third_party_entry(""));
         assert!(md.contains("机器翻译（开源许可见 NOTICE）"), "card:\n{md}");

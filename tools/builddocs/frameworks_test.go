@@ -71,7 +71,7 @@ func TestFrameworkSnapshot(t *testing.T) {
 		{"goredis.json", "github.com/redis/go-redis/v9", "BSD-2-Clause", "github.com/redis/go-redis/v9||", "redis", "github.com/redis/go-redis/v9|AggregateBuilder|AddScores", "github.com/redis/go-redis/v9|ACLUser|ACLSelector"},
 		{"gorm.json", "gorm.io/gorm", "MIT", "gorm.io/gorm||", "", "gorm.io/gorm|ColumnType|ColumnType", "gorm.io/gorm|Config|AllowGlobalUpdate"},
 		{"hertz.json", "github.com/cloudwego/hertz", "Apache-2.0", "github.com/cloudwego/hertz||", "", "github.com/cloudwego/hertz/pkg/app|FS|NewRequestHandler", "github.com/cloudwego/hertz/pkg/app|FS|AcceptByteRange"},
-		{"laravel-go.json", "go.laravel.com", "MIT", "go.laravel.com||", "", "go.laravel.com|App|Call", "go.laravel.com|Argument|Description"},
+		{"laravel-go.json", "go.laravel.com", "MIT", "go.laravel.com||", "laravel", "go.laravel.com|App|Call", "go.laravel.com|Argument|Description"},
 		{"logrus.json", "github.com/sirupsen/logrus", "MIT", "github.com/sirupsen/logrus||", "", "github.com/sirupsen/logrus|Entry|Bytes", "github.com/sirupsen/logrus|Entry|Buffer"},
 		{"mongo2.json", "go.mongodb.org/mongo-driver/v2", "Apache-2.0", "go.mongodb.org/mongo-driver/v2/bson||", "", "go.mongodb.org/mongo-driver/v2/bson|Binary|Equal", "go.mongodb.org/mongo-driver/v2/bson||A"},
 		{"pgx.json", "github.com/jackc/pgx/v5", "MIT", "github.com/jackc/pgx/v5||", "", "github.com/jackc/pgx/v5|BatchResults|Close", "github.com/jackc/pgx/v5|ConnConfig|DefaultQueryExecMode"},
@@ -146,6 +146,60 @@ func TestFrameworkSnapshot(t *testing.T) {
 	}
 	if !strings.Contains(byKey["github.com/gin-gonic/gin||"].Doc, "快照") {
 		t.Errorf("gin package doc missing snapshot: %q", byKey["github.com/gin-gonic/gin||"].Doc)
+	}
+}
+
+func TestExpansionKeepsFrameworkLicenses(t *testing.T) {
+	zhDir := filepath.Join("..", "..", "frameworks", "zh")
+	stdlib, _, err := loadAll(filepath.Join("..", "..", "third_party", "go-docs-zh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	frameworkEntries, err := loadFrameworks(zhDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries := append(append([]Entry{}, stdlib...), frameworkEntries...)
+	entries = expandGlobalInterfaces(entries)
+	entries = expandGlobalStructFields(entries)
+	byKey := make(map[string]Entry, len(entries))
+	for _, entry := range entries {
+		byKey[entry.Key] = entry
+	}
+	if entry, ok := byKey["github.com/jmoiron/sqlx|Conn|BeginTx"]; !ok {
+		t.Fatal("missing promoted sqlx.Conn.BeginTx")
+	} else if entry.License != "MIT" {
+		t.Errorf("sqlx.Conn.BeginTx license = %q, want MIT", entry.License)
+	}
+	moduleLicense := map[string]string{}
+	files, err := os.ReadDir(zhDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range files {
+		if file.IsDir() || !strings.HasSuffix(file.Name(), ".json") {
+			continue
+		}
+		data := loadFrameworkFile(t, filepath.Join(zhDir, file.Name()))
+		moduleLicense[data.Module] = data.License
+	}
+	mismatches := 0
+	for _, entry := range entries {
+		for module, want := range moduleLicense {
+			if entry.Pkg != module && !strings.HasPrefix(entry.Pkg, module+"/") {
+				continue
+			}
+			if entry.License != want {
+				mismatches++
+				if mismatches <= 5 {
+					t.Errorf("%s: license = %q, want %q", entry.Key, entry.License, want)
+				}
+			}
+			break
+		}
+	}
+	if mismatches > 0 {
+		t.Fatalf("%d framework entries have the wrong license", mismatches)
 	}
 }
 

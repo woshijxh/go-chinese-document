@@ -74,3 +74,16 @@ func TestExpandGlobalStructFieldsStopsCycles(t *testing.T) {
 		t.Fatalf("cycle did not promote the opposite embedded field: %v", seen)
 	}
 }
+
+func TestExpandGlobalStructFieldsPromotedEntriesInheritOuterLicense(t *testing.T) {
+	entries := []Entry{
+		{Key: "database/sql|Conn|BeginTx", Kind: KindMethod, Pkg: "database/sql", Recv: "Conn", Name: "BeginTx"},
+		{Key: "github.com/jmoiron/sqlx||Conn", Kind: KindType, Sig: "type Conn struct {\n\t*Conn\n}", Pkg: "github.com/jmoiron/sqlx", Name: "Conn", License: "MIT"},
+		{Key: "github.com/jmoiron/sqlx|Conn|sqlConn", Kind: KindField, Pkg: "github.com/jmoiron/sqlx", Recv: "Conn", Name: "sqlConn", Embedded: true, VarType: &TypeRef{Pkg: "database/sql", Name: "Conn"}},
+	}
+	out := expandGlobalStructFields(entries)
+	promoted := findEntry(t, out, "github.com/jmoiron/sqlx|Conn|BeginTx")
+	if promoted.License != "MIT" {
+		t.Fatalf("promoted license = %q, want MIT", promoted.License)
+	}
+}

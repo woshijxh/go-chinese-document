@@ -188,7 +188,7 @@ mod tests {
     #[test]
     fn default_alias_uses_the_declared_package_name() {
         let imports = parse(&lex(
-            "import (\n\t\"github.com/redis/go-redis/v9\"\n\t\"github.com/go-playground/validator/v10\"\n)",
+            "import (\n\t\"github.com/redis/go-redis/v9\"\n\t\"github.com/go-playground/validator/v10\"\n\t\"go.laravel.com\"\n)",
         ));
         assert_eq!(
             imports[0],
@@ -202,6 +202,13 @@ mod tests {
             Import {
                 alias: "validator".into(),
                 path: "github.com/go-playground/validator/v10".into()
+            }
+        );
+        assert_eq!(
+            imports[2],
+            Import {
+                alias: "laravel".into(),
+                path: "go.laravel.com".into()
             }
         );
     }

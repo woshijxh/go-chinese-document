@@ -78,6 +78,7 @@ mod tests {
     #[test]
     fn package_name_reads_the_declared_go_package_name() {
         assert_eq!(package_name("github.com/redis/go-redis/v9"), Some("redis"));
+        assert_eq!(package_name("go.laravel.com"), Some("laravel"));
     }
 
     #[test]

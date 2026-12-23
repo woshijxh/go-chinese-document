@@ -9,7 +9,7 @@ description = """
 - 函数、类型、方法、常量、变量、结构体字段、内置符号
 - 包名/import 路径、链式字段方法（`resp.Body.Close`）、复合字面量字段名、内嵌 struct 字段提升、内嵌方法、单类型 type switch、索引/切片/map 字段
 - Gin v1.12.0 / GORM v1.31.2 / Laravel Go v0.3.0 / Goravel v1.18.1，以及 Cobra / Viper / zap / logrus / Testify / validator / uuid / Echo / Fiber v3 / chi / Beego / Hertz / sqlx / pgx / go-redis / MongoDB Go 驱动 v2 / Ent 全量导出 API（基于源码注释的机器翻译）
-- 默认 import 别名按 Go 包声明名解析（如 `github.com/redis/go-redis/v9` → `redis`）；卡片按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT）
+- 默认 import 别名按 Go 包声明名解析（如 `github.com/redis/go-redis/v9` → `redis`、`go.laravel.com` → `laravel`）；卡片按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT），内嵌提升条目沿用所在库许可
 - 不联网；默认只读，不写项目文件
 
 **设置**
@@ -22,9 +22,9 @@ description = """
 """
 change-notes = """
 0.3.0
-- 新增 17 个热门 Go 库（常用基础库、Web、数据层/缓存）全量导出 API 中文卡片；21 个框架/库原始导出 API 41,715 条，合并标准库后生成 69,208 条（docs.rs 约 45 MB、wasm 约 24 MB、签名安装包约 5 MB）
-- 修复普通 import 的默认别名：优先使用 Go 包声明名（`github.com/redis/go-redis/v9` → `redis`，无需显式别名）
-- 卡片页脚按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT），不再固定为 MIT
+- 新增 17 个热门 Go 库（常用基础库、Web、数据层/缓存）全量导出 API 中文卡片；21 个框架/库原始导出 API 41,715 条，合并标准库后生成 69,201 条（docs.rs 约 45 MB、wasm 约 24 MB、签名安装包约 5 MB）
+- 修复普通 import 的默认别名：优先使用 Go 包声明名（`github.com/redis/go-redis/v9` → `redis`、`go.laravel.com` → `laravel`，无需显式别名）
+- 卡片页脚按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT），不再固定为 MIT；内嵌提升条目沿用所在库许可
 - 内嵌 struct 提升支持未导出内嵌类型的导出方法与字段（如 go-redis `Client.Ping`、`Client.Get`）
 
 0.2.0

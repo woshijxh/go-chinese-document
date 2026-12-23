@@ -96,6 +96,7 @@ func expandGlobalInterfaces(entries []Entry) []Entry {
 			continue
 		}
 		pkg, typeName := parts[0], parts[2]
+		outerLicense := byKey[key].License
 		for name, method := range all(key, map[string]bool{}) {
 			methodKey := entryKey(pkg, typeName, name)
 			if _, ok := byKey[methodKey]; ok {
@@ -103,8 +104,12 @@ func expandGlobalInterfaces(entries []Entry) []Entry {
 			}
 			copied := method
 			copied.Key = methodKey
+			copied.Pkg = pkg
 			copied.Recv = typeName
 			copied.Name = name
+			if outerLicense != "" {
+				copied.License = outerLicense
+			}
 			extra = append(extra, copied)
 			byKey[methodKey] = copied
 		}
@@ -183,6 +188,7 @@ func expandGlobalStructFields(entries []Entry) []Entry {
 			continue
 		}
 		pkg, typeName := parts[0], parts[2]
+		outerLicense := byKey[typeKey].License
 		known := make(map[string]bool, len(fields)+len(methods[typeKey]))
 		for name := range fields {
 			known[name] = true
@@ -220,6 +226,9 @@ func expandGlobalStructFields(entries []Entry) []Entry {
 						promoted.Pkg = pkg
 						promoted.Recv = typeName
 						promoted.Embedded = false
+						if outerLicense != "" {
+							promoted.License = outerLicense
+						}
 						if _, exists := byKey[promoted.Key]; exists {
 							continue
 						}
