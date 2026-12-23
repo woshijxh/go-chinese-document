@@ -11,20 +11,35 @@
 - 悬停结构体字段（如 `resp.StatusCode`、`http.DefaultClient.Timeout`）显示字段中文说明。
 - 支持链式字段方法（`resp.Body.Close`、`req.URL.Path`）、复合字面量字段名（`http.Response{StatusCode: ...}`）、内嵌 struct 字段/方法提升、单类型 type switch，以及索引/切片/map 字段（`rows[0].Field`、`m[k].Field`）。
 - 可选择隐藏 gopls 悬浮，只显示已收录的中文文档；未收录/项目内/第三方符号不显示悬浮。
-- 支持 Gin v1.12.0 / GORM v1.31.2 / Laravel Go v0.3.0 / Goravel v1.18.1 的全量导出 API（机器翻译；Goravel 术语对照官方中文文档）。
-- 卡片包含签名、中文正文、示例、pkg.go.dev 原文链接和社区译本署名。
+- 支持 21 个热门 Go 框架/库的全量导出 API（Gin v1.12.0、GORM v1.31.2、Laravel Go v0.3.0、Goravel v1.18.1，以及 17 个基础库/Web/数据层库；机器翻译）。
+- 默认 import 别名按 Go 包声明名解析（如 `github.com/redis/go-redis/v9` → `redis`）；卡片页脚按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT）。
+- 卡片包含签名、中文正文、示例、pkg.go.dev 原文链接、源码许可与社区译本署名。
 - 字符串、注释、raw string 内不触发；超过 2 MiB 的文档不处理。
 
 ## 框架文档
 
-- **Gin v1.12.0**：`gin`、`binding`、`render`、`ginS`、`codec/json`。
-- **GORM v1.31.2**：`gorm`、`clause`、`logger`、`migrator`、`schema`、`callbacks`、`utils`。
-- **Laravel Go v0.3.0**：`go.laravel.com` 及全部 72 个公开子包，共 73 个包、5,741 条导出 API。
-- **Goravel v1.18.1**：173 个公开包、7,171 条导出 API；排除自动生成的 `mocks` 和独立 `tests` 模块。
-- 覆盖所有导出函数、方法、类型、字段、常量和变量；基于 MIT 源码注释的机器翻译，常用 API 用语对照官方中文文档校对。
+共 21 个库，固定版本快照、全量导出 API、基于源码注释的机器翻译：
+
+- **Gin v1.12.0**（MIT）：`gin`、`binding`、`render`、`ginS`、`codec/json`。
+- **GORM v1.31.2**（MIT）：`gorm`、`clause`、`logger`、`migrator`、`schema`、`callbacks`、`utils`。
+- **Laravel Go v0.3.0**（MIT）：`go.laravel.com` 及全部 72 个公开子包，共 73 个包、5,741 条导出 API。
+- **Goravel v1.18.1**（MIT）：173 个公开包、7,171 条导出 API；排除自动生成的 `mocks` 和独立 `tests` 模块。
+- **常用基础库**：Cobra v1.10.2（2 包 / 266 条，Apache-2.0）、Viper v1.21.0（1 / 223，MIT）、zap v1.28.0（7 / 734，MIT）、logrus v1.10.2（5 / 318，MIT）、Testify v1.12.1（7 / 755，MIT）、validator v10.30.6（25 / 140，MIT）、uuid v1.6.0（1 / 83，BSD-3-Clause）。
+- **Web 框架**：Echo v4.16.6（2 / 889，MIT）、Fiber v3.8.0（41 / 3,065，MIT）、chi v5.5.0（2 / 219，MIT）、Beego v2.3.10（65 / 3,457，Apache-2.0）、Hertz v0.10.6（45 / 2,073，Apache-2.0）。
+- **数据层 / 缓存**：sqlx v1.4.0（3 / 233，MIT）、pgx v5.13.0（12 / 2,741，MIT）、go-redis v9.24.1（7 / 5,001，BSD-2-Clause）、MongoDB Go 驱动 v2.11.0（26 / 3,820，Apache-2.0）、Ent v0.14.6（26 / 2,910，Apache-2.0）。
+- 覆盖所有导出函数、方法、类型、字段、常量和变量；基于各库源码注释的机器翻译，术语按 `GLOSSARY.md` 统一；卡片页脚显示该库实际源码许可。
+- 所有库均跳过嵌套 Go 模块（含自身 `go.mod` 的子目录）和 `package main`；各库额外排除示例、测试夹具与生成代码（如 Viper `remote`、zap `exp`、go-redis `extra/*`、Hertz `cmd/hz`、Ent `entc/integration`、validator/chi `_examples` 等），完整列表见 `frameworks/SOURCE.md`。
 - GORM 官方中文文档仓库没有再分发许可，因此未复制其文本；翻译基于 MIT 源码和 API 行为。
 - Goravel 使用官方 `zh_CN` 文档校对术语和包级说明；Laravel Go 的术语按 `GLOSSARY.md` 统一。
 - 固定快照版本；用户项目的框架版本可能不同，未收录或新版本符号在关闭“只显示中文文档”时回退 gopls。
+
+## 新功能（0.3.0）
+
+- 新增 17 个热门 Go 库（常用基础库、Web、数据层/缓存）全量导出 API 中文卡片：新增 26,927 条，21 个框架/库合计 41,715 条原始导出 API
+- 生成 `src/data/docs.rs` 69,208 条（约 45 MB），wasm 约 24 MB，签名安装包约 5 MB；全量保留，未删减数据
+- 修复普通 import 的默认别名：`import "github.com/redis/go-redis/v9"` 后可直接写 `redis.NewClient`（按 Go 包声明名解析）
+- 卡片页脚按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT），不再固定为 MIT
+- 内嵌 struct 提升支持未导出内嵌类型的导出方法与字段（如 go-redis `Client.Ping`、`Client.Get`）
 
 ## 新功能（0.2.0）
 
@@ -63,7 +78,7 @@
 ## 安装
 
 从 `.oiplugin` 安装：**设置 › 插件 › 从插件包文件安装…**，选择
-`woshijxh.go-chinese-document-0.2.0.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
+`woshijxh.go-chinese-document-0.3.0.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
 
 ## 开发
 
@@ -115,10 +130,27 @@ openidea-plugin link
 
 - `gin.Default`、`gin.New`、`r.GET`、`r.Group(...).GET`、`c.JSON`、`c.ShouldBindJSON`、`c.Param`
 - `gorm.Open`、`db.Create`、`db.Where`、`db.First`、`db.Preload`、`db.Transaction`、`db.Where(...).First(...)`
-- Laravel Go：`laravel.New`、`app.Run`、`db.From`、`db.Exec`、`config.From`、`config.ReadEnv`
+- Laravel Go（显式别名 `laravel "go.laravel.com"`）：`laravel.New`、`app.Run`、`db.From`、`db.Exec`、`config.From`、`config.ReadEnv`
 - Goravel：`foundation.NewApplication`、`facades.Route`、`facades.DB`、`facades.Cache`、`contracts/http.Context`
+- Cobra：`cobra.Command.Execute`、`Command.AddCommand`
+- Viper：`viper.New`、`Viper.OnConfigChange`
+- zap：`zap.NewProduction`、`Logger.Info`
+- logrus：`logrus.New`、`Logger.WithField`
+- Testify：`assert.Equal`、`Assertions.Equal`
+- validator：`validator.New`、`validate.Struct`
+- uuid：`uuid.NewString`、`UUID.String`
+- Echo：`echo.New`、`Context.JSON`、`Echo.GET`
+- Fiber v3：`fiber.New`、`Ctx.JSON`、`App.Get`
+- chi：`chi.NewRouter`、`Context.URLParam`、`Mux.Get`
+- Beego：`web.NewControllerRegister`、`Controller.Get`
+- Hertz：`server.New`、`RequestContext.JSON`
+- sqlx：`sqlx.Connect`、`DB.Queryx`
+- pgx：`pgx.Connect`、`Conn.Query`
+- go-redis（普通 import `"github.com/redis/go-redis/v9"`，无需别名）：`redis.NewClient`、`client.Ping`、`client.Get`、包概览 `redis.`
+- MongoDB driver v2：`mongo.Connect`、`Client.Ping`、`bson.Marshal`
+- Ent：`ent.NewQueryContext`、`ent.QueryFromContext`、`Config.Table`
 - 悬停框架包名或 import 路径：包概览应显示“第三方包”和快照版本
-- 卡片底部应显示“机器翻译”
+- 卡片底部应显示“机器翻译（框架源码 <许可>）”，如 go-redis 为 `BSD-2-Clause`、Beego/Hertz 为 `Apache-2.0`、uuid 为 `BSD-3-Clause`、Gin/GORM 为 `MIT`
 - 打开“只显示中文文档”后，未收录/项目内符号不显示悬浮
 
 ## 数据与许可
@@ -126,7 +158,7 @@ openidea-plugin link
 - 数据：`SMILEWYH/go-docs-zh`，commit `87fa9df8e0e3712bcc33e7248d60792333b016f4`，Go 1.27.1，BSD-3（Go Authors）。
 - 框架快照版本、commit 和许可见 `frameworks/SOURCE.md`。
 - 这是非官方社区译本；卡片会标注并链接 pkg.go.dev 原文。
-- 项目代码 MIT；中文文档数据 BSD-3-Clause；OpenIDEA Plugin SDK Apache-2.0；框架数据 MIT（Gin/GORM/Laravel Go/Goravel）。完整许可见 `LICENSE`、`NOTICE.md`、`third_party/go-docs-zh/LICENSE`、`third_party/openidea-sdk/LICENSE` 及 `third_party/` 下各框架许可。
+- 项目代码 MIT；中文文档数据 BSD-3-Clause；OpenIDEA Plugin SDK Apache-2.0；框架数据覆盖 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause，完整许可见 `LICENSE`、`NOTICE.md`、`third_party/go-docs-zh/LICENSE`、`third_party/openidea-sdk/LICENSE` 及 `third_party/` 下各库许可。
 
 ## 已知限制
 
@@ -136,6 +168,7 @@ openidea-plugin link
 - 框架文档是固定版本快照的机器翻译；常用 API 已校对，其余条目可能有术语或语义偏差，以 pkg.go.dev 原文为准。
 - 快照之后新增的 API 没有中文；gopls 英文仍正常显示。
 - 接收者推断是启发式；解析不出时返回空，不猜测。
+- Laravel Go 现有快照尚未回填包声明名，普通 import 后请写显式别名（如 `laravel "go.laravel.com"`）；其他新增库的默认别名已按 Go 包声明名解析。
 
 ## 目录
 

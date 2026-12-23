@@ -43,7 +43,40 @@ jobs:
           id=$(sed -n 's/^id = "\(.*\)"/\1/p' plugin.toml | head -1)
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -1)
           zip -q "${id}-${version}.oiplugin" \
-            plugin.toml dist/plugin.wasm icon.svg settings.schema.json LICENSE NOTICE.md README.md third_party/openidea-sdk/LICENSE third_party/gin/LICENSE third_party/gorm/LICENSE third_party/laravel-go/LICENSE.md third_party/goravel/LICENSE
+            plugin.toml dist/plugin.wasm icon.svg settings.schema.json LICENSE NOTICE.md README.md \
+            third_party/beego/LICENSE \
+            third_party/chi/LICENSE \
+            third_party/cobra/LICENSE.txt \
+            third_party/echo/LICENSE \
+            third_party/ent/LICENSE \
+            third_party/fiber/LICENSE \
+            third_party/gin/LICENSE \
+            third_party/go-redis/LICENSE \
+            third_party/goravel/LICENSE \
+            third_party/gorm/LICENSE \
+            third_party/hertz/LICENSE \
+            third_party/hertz/licenses/LICENSE-echo.txt \
+            third_party/hertz/licenses/LICENSE-fasthttp.txt \
+            third_party/hertz/licenses/LICENSE-fsnotify \
+            third_party/hertz/licenses/LICENSE-gin.txt \
+            third_party/hertz/licenses/LICENSE-go-version.txt \
+            third_party/hertz/licenses/LICENSE-protobuf.txt \
+            third_party/hertz/licenses/LICENSE-protoreflect.txt \
+            third_party/hertz/licenses/LICENSE-sprig.txt \
+            third_party/hertz/licenses/LICENSE-yaml.txt \
+            third_party/hertz/NOTICE \
+            third_party/laravel-go/LICENSE.md \
+            third_party/logrus/LICENSE \
+            third_party/mongo-driver/LICENSE \
+            third_party/mongo-driver/THIRD-PARTY-NOTICES \
+            third_party/openidea-sdk/LICENSE \
+            third_party/pgx/LICENSE \
+            third_party/sqlx/LICENSE \
+            third_party/testify/LICENSE \
+            third_party/uuid/LICENSE \
+            third_party/validator/LICENSE \
+            third_party/viper/LICENSE \
+            third_party/zap/LICENSE
 
       - name: Checksums
         run: sha256sum *.oiplugin > SHA256SUMS
