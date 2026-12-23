@@ -120,9 +120,16 @@ func expandGlobalStructFields(entries []Entry) []Entry {
 	direct := map[string]map[string]Entry{}
 	methods := map[string]map[string]Entry{}
 	embeds := map[string][]TypeRef{}
+	sigs := map[string]string{}
+	typeKeys := map[string]bool{}
 	for _, entry := range entries {
 		byKey[entry.Key] = entry
 		if entry.Recv == "" {
+			if entry.Kind == KindType && entry.Name != "" {
+				typeKey := entryKey(entry.Pkg, "", entry.Name)
+				typeKeys[typeKey] = true
+				sigs[typeKey] = entry.Sig
+			}
 			continue
 		}
 		typeKey := entryKey(entry.Pkg, "", entry.Recv)
@@ -142,13 +149,35 @@ func expandGlobalStructFields(entries []Entry) []Entry {
 			methods[typeKey][entry.Name] = entry
 		}
 	}
+	for key := range direct {
+		typeKeys[key] = true
+	}
+	for key := range methods {
+		typeKeys[key] = true
+	}
+	for key := range embeds {
+		typeKeys[key] = true
+	}
+	for typeKey, sig := range sigs {
+		parts := strings.SplitN(typeKey, "|", 3)
+		if len(parts) != 3 || parts[2] == "" {
+			continue
+		}
+		embeds[typeKey] = append(embeds[typeKey], structEmbeds(parts[0], parts[2], sig)...)
+	}
+	keys := make([]string, 0, len(typeKeys))
+	for key := range typeKeys {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
 
 	type queued struct {
 		key   string
 		depth int
 	}
 	var extra []Entry
-	for typeKey, fields := range direct {
+	for _, typeKey := range keys {
+		fields := direct[typeKey]
 		parts := strings.SplitN(typeKey, "|", 3)
 		if len(parts) != 3 || parts[2] == "" {
 			continue
@@ -204,6 +233,46 @@ func expandGlobalStructFields(entries []Entry) []Entry {
 		}
 	}
 	return append(entries, extra...)
+}
+
+func structEmbeds(pkg, typeName, sig string) []TypeRef {
+	ts := parseTypeSpec(sig, typeName)
+	if ts == nil || ts.Assign.IsValid() {
+		return nil
+	}
+	st, ok := ts.Type.(*ast.StructType)
+	if !ok {
+		return nil
+	}
+	var out []TypeRef
+	for _, field := range st.Fields.List {
+		if len(field.Names) > 0 {
+			continue
+		}
+		ident, ok := unparenType(field.Type).(*ast.Ident)
+		if !ok || ast.IsExported(ident.Name) {
+			continue
+		}
+		out = append(out, TypeRef{Pkg: pkg, Name: ident.Name})
+	}
+	return out
+}
+
+func unparenType(expr ast.Expr) ast.Expr {
+	for {
+		switch e := expr.(type) {
+		case *ast.StarExpr:
+			expr = e.X
+		case *ast.ParenExpr:
+			expr = e.X
+		case *ast.IndexExpr:
+			expr = e.X
+		case *ast.IndexListExpr:
+			expr = e.X
+		default:
+			return expr
+		}
+	}
 }
 
 func typeTargets(pkg, typeName, sig string, baseToPaths map[string][]string, byKey map[string]Entry) []targetRef {
