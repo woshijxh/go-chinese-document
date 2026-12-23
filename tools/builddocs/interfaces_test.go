@@ -54,3 +54,18 @@ func TestBuiltinErrorMethod(t *testing.T) {
 		t.Fatalf("error.Error sig = %q", e.Sig)
 	}
 }
+
+func TestExpandGlobalInterfacesPromotedMethodsInheritOuterLicense(t *testing.T) {
+	entries := []Entry{
+		{Key: "io|Closer|Close", Kind: KindMethod, Pkg: "io", Recv: "Closer", Name: "Close"},
+		{Key: "example.com/lib||Closer", Kind: KindType, Sig: "type Closer = io.Closer", Pkg: "example.com/lib", Name: "Closer", License: "Apache-2.0"},
+	}
+	out := expandGlobalInterfaces(entries)
+	promoted := findEntry(t, out, "example.com/lib|Closer|Close")
+	if promoted.License != "Apache-2.0" {
+		t.Fatalf("promoted license = %q, want Apache-2.0", promoted.License)
+	}
+	if promoted.Pkg != "example.com/lib" {
+		t.Fatalf("promoted pkg = %q, want example.com/lib", promoted.Pkg)
+	}
+}

@@ -48,6 +48,7 @@ type PackageData struct {
 
 type Pkg struct {
 	Pkg        string  `json:"pkg"`
+	Name       string  `json:"name"`
 	PackageDoc string  `json:"package_doc"`
 	Entries    []Entry `json:"entries"`
 }
@@ -76,35 +77,8 @@ func main() {
 	excludes := splitExcludes(*exclude)
 
 	data := PackageData{Module: *module, Version: *version, License: *license, Source: *repo}
-	err := filepath.WalkDir(*root, func(path string, d os.DirEntry, err error) error {
-		if err != nil || !d.IsDir() {
-			return err
-		}
-		rel, _ := filepath.Rel(*root, path)
-		rel = filepath.ToSlash(rel)
-		if skipDir(rel) || skippedBy(rel, excludes) {
-			return filepath.SkipDir
-		}
-		if rel == "." {
-			rel = ""
-		}
-		pkg := *module
-		if rel != "" {
-			pkg += "/" + rel
-		}
-		entries, doc, err := parsePackage(path, pkg)
-		if err != nil {
-			return err
-		}
-		if len(entries) == 0 && doc == "" {
-			return nil
-		}
-		if doc == "" {
-			doc = "Package " + filepath.Base(path) + "."
-		}
-		data.Packages = append(data.Packages, Pkg{Pkg: pkg, PackageDoc: doc, Entries: entries})
-		return nil
-	})
+	var err error
+	data.Packages, err = collectPackages(*root, *module, excludes)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -128,6 +102,48 @@ func main() {
 		total += len(p.Entries)
 	}
 	fmt.Printf("packages=%d entries=%d bytes=%d\n", len(data.Packages), total, len(raw))
+}
+
+func collectPackages(root, module string, excludes []string) ([]Pkg, error) {
+	var packages []Pkg
+	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil || !d.IsDir() {
+			return err
+		}
+		rel, _ := filepath.Rel(root, path)
+		rel = filepath.ToSlash(rel)
+		if skipDir(rel) || skippedBy(rel, excludes) {
+			return filepath.SkipDir
+		}
+		if rel != "." {
+			if info, statErr := os.Stat(filepath.Join(path, "go.mod")); statErr == nil && !info.IsDir() {
+				return filepath.SkipDir
+			}
+		}
+		if rel == "." {
+			rel = ""
+		}
+		pkg := module
+		if rel != "" {
+			pkg += "/" + rel
+		}
+		entries, doc, name, err := parsePackage(path, pkg)
+		if err != nil {
+			return err
+		}
+		if name == "" || (len(entries) == 0 && doc == "") {
+			return nil
+		}
+		if doc == "" {
+			doc = "Package " + filepath.Base(path) + "."
+		}
+		packages = append(packages, Pkg{Pkg: pkg, Name: name, PackageDoc: doc, Entries: entries})
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return packages, nil
 }
 
 func splitExcludes(value string) []string {
@@ -163,13 +179,14 @@ func skipDir(rel string) bool {
 		strings.HasPrefix(rel, "benchmarks") || rel == "utils/tests"
 }
 
-func parsePackage(dir, pkg string) ([]Entry, string, error) {
+func parsePackage(dir, pkg string) ([]Entry, string, string, error) {
 	files, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 	var entries []Entry
 	var packageDoc string
+	var pkgName string
 	for _, file := range files {
 		name := file.Name()
 		if file.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
@@ -180,6 +197,12 @@ func parsePackage(dir, pkg string) ([]Entry, string, error) {
 		fileAst, err := parser.ParseFile(fset, path, nil, parser.ParseComments)
 		if err != nil {
 			continue
+		}
+		if fileAst.Name.Name == "main" {
+			return nil, "", "", nil
+		}
+		if pkgName == "" {
+			pkgName = fileAst.Name.Name
 		}
 		if packageDoc == "" && fileAst.Doc != nil {
 			packageDoc = strings.TrimSpace(fileAst.Doc.Text())
@@ -197,7 +220,7 @@ func parsePackage(dir, pkg string) ([]Entry, string, error) {
 		}
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Key < entries[j].Key })
-	return entries, packageDoc, nil
+	return entries, packageDoc, pkgName, nil
 }
 
 func funcEntry(pkg string, fset *token.FileSet, imports map[string]string, fn *ast.FuncDecl) (Entry, bool) {

@@ -16,6 +16,12 @@ func TestGenerateRust(t *testing.T) {
 			Results: []TypeRef{{"builtin", "int", false}, {"builtin", "error", false}},
 		},
 		{
+			Key: "example.com/fw||New", Kind: KindFunc,
+			Sig: `func New()`, Doc: `<p>创建。</p>`,
+			Pkg: "example.com/fw", Name: "New", License: "Apache-2.0",
+			URL: "https://pkg.go.dev/example.com/fw#New",
+		},
+		{
 			Key: "net/http|Client|Get", Kind: KindMethod,
 			Sig: `func (c *Client) Get(url string) (resp *Response, err error)`,
 			Doc: `<p>发起 GET 请求。</p>`,
@@ -62,6 +68,8 @@ func TestGenerateRust(t *testing.T) {
 		`kind: Kind::Field`,
 		`results: &[TypeRef { pkg: "net/http", name: "Response", ptr: true }`,
 		`var_type: None`,
+		`license: ""`,
+		`license: "Apache-2.0"`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("generated rust missing %q:\n%s", want, out)

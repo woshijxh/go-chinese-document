@@ -1740,6 +1740,51 @@ mod tests {
     }
 
     #[test]
+    fn resolves_go_redis_package_alias_and_methods() {
+        let source = "import \"github.com/redis/go-redis/v9\"\nfunc f(c *redis.Client) { c.Ping(ctx) }";
+        let entry = hit(source, "Ping").expect("missing redis.Client.Ping");
+        assert_eq!(entry.key, "github.com/redis/go-redis/v9|Client|Ping");
+        assert_eq!(entry.recv, "Client");
+        assert_eq!(entry.kind, Kind::Method);
+        assert_eq!(key(source, "redis."), Some("github.com/redis/go-redis/v9||"));
+        assert_eq!(
+            key(
+                "import \"github.com/redis/go-redis/v9\"\nfunc f() { _ = redis.NewClient(nil) }",
+                "NewClient"
+            ),
+            Some("github.com/redis/go-redis/v9||NewClient")
+        );
+        assert_eq!(
+            key(
+                "import \"github.com/redis/go-redis/v9\"\nfunc f() { redis.NewClient(nil).Ping(nil) }",
+                "Ping"
+            ),
+            Some("github.com/redis/go-redis/v9|Client|Ping")
+        );
+    }
+
+    #[test]
+    fn resolves_expanded_framework_symbols() {
+        assert_eq!(
+            key(
+                "import \"github.com/spf13/cobra\"\nfunc f(cmd *cobra.Command) { _ = cmd.Execute() }",
+                "Execute"
+            ),
+            Some("github.com/spf13/cobra|Command|Execute")
+        );
+        assert_eq!(
+            key(
+                "import \"github.com/labstack/echo/v4\"\nfunc f(c echo.Context) { _ = c.JSON(200, nil) }",
+                "JSON"
+            ),
+            Some("github.com/labstack/echo/v4|Context|JSON")
+        );
+        let source = "import \"go.laravel.com\"\nfunc f() { _ = laravel.New() }";
+        assert_eq!(key(source, "New"), Some("go.laravel.com||New"));
+        assert_eq!(key(source, "laravel."), Some("go.laravel.com||"));
+    }
+
+    #[test]
     fn resolves_framework_symbols_and_chains() {
         assert_eq!(
             key("import \"github.com/gin-gonic/gin\"\nfunc f() { _ = gin.Default() }", "Default"),

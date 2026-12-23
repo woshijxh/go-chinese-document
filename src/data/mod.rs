@@ -42,6 +42,7 @@ pub struct Entry {
     pub var_type: Option<TypeRef>,
     pub container: Container,
     pub url: &'static str,
+    pub license: &'static str,
 }
 
 pub fn find(pkg: &str, recv: &str, name: &str) -> Option<&'static Entry> {
@@ -60,9 +61,25 @@ pub fn package(pkg: &str) -> Option<&'static Entry> {
     find(pkg, "", "")
 }
 
+pub fn package_name(pkg: &str) -> Option<&'static str> {
+    package(pkg).map(|entry| entry.name).filter(|name| !name.is_empty())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn package_name_is_none_when_missing_or_unnamed() {
+        assert_eq!(package_name("does.not/exist"), None);
+        assert_eq!(package_name("github.com/gin-gonic/gin"), None);
+    }
+
+    #[test]
+    fn package_name_reads_the_declared_go_package_name() {
+        assert_eq!(package_name("github.com/redis/go-redis/v9"), Some("redis"));
+        assert_eq!(package_name("go.laravel.com"), Some("laravel"));
+    }
 
     #[test]
     fn finds_package_symbols() {

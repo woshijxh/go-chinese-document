@@ -20,6 +20,7 @@ type frameworkData struct {
 
 type frameworkPackage struct {
 	Pkg        string           `json:"pkg"`
+	Name       string           `json:"name"`
 	PackageDoc string           `json:"package_doc"`
 	Entries    []frameworkEntry `json:"entries"`
 }
@@ -74,11 +75,13 @@ func loadFrameworks(dir string) ([]Entry, error) {
 			packageDoc := strings.TrimSpace(pkg.PackageDoc)
 			if packageDoc != "" {
 				out = append(out, Entry{
-					Key:  entryKey(pkg.Pkg, "", ""),
-					Kind: KindPackage,
-					Doc:  packageDoc + snapshot,
-					Pkg:  pkg.Pkg,
-					URL:  entryURL(pkg.Pkg, "", ""),
+					Key:     entryKey(pkg.Pkg, "", ""),
+					Kind:    KindPackage,
+					Doc:     packageDoc + snapshot,
+					Pkg:     pkg.Pkg,
+					Name:    pkg.Name,
+					URL:     entryURL(pkg.Pkg, "", ""),
+					License: data.License,
 				})
 			}
 			for _, entry := range pkg.Entries {
@@ -111,6 +114,7 @@ func loadFrameworks(dir string) ([]Entry, error) {
 					VarType:   entry.VarType,
 					Container: frameworkContainer(entry.Container),
 					Embedded:  entry.Embedded,
+					License:   data.License,
 				})
 			}
 		}

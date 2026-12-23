@@ -1,6 +1,6 @@
 id = "woshijxh.go-chinese-document"
 name = "Go 中文文档"
-version = "0.2.0"
+version = "0.3.0"
 description = """
 在 OpenIDEA 里悬停 Go 标准库符号时，于 gopls 英文悬浮下方追加离线中文文档；也可以只显示中文文档（隐藏 gopls 悬浮）。
 
@@ -8,7 +8,8 @@ description = """
 - Go 1.27.1 快照的 180 个公开标准库包 + builtin
 - 函数、类型、方法、常量、变量、结构体字段、内置符号
 - 包名/import 路径、链式字段方法（`resp.Body.Close`）、复合字面量字段名、内嵌 struct 字段提升、内嵌方法、单类型 type switch、索引/切片/map 字段
-- Gin v1.12.0 / GORM v1.31.2 / Laravel Go v0.3.0 / Goravel v1.18.1 全量导出 API（基于 MIT 源码注释的机器翻译；Goravel 术语对照官方中文文档）
+- Gin v1.12.0 / GORM v1.31.2 / Laravel Go v0.3.0 / Goravel v1.18.1，以及 Cobra / Viper / zap / logrus / Testify / validator / uuid / Echo / Fiber v3 / chi / Beego / Hertz / sqlx / pgx / go-redis / MongoDB Go 驱动 v2 / Ent 全量导出 API（基于源码注释的机器翻译）
+- 默认 import 别名按 Go 包声明名解析（如 `github.com/redis/go-redis/v9` → `redis`、`go.laravel.com` → `laravel`）；卡片按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT），内嵌提升条目沿用所在库许可
 - 不联网；默认只读，不写项目文件
 
 **设置**
@@ -20,6 +21,12 @@ description = """
 - 不覆盖快照之外的第三方库、项目自有代码和 `go` 命令文档
 """
 change-notes = """
+0.3.0
+- 新增 17 个热门 Go 库（常用基础库、Web、数据层/缓存）全量导出 API 中文卡片；21 个框架/库原始导出 API 41,715 条，合并标准库后生成 69,201 条（docs.rs 约 45 MB、wasm 约 24 MB、签名安装包约 5 MB）
+- 修复普通 import 的默认别名：优先使用 Go 包声明名（`github.com/redis/go-redis/v9` → `redis`、`go.laravel.com` → `laravel`，无需显式别名）
+- 卡片页脚按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT），不再固定为 MIT；内嵌提升条目沿用所在库许可
+- 内嵌 struct 提升支持未导出内嵌类型的导出方法与字段（如 go-redis `Client.Ping`、`Client.Get`）
+
 0.2.0
 - 新增 Laravel Go v0.3.0（`go.laravel.com`）73 个包、5,741 条导出 API 中文卡片
 - 新增 Goravel v1.18.1 173 个公开包、7,171 条导出 API 中文卡片（排除生成的 `mocks` 和独立 `tests` 模块）
@@ -36,7 +43,7 @@ change-notes = """
 - 新增 `project.read`、`events` 权限；`project.write` 可选
 """
 authors = ["Go 中文文档 contributors"]
-license = "MIT AND BSD-3-Clause AND Apache-2.0"
+license = "MIT AND BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause"
 categories = ["languages", "tools"]
 icon = "icon.svg"
 engines.openidea = "^1.22"

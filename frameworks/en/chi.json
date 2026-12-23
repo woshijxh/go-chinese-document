@@ -1,0 +1,2852 @@
+{
+  "module": "github.com/go-chi/chi/v5",
+  "version": "v5.5.0",
+  "license": "MIT",
+  "source": "https://github.com/go-chi/chi",
+  "packages": [
+    {
+      "pkg": "github.com/go-chi/chi/v5",
+      "name": "chi",
+      "package_doc": "Package chi is a small, idiomatic and composable router for building HTTP services.\n\nchi supports the four most recent major versions of Go.\n\n# Example\n\n\tpackage main\n\n\timport (\n\t\t\"net/http\"\n\n\t\t\"github.com/go-chi/chi/v5\"\n\t\t\"github.com/go-chi/chi/v5/middleware\"\n\t)\n\n\tfunc main() {\n\t\tr := chi.NewRouter()\n\t\tr.Use(middleware.Logger)\n\t\tr.Use(middleware.Recoverer)\n\n\t\tr.Get(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\t\tw.Write([]byte(\"root.\"))\n\t\t})\n\n\t\thttp.ListenAndServe(\":3333\", r)\n\t}\n\nSee [github.com/go-chi/chi/v5/_examples] for more in-depth examples.\n\n# URL patterns\n\nURL patterns allow for easy matching of path components in HTTP\nrequests. The matching components can then be accessed using\n[chi.URLParam](). All patterns must begin with a slash.\n\nA simple named placeholder {name} matches any sequence of characters\nup to the next / or the end of the URL. Trailing slashes on paths must\nbe handled explicitly.\n\nA placeholder with a name followed by a colon allows a regular\nexpression match, for example {number:\\\\d+}. The regular expression\nsyntax is Go's normal [regexp] RE2 syntax (see [regexp/syntax]), except\nthat / will never be matched. An anonymous regexp pattern is allowed, using\nan empty string before the colon in the placeholder, such as {:\\\\d+}.\n\nThe special placeholder of asterisk (*) matches the rest of the requested\nURL. Any trailing characters in the pattern are ignored. This is the only\nplaceholder which will match / characters.\n\nExamples:\n\n\t\"/user/{name}\" matches \"/user/jsmith\" but not \"/user/jsmith/info\" or \"/user/jsmith/\"\n\t\"/user/{name}/info\" matches \"/user/jsmith/info\"\n\t\"/page/*\" matches \"/page/intro/latest\"\n\t\"/page/{other}/latest\" also matches \"/page/intro/latest\"\n\t\"/date/{yyyy:\\\\d\\\\d\\\\d\\\\d}/{mm:\\\\d\\\\d}/{dd:\\\\d\\\\d}\" matches \"/date/2017/04/01\"",
+      "entries": [
+        {
+          "key": "github.com/go-chi/chi/v5|ChainHandler|Endpoint",
+          "kind": "field",
+          "recv": "ChainHandler",
+          "name": "Endpoint",
+          "sig": "Endpoint http.Handler",
+          "doc": "",
+          "var_type": {
+            "pkg": "net/http",
+            "name": "Handler",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#ChainHandler.Endpoint"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|ChainHandler|Middlewares",
+          "kind": "field",
+          "recv": "ChainHandler",
+          "name": "Middlewares",
+          "sig": "Middlewares Middlewares",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/go-chi/chi/v5",
+            "name": "Middlewares",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#ChainHandler.Middlewares"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|ChainHandler|ServeHTTP",
+          "kind": "method",
+          "recv": "ChainHandler",
+          "name": "ServeHTTP",
+          "sig": "func (*ChainHandler) ServeHTTP(w http.ResponseWriter, r *http.Request)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#ChainHandler.ServeHTTP"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|Clone",
+          "kind": "method",
+          "recv": "Context",
+          "name": "Clone",
+          "sig": "func (*Context) Clone() *Context",
+          "doc": "Clone a routing context so that it may be used outside of the request/response\nlifecycle, e.g. in a goroutine that outlives the request handler.\n\nClone must be called before the request handler returns; after that, the\noriginal context is reset and put back into the pool for reuse by another\nrequest, racing with the copy.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Context",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.Clone"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|Reset",
+          "kind": "method",
+          "recv": "Context",
+          "name": "Reset",
+          "sig": "func (*Context) Reset()",
+          "doc": "Reset a routing context to its initial state.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.Reset"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|RouteMethod",
+          "kind": "field",
+          "recv": "Context",
+          "name": "RouteMethod",
+          "sig": "RouteMethod string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.RouteMethod"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|RoutePath",
+          "kind": "field",
+          "recv": "Context",
+          "name": "RoutePath",
+          "sig": "RoutePath string",
+          "doc": "Routing path/method override used during the route search.\nSee Mux#routeHTTP method.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.RoutePath"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|RoutePattern",
+          "kind": "method",
+          "recv": "Context",
+          "name": "RoutePattern",
+          "sig": "func (*Context) RoutePattern() string",
+          "doc": "RoutePattern builds the routing pattern string for the particular\nrequest, at the particular point during routing. This means, the value\nwill change throughout the execution of a request in a router. That is\nwhy it's advised to only use this value after calling the next handler.\n\nFor example,\n\n\tfunc Instrument(next http.Handler) http.Handler {\n\t\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\t\tnext.ServeHTTP(w, r)\n\t\t\troutePattern := chi.RouteContext(r.Context()).RoutePattern()\n\t\t\tmeasure(w, r, routePattern)\n\t\t})\n\t}",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.RoutePattern"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|RoutePatterns",
+          "kind": "field",
+          "recv": "Context",
+          "name": "RoutePatterns",
+          "sig": "RoutePatterns []string",
+          "doc": "Routing pattern stack throughout the lifecycle of the request,\nacross all connected routers. It is a record of all matching\npatterns across a stack of sub-routers.",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.RoutePatterns"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|Routes",
+          "kind": "field",
+          "recv": "Context",
+          "name": "Routes",
+          "sig": "Routes Routes",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/go-chi/chi/v5",
+            "name": "Routes",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.Routes"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|URLParam",
+          "kind": "method",
+          "recv": "Context",
+          "name": "URLParam",
+          "sig": "func (*Context) URLParam(key string) string",
+          "doc": "URLParam returns the corresponding URL parameter value from the request\nrouting context.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.URLParam"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Context|URLParams",
+          "kind": "field",
+          "recv": "Context",
+          "name": "URLParams",
+          "sig": "URLParams RouteParams",
+          "doc": "URLParams are the stack of routeParams captured during the\nrouting lifecycle across a stack of sub-routers.",
+          "var_type": {
+            "pkg": "github.com/go-chi/chi/v5",
+            "name": "RouteParams",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context.URLParams"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Middlewares|Handler",
+          "kind": "method",
+          "recv": "Middlewares",
+          "name": "Handler",
+          "sig": "func (Middlewares) Handler(h http.Handler) http.Handler",
+          "doc": "Handler builds and returns a http.Handler from the chain of middlewares,\nwith `h http.Handler` as the final handler.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Middlewares.Handler"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Middlewares|HandlerFunc",
+          "kind": "method",
+          "recv": "Middlewares",
+          "name": "HandlerFunc",
+          "sig": "func (Middlewares) HandlerFunc(h http.HandlerFunc) http.Handler",
+          "doc": "HandlerFunc builds and returns a http.Handler from the chain of middlewares,\nwith `h http.Handler` as the final handler.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Middlewares.HandlerFunc"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Connect",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Connect",
+          "sig": "func (*Mux) Connect(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Connect adds the route `pattern` that matches a CONNECT http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Connect"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Delete",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Delete",
+          "sig": "func (*Mux) Delete(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Delete adds the route `pattern` that matches a DELETE http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Delete"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Find",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Find",
+          "sig": "func (*Mux) Find(rctx *Context, method, path string) string",
+          "doc": "Find searches the routing tree for the pattern that matches\nthe method/path.\n\nNote: the *Context state is updated during execution, so manage\nthe state carefully or make a NewRouteContext().",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Find"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Get",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Get",
+          "sig": "func (*Mux) Get(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Get adds the route `pattern` that matches a GET http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Get"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Group",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Group",
+          "sig": "func (*Mux) Group(fn func(r Router)) Router",
+          "doc": "Group creates a new inline-Mux with a copy of middleware stack. It's useful\nfor a group of handlers along the same routing path that use an additional\nset of middlewares. See _examples/.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Router",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Group"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Handle",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Handle",
+          "sig": "func (*Mux) Handle(pattern string, handler http.Handler)",
+          "doc": "Handle adds the route `pattern` that matches any http method to\nexecute the `handler` http.Handler.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Handle"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|HandleFunc",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "HandleFunc",
+          "sig": "func (*Mux) HandleFunc(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "HandleFunc adds the route `pattern` that matches any http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.HandleFunc"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Head",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Head",
+          "sig": "func (*Mux) Head(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Head adds the route `pattern` that matches a HEAD http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Head"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Match",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Match",
+          "sig": "func (*Mux) Match(rctx *Context, method, path string) bool",
+          "doc": "Match searches the routing tree for a handler that matches the method/path.\nIt's similar to routing a http request, but without executing the handler\nthereafter.\n\nNote: the *Context state is updated during execution, so manage\nthe state carefully or make a NewRouteContext().",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Match"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Method",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Method",
+          "sig": "func (*Mux) Method(method, pattern string, handler http.Handler)",
+          "doc": "Method adds the route `pattern` that matches `method` http method to\nexecute the `handler` http.Handler.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Method"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|MethodFunc",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "MethodFunc",
+          "sig": "func (*Mux) MethodFunc(method, pattern string, handlerFn http.HandlerFunc)",
+          "doc": "MethodFunc adds the route `pattern` that matches `method` http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.MethodFunc"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|MethodNotAllowed",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "MethodNotAllowed",
+          "sig": "func (*Mux) MethodNotAllowed(handlerFn http.HandlerFunc)",
+          "doc": "MethodNotAllowed sets a custom http.HandlerFunc for routing paths where the\nmethod is unresolved. The default handler returns a 405 with an empty body.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.MethodNotAllowed"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|MethodNotAllowedHandler",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "MethodNotAllowedHandler",
+          "sig": "func (*Mux) MethodNotAllowedHandler(methodsAllowed ...methodTyp) http.HandlerFunc",
+          "doc": "MethodNotAllowedHandler returns the default Mux 405 responder whenever\na method cannot be resolved for a route.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "HandlerFunc",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.MethodNotAllowedHandler"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Middlewares",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Middlewares",
+          "sig": "func (*Mux) Middlewares() Middlewares",
+          "doc": "Middlewares returns a slice of middleware handler functions.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Middlewares",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Middlewares"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Mount",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Mount",
+          "sig": "func (*Mux) Mount(pattern string, handler http.Handler)",
+          "doc": "Mount attaches another http.Handler or chi Router as a subrouter along a routing\npath. It's very useful to split up a large API as many independent routers and\ncompose them as a single service using Mount. See _examples/.\n\nNote that Mount() simply sets a wildcard along the `pattern` that will continue\nrouting at the `handler`, which in most cases is another chi.Router. As a result,\nif you define two Mount() routes on the exact same pattern the mount will panic.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Mount"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|NotFound",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "NotFound",
+          "sig": "func (*Mux) NotFound(handlerFn http.HandlerFunc)",
+          "doc": "NotFound sets a custom http.HandlerFunc for routing paths that could\nnot be found. The default 404 handler is `http.NotFound`.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.NotFound"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|NotFoundHandler",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "NotFoundHandler",
+          "sig": "func (*Mux) NotFoundHandler() http.HandlerFunc",
+          "doc": "NotFoundHandler returns the default Mux 404 responder whenever a route\ncannot be found.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "HandlerFunc",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.NotFoundHandler"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Options",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Options",
+          "sig": "func (*Mux) Options(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Options adds the route `pattern` that matches an OPTIONS http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Options"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Patch",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Patch",
+          "sig": "func (*Mux) Patch(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Patch adds the route `pattern` that matches a PATCH http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Patch"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Post",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Post",
+          "sig": "func (*Mux) Post(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Post adds the route `pattern` that matches a POST http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Post"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Put",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Put",
+          "sig": "func (*Mux) Put(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Put adds the route `pattern` that matches a PUT http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Put"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Query",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Query",
+          "sig": "func (*Mux) Query(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Query adds the route `pattern` that matches a QUERY http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Query"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Route",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Route",
+          "sig": "func (*Mux) Route(pattern string, fn func(r Router)) Router",
+          "doc": "Route creates a new Mux and mounts it along the `pattern` as a subrouter.\nEffectively, this is a short-hand call to Mount. See _examples/.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Router",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Route"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Routes",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Routes",
+          "sig": "func (*Mux) Routes() []Route",
+          "doc": "Routes returns a slice of routing information from the tree,\nuseful for traversing available routes of a router.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Route",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Routes"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|ServeHTTP",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "ServeHTTP",
+          "sig": "func (*Mux) ServeHTTP(w http.ResponseWriter, r *http.Request)",
+          "doc": "ServeHTTP is the single method of the http.Handler interface that makes\nMux interoperable with the standard library. It uses a sync.Pool to get and\nreuse routing contexts for each request.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.ServeHTTP"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Trace",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Trace",
+          "sig": "func (*Mux) Trace(pattern string, handlerFn http.HandlerFunc)",
+          "doc": "Trace adds the route `pattern` that matches a TRACE http method to\nexecute the `handlerFn` http.HandlerFunc.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Trace"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|Use",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "Use",
+          "sig": "func (*Mux) Use(middlewares ...func(http.Handler) http.Handler)",
+          "doc": "Use appends a middleware handler to the Mux middleware stack.\n\nThe middleware stack for any Mux will execute before searching for a matching\nroute to a specific handler, which provides opportunity to respond early,\nchange the course of the request execution, or set request-scoped values for\nthe next http.Handler.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.Use"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Mux|With",
+          "kind": "method",
+          "recv": "Mux",
+          "name": "With",
+          "sig": "func (*Mux) With(middlewares ...func(http.Handler) http.Handler) Router",
+          "doc": "With adds inline middlewares for an endpoint handler.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Router",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux.With"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|RouteParams|Add",
+          "kind": "method",
+          "recv": "RouteParams",
+          "name": "Add",
+          "sig": "func (*RouteParams) Add(key, value string)",
+          "doc": "Add will append a URL parameter to the end of the route param",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#RouteParams.Add"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|RouteParams|Keys",
+          "kind": "field",
+          "recv": "RouteParams",
+          "name": "Keys",
+          "sig": "Keys, Values []string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#RouteParams.Keys"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|RouteParams|Values",
+          "kind": "field",
+          "recv": "RouteParams",
+          "name": "Values",
+          "sig": "Keys, Values []string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#RouteParams.Values"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Connect",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Connect",
+          "sig": "func (Router) Connect(pattern string, h http.HandlerFunc)",
+          "doc": "HTTP-method routing along `pattern`",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Connect"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Delete",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Delete",
+          "sig": "func (Router) Delete(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Delete"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Get",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Get",
+          "sig": "func (Router) Get(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Get"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Group",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Group",
+          "sig": "func (Router) Group(fn func(r Router)) Router",
+          "doc": "Group adds a new inline-Router along the current routing\npath, with a fresh middleware stack for the inline-Router.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Router",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Group"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Handle",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Handle",
+          "sig": "func (Router) Handle(pattern string, h http.Handler)",
+          "doc": "Handle and HandleFunc adds routes for `pattern` that matches\nall HTTP methods.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Handle"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|HandleFunc",
+          "kind": "method",
+          "recv": "Router",
+          "name": "HandleFunc",
+          "sig": "func (Router) HandleFunc(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.HandleFunc"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Head",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Head",
+          "sig": "func (Router) Head(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Head"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Method",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Method",
+          "sig": "func (Router) Method(method, pattern string, h http.Handler)",
+          "doc": "Method and MethodFunc adds routes for `pattern` that matches\nthe `method` HTTP method.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Method"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|MethodFunc",
+          "kind": "method",
+          "recv": "Router",
+          "name": "MethodFunc",
+          "sig": "func (Router) MethodFunc(method, pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.MethodFunc"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|MethodNotAllowed",
+          "kind": "method",
+          "recv": "Router",
+          "name": "MethodNotAllowed",
+          "sig": "func (Router) MethodNotAllowed(h http.HandlerFunc)",
+          "doc": "MethodNotAllowed defines a handler to respond whenever a method is\nnot allowed.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.MethodNotAllowed"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Mount",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Mount",
+          "sig": "func (Router) Mount(pattern string, h http.Handler)",
+          "doc": "Mount attaches another http.Handler along ./pattern/*",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Mount"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|NotFound",
+          "kind": "method",
+          "recv": "Router",
+          "name": "NotFound",
+          "sig": "func (Router) NotFound(h http.HandlerFunc)",
+          "doc": "NotFound defines a handler to respond whenever a route could\nnot be found.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.NotFound"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Options",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Options",
+          "sig": "func (Router) Options(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Options"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Patch",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Patch",
+          "sig": "func (Router) Patch(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Patch"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Post",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Post",
+          "sig": "func (Router) Post(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Post"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Put",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Put",
+          "sig": "func (Router) Put(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Put"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Query",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Query",
+          "sig": "func (Router) Query(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Query"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Route",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Route",
+          "sig": "func (Router) Route(pattern string, fn func(r Router)) Router",
+          "doc": "Route mounts a sub-Router along a `pattern` string.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Router",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Route"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Trace",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Trace",
+          "sig": "func (Router) Trace(pattern string, h http.HandlerFunc)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Trace"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|Use",
+          "kind": "method",
+          "recv": "Router",
+          "name": "Use",
+          "sig": "func (Router) Use(middlewares ...func(http.Handler) http.Handler)",
+          "doc": "Use appends one or more middlewares onto the Router stack.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.Use"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Router|With",
+          "kind": "method",
+          "recv": "Router",
+          "name": "With",
+          "sig": "func (Router) With(middlewares ...func(http.Handler) http.Handler) Router",
+          "doc": "With adds inline middlewares for an endpoint handler.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Router",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router.With"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Routes|Find",
+          "kind": "method",
+          "recv": "Routes",
+          "name": "Find",
+          "sig": "func (Routes) Find(rctx *Context, method, path string) string",
+          "doc": "Find searches the routing tree for the pattern that matches\nthe method/path.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Routes.Find"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Routes|Match",
+          "kind": "method",
+          "recv": "Routes",
+          "name": "Match",
+          "sig": "func (Routes) Match(rctx *Context, method, path string) bool",
+          "doc": "Match searches the routing tree for a handler that matches\nthe method/path - similar to routing a http request, but without\nexecuting the handler thereafter.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Routes.Match"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Routes|Middlewares",
+          "kind": "method",
+          "recv": "Routes",
+          "name": "Middlewares",
+          "sig": "func (Routes) Middlewares() Middlewares",
+          "doc": "Middlewares returns the list of middlewares in use by the router.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Middlewares",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Routes.Middlewares"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Routes|Routes",
+          "kind": "method",
+          "recv": "Routes",
+          "name": "Routes",
+          "sig": "func (Routes) Routes() []Route",
+          "doc": "Routes returns the routing tree in an easily traversable structure.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Route",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Routes.Routes"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Route|Handlers",
+          "kind": "field",
+          "recv": "Route",
+          "name": "Handlers",
+          "sig": "Handlers map[string]http.Handler",
+          "doc": "",
+          "var_type": {
+            "pkg": "net/http",
+            "name": "Handler",
+            "ptr": false
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Route.Handlers"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Route|Pattern",
+          "kind": "field",
+          "recv": "Route",
+          "name": "Pattern",
+          "sig": "Pattern string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Route.Pattern"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|Route|SubRoutes",
+          "kind": "field",
+          "recv": "Route",
+          "name": "SubRoutes",
+          "sig": "SubRoutes Routes",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/go-chi/chi/v5",
+            "name": "Routes",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Route.SubRoutes"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|contextKey|String",
+          "kind": "method",
+          "recv": "contextKey",
+          "name": "String",
+          "sig": "func (*contextKey) String() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#contextKey.String"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|endpoints|Value",
+          "kind": "method",
+          "recv": "endpoints",
+          "name": "Value",
+          "sig": "func (endpoints) Value(method methodTyp) *endpoint",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "endpoint",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#endpoints.Value"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|nodes|Len",
+          "kind": "method",
+          "recv": "nodes",
+          "name": "Len",
+          "sig": "func (nodes) Len() int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#nodes.Len"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|nodes|Less",
+          "kind": "method",
+          "recv": "nodes",
+          "name": "Less",
+          "sig": "func (nodes) Less(i, j int) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#nodes.Less"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|nodes|Sort",
+          "kind": "method",
+          "recv": "nodes",
+          "name": "Sort",
+          "sig": "func (nodes) Sort()",
+          "doc": "Sort the list of nodes by label",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#nodes.Sort"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|nodes|Swap",
+          "kind": "method",
+          "recv": "nodes",
+          "name": "Swap",
+          "sig": "func (nodes) Swap(i, j int)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#nodes.Swap"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|node|FindRoute",
+          "kind": "method",
+          "recv": "node",
+          "name": "FindRoute",
+          "sig": "func (*node) FindRoute(rctx *Context, method methodTyp, path string) (*node, endpoints, http.Handler)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "node",
+              "ptr": true
+            },
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "endpoints",
+              "ptr": false
+            },
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#node.FindRoute"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5|node|InsertRoute",
+          "kind": "method",
+          "recv": "node",
+          "name": "InsertRoute",
+          "sig": "func (*node) InsertRoute(method methodTyp, pattern string, handler http.Handler) *node",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "node",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#node.InsertRoute"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||Chain",
+          "kind": "func",
+          "name": "Chain",
+          "sig": "func Chain(middlewares ...func(http.Handler) http.Handler) Middlewares",
+          "doc": "Chain returns a Middlewares type from a slice of middleware handlers.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Middlewares",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Chain"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||ChainHandler",
+          "kind": "type",
+          "name": "ChainHandler",
+          "sig": "type ChainHandler struct {\n\tEndpoint\thttp.Handler\n\tchain\t\thttp.Handler\n\tMiddlewares\tMiddlewares\n}",
+          "doc": "ChainHandler is a http.Handler with support for handler composition and\nexecution.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#ChainHandler"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||Context",
+          "kind": "type",
+          "name": "Context",
+          "sig": "type Context struct {\n\tRoutes\tRoutes\n\n\t// parentCtx is the parent of this one, for using Context as a\n\t// context.Context directly. This is an optimization that saves\n\t// 1 allocation.\n\tparentCtx\tcontext.Context\n\n\t// Routing path/method override used during the route search.\n\t// See Mux#routeHTTP method.\n\tRoutePath\tstring\n\tRouteMethod\tstring\n\n\t// URLParams are the stack of routeParams captured during the\n\t// routing lifecycle across a stack of sub-routers.\n\tURLParams\tRouteParams\n\n\t// Route parameters matched for the current sub-router. It is\n\t// intentionally unexported so it can't be tampered.\n\trouteParams\tRouteParams\n\n\t// The endpoint routing pattern that matched the request URI path\n\t// or `RoutePath` of the current sub-router. This value will update\n\t// during the lifecycle of a request passing through a stack of\n\t// sub-routers.\n\troutePattern\tstring\n\n\t// Routing pattern stack throughout the lifecycle of the request,\n\t// across all connected routers. It is a record of all matching\n\t// patterns across a stack of sub-routers.\n\tRoutePatterns\t[]string\n\n\tmethodsAllowed\t\t[]methodTyp\t// allowed methods in case of a 405\n\tmethodNotAllowed\tbool\n}",
+          "doc": "Context is the default routing context set on the root node of a\nrequest context to track route patterns, URL parameters and\nan optional routing path.\n\nNOTE: New reference fields (slices, maps, pointers) must be deep-copied in Clone.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Context"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||Middlewares",
+          "kind": "type",
+          "name": "Middlewares",
+          "sig": "type Middlewares []func(http.Handler) http.Handler",
+          "doc": "Middlewares type is a slice of standard middleware handlers with methods\nto compose middleware chains and http.Handler's.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Middlewares"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||Mux",
+          "kind": "type",
+          "name": "Mux",
+          "sig": "type Mux struct {\n\t// The computed mux handler made of the chained middleware stack and\n\t// the tree router\n\thandler\thttp.Handler\n\n\t// The radix trie router\n\ttree\t*node\n\n\t// Custom method not allowed handler\n\tmethodNotAllowedHandler\thttp.HandlerFunc\n\n\t// A reference to the parent mux used by subrouters when mounting\n\t// to a parent mux\n\tparent\t*Mux\n\n\t// Routing context pool\n\tpool\t*sync.Pool\n\n\t// Custom route not found handler\n\tnotFoundHandler\thttp.HandlerFunc\n\n\t// The middleware stack\n\tmiddlewares\t[]func(http.Handler) http.Handler\n\n\t// Controls the behaviour of middleware chain generation when a mux\n\t// is registered as an inline group inside another mux.\n\tinline\tbool\n}",
+          "doc": "Mux is a simple HTTP route multiplexer that parses a request path,\nrecords any URL params, and executes an end handler. It implements\nthe http.Handler interface and is friendly with the standard library.\n\nMux is designed to be fast, minimal and offer a powerful API for building\nmodular and composable HTTP services with a large set of handlers. It's\nparticularly useful for writing large REST API services that break a handler\ninto many smaller parts composed of middlewares and end handlers.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Mux"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||NewMux",
+          "kind": "func",
+          "name": "NewMux",
+          "sig": "func NewMux() *Mux",
+          "doc": "NewMux returns a newly initialized Mux object that implements the Router\ninterface.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Mux",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#NewMux"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||NewRouteContext",
+          "kind": "func",
+          "name": "NewRouteContext",
+          "sig": "func NewRouteContext() *Context",
+          "doc": "NewRouteContext returns a new routing Context object.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Context",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#NewRouteContext"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||NewRouter",
+          "kind": "func",
+          "name": "NewRouter",
+          "sig": "func NewRouter() *Mux",
+          "doc": "NewRouter returns a new Mux object that implements the Router interface.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Mux",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#NewRouter"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||RegisterMethod",
+          "kind": "func",
+          "name": "RegisterMethod",
+          "sig": "func RegisterMethod(method string)",
+          "doc": "RegisterMethod adds support for custom HTTP method handlers, available\nvia Router#Method and Router#MethodFunc",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#RegisterMethod"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||Route",
+          "kind": "type",
+          "name": "Route",
+          "sig": "type Route struct {\n\tSubRoutes\tRoutes\n\tHandlers\tmap[string]http.Handler\n\tPattern\t\tstring\n}",
+          "doc": "Route describes the details of a routing handler.\nHandlers map key is an HTTP method",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Route"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||RouteContext",
+          "kind": "func",
+          "name": "RouteContext",
+          "sig": "func RouteContext(ctx context.Context) *Context",
+          "doc": "RouteContext returns chi's routing Context object from a\nhttp.Request Context.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5",
+              "name": "Context",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#RouteContext"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||RouteCtxKey",
+          "kind": "var",
+          "name": "RouteCtxKey",
+          "sig": "var RouteCtxKey = \u0026contextKey{\"RouteContext\"}",
+          "doc": "RouteCtxKey is the context.Context key to store the request context.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#RouteCtxKey"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||RouteParams",
+          "kind": "type",
+          "name": "RouteParams",
+          "sig": "type RouteParams struct {\n\tKeys, Values []string\n}",
+          "doc": "RouteParams is a structure to track URL routing parameters efficiently.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#RouteParams"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||Router",
+          "kind": "type",
+          "name": "Router",
+          "sig": "type Router interface {\n\thttp.Handler\n\tRoutes\n\n\t// Use appends one or more middlewares onto the Router stack.\n\tUse(middlewares ...func(http.Handler) http.Handler)\n\n\t// With adds inline middlewares for an endpoint handler.\n\tWith(middlewares ...func(http.Handler) http.Handler) Router\n\n\t// Group adds a new inline-Router along the current routing\n\t// path, with a fresh middleware stack for the inline-Router.\n\tGroup(fn func(r Router)) Router\n\n\t// Route mounts a sub-Router along a `pattern` string.\n\tRoute(pattern string, fn func(r Router)) Router\n\n\t// Mount attaches another http.Handler along ./pattern/*\n\tMount(pattern string, h http.Handler)\n\n\t// Handle and HandleFunc adds routes for `pattern` that matches\n\t// all HTTP methods.\n\tHandle(pattern string, h http.Handler)\n\tHandleFunc(pattern string, h http.HandlerFunc)\n\n\t// Method and MethodFunc adds routes for `pattern` that matches\n\t// the `method` HTTP method.\n\tMethod(method, pattern string, h http.Handler)\n\tMethodFunc(method, pattern string, h http.HandlerFunc)\n\n\t// HTTP-method routing along `pattern`\n\tConnect(pattern string, h http.HandlerFunc)\n\tDelete(pattern string, h http.HandlerFunc)\n\tGet(pattern string, h http.HandlerFunc)\n\tHead(pattern string, h http.HandlerFunc)\n\tOptions(pattern string, h http.HandlerFunc)\n\tPatch(pattern string, h http.HandlerFunc)\n\tPost(pattern string, h http.HandlerFunc)\n\tPut(pattern string, h http.HandlerFunc)\n\tQuery(pattern string, h http.HandlerFunc)\n\tTrace(pattern string, h http.HandlerFunc)\n\n\t// NotFound defines a handler to respond whenever a route could\n\t// not be found.\n\tNotFound(h http.HandlerFunc)\n\n\t// MethodNotAllowed defines a handler to respond whenever a method is\n\t// not allowed.\n\tMethodNotAllowed(h http.HandlerFunc)\n}",
+          "doc": "Router consisting of the core routing methods used by chi's Mux,\nusing only the standard net/http.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Router"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||Routes",
+          "kind": "type",
+          "name": "Routes",
+          "sig": "type Routes interface {\n\t// Routes returns the routing tree in an easily traversable structure.\n\tRoutes() []Route\n\n\t// Middlewares returns the list of middlewares in use by the router.\n\tMiddlewares() Middlewares\n\n\t// Match searches the routing tree for a handler that matches\n\t// the method/path - similar to routing a http request, but without\n\t// executing the handler thereafter.\n\tMatch(rctx *Context, method, path string) bool\n\n\t// Find searches the routing tree for the pattern that matches\n\t// the method/path.\n\tFind(rctx *Context, method, path string) string\n}",
+          "doc": "Routes interface adds two methods for router traversal, which is also\nused by the `docgen` subpackage to generation documentation for Routers.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Routes"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||URLParam",
+          "kind": "func",
+          "name": "URLParam",
+          "sig": "func URLParam(r *http.Request, key string) string",
+          "doc": "URLParam returns the url parameter from a http.Request object.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#URLParam"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||URLParamFromCtx",
+          "kind": "func",
+          "name": "URLParamFromCtx",
+          "sig": "func URLParamFromCtx(ctx context.Context, key string) string",
+          "doc": "URLParamFromCtx returns the url parameter from a http.Request Context.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#URLParamFromCtx"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||Walk",
+          "kind": "func",
+          "name": "Walk",
+          "sig": "func Walk(r Routes, walkFn WalkFunc) error",
+          "doc": "Walk walks any router tree that implements Routes interface.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#Walk"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5||WalkFunc",
+          "kind": "type",
+          "name": "WalkFunc",
+          "sig": "type WalkFunc func(method string, route string, handler http.Handler, middlewares ...func(http.Handler) http.Handler) error",
+          "doc": "WalkFunc is the type of the function called for each method and route visited by Walk.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5#WalkFunc"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/go-chi/chi/v5/middleware",
+      "name": "middleware",
+      "package_doc": "Package middleware.",
+      "entries": [
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|Compressor|Handler",
+          "kind": "method",
+          "recv": "Compressor",
+          "name": "Handler",
+          "sig": "func (*Compressor) Handler(next http.Handler) http.Handler",
+          "doc": "Handler returns a new middleware that will compress the response based on the\ncurrent Compressor.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Compressor.Handler"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|Compressor|SetEncoder",
+          "kind": "method",
+          "recv": "Compressor",
+          "name": "SetEncoder",
+          "sig": "func (*Compressor) SetEncoder(encoding string, fn EncoderFunc)",
+          "doc": "SetEncoder can be used to set the implementation of a compression algorithm.\n\nThe encoding should be a standardised identifier. See:\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Accept-Encoding\n\nFor example, add the Brotli algorithm:\n\n\timport \"github.com/google/brotli/go/cbrotli\"\n\n\tcompressor := middleware.NewCompressor(5, \"text/html\")\n\tcompressor.SetEncoder(\"br\", func(w io.Writer, level int) io.Writer {\n\t\treturn cbrotli.NewWriter(w, cbrotli.WriterOptions{Quality: level})\n\t})\n\nAlternatively, this Cgo-free Brotli module can be used:\n\n\timport \"github.com/andybalholm/brotli\"\n\n\tcompressor := middleware.NewCompressor(5, \"text/html\")\n\n\tcompressor.SetEncoder(\"br\", func(w io.Writer, level int) io.Writer {\n\t\treturn brotli.NewWriterV2(w, level)\n\t})",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Compressor.SetEncoder"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|DefaultLogFormatter|Logger",
+          "kind": "field",
+          "recv": "DefaultLogFormatter",
+          "name": "Logger",
+          "sig": "Logger LoggerInterface",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/go-chi/chi/v5/middleware",
+            "name": "LoggerInterface",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#DefaultLogFormatter.Logger"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|DefaultLogFormatter|NewLogEntry",
+          "kind": "method",
+          "recv": "DefaultLogFormatter",
+          "name": "NewLogEntry",
+          "sig": "func (*DefaultLogFormatter) NewLogEntry(r *http.Request) LogEntry",
+          "doc": "NewLogEntry creates a new LogEntry for the request.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "LogEntry",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#DefaultLogFormatter.NewLogEntry"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|DefaultLogFormatter|NoColor",
+          "kind": "field",
+          "recv": "DefaultLogFormatter",
+          "name": "NoColor",
+          "sig": "NoColor bool",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#DefaultLogFormatter.NoColor"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|HeaderRouter|Handler",
+          "kind": "method",
+          "recv": "HeaderRouter",
+          "name": "Handler",
+          "sig": "func (HeaderRouter) Handler(next http.Handler) http.Handler",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRouter.Handler"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|HeaderRouter|Route",
+          "kind": "method",
+          "recv": "HeaderRouter",
+          "name": "Route",
+          "sig": "func (HeaderRouter) Route(header, match string, middlewareHandler func(next http.Handler) http.Handler) HeaderRouter",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "HeaderRouter",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRouter.Route"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|HeaderRouter|RouteAny",
+          "kind": "method",
+          "recv": "HeaderRouter",
+          "name": "RouteAny",
+          "sig": "func (HeaderRouter) RouteAny(header string, match []string, middlewareHandler func(next http.Handler) http.Handler) HeaderRouter",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "HeaderRouter",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRouter.RouteAny"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|HeaderRouter|RouteDefault",
+          "kind": "method",
+          "recv": "HeaderRouter",
+          "name": "RouteDefault",
+          "sig": "func (HeaderRouter) RouteDefault(handler func(next http.Handler) http.Handler) HeaderRouter",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "HeaderRouter",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRouter.RouteDefault"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|HeaderRoute|IsMatch",
+          "kind": "method",
+          "recv": "HeaderRoute",
+          "name": "IsMatch",
+          "sig": "func (HeaderRoute) IsMatch(value string) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRoute.IsMatch"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|HeaderRoute|MatchAny",
+          "kind": "field",
+          "recv": "HeaderRoute",
+          "name": "MatchAny",
+          "sig": "MatchAny []Pattern",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/go-chi/chi/v5/middleware",
+            "name": "Pattern",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRoute.MatchAny"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|HeaderRoute|MatchOne",
+          "kind": "field",
+          "recv": "HeaderRoute",
+          "name": "MatchOne",
+          "sig": "MatchOne Pattern",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/go-chi/chi/v5/middleware",
+            "name": "Pattern",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRoute.MatchOne"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|HeaderRoute|Middleware",
+          "kind": "field",
+          "recv": "HeaderRoute",
+          "name": "Middleware",
+          "sig": "Middleware func(next http.Handler) http.Handler",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRoute.Middleware"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|LogEntry|Panic",
+          "kind": "method",
+          "recv": "LogEntry",
+          "name": "Panic",
+          "sig": "func (LogEntry) Panic(v any, stack []byte)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#LogEntry.Panic"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|LogEntry|Write",
+          "kind": "method",
+          "recv": "LogEntry",
+          "name": "Write",
+          "sig": "func (LogEntry) Write(status, bytes int, header http.Header, elapsed time.Duration, extra any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#LogEntry.Write"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|LogFormatter|NewLogEntry",
+          "kind": "method",
+          "recv": "LogFormatter",
+          "name": "NewLogEntry",
+          "sig": "func (LogFormatter) NewLogEntry(r *http.Request) LogEntry",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "LogEntry",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#LogFormatter.NewLogEntry"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|LoggerInterface|Print",
+          "kind": "method",
+          "recv": "LoggerInterface",
+          "name": "Print",
+          "sig": "func (LoggerInterface) Print(v ...any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#LoggerInterface.Print"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|Pattern|Match",
+          "kind": "method",
+          "recv": "Pattern",
+          "name": "Match",
+          "sig": "func (Pattern) Match(v string) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Pattern.Match"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|ThrottleOpts|BacklogLimit",
+          "kind": "field",
+          "recv": "ThrottleOpts",
+          "name": "BacklogLimit",
+          "sig": "BacklogLimit int",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "int",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ThrottleOpts.BacklogLimit"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|ThrottleOpts|BacklogTimeout",
+          "kind": "field",
+          "recv": "ThrottleOpts",
+          "name": "BacklogTimeout",
+          "sig": "BacklogTimeout time.Duration",
+          "doc": "",
+          "var_type": {
+            "pkg": "time",
+            "name": "Duration",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ThrottleOpts.BacklogTimeout"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|ThrottleOpts|Limit",
+          "kind": "field",
+          "recv": "ThrottleOpts",
+          "name": "Limit",
+          "sig": "Limit int",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "int",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ThrottleOpts.Limit"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|ThrottleOpts|RetryAfterFn",
+          "kind": "field",
+          "recv": "ThrottleOpts",
+          "name": "RetryAfterFn",
+          "sig": "RetryAfterFn func(ctxDone bool) time.Duration",
+          "doc": "RetryAfterFn, if set, enables the Retry-After header on rejected requests.\nThe result is rounded up to whole seconds and clamped at 0, because the\nheader carries a non-negative integer (RFC 9110 section 10.2.3).",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ThrottleOpts.RetryAfterFn"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|ThrottleOpts|StatusCode",
+          "kind": "field",
+          "recv": "ThrottleOpts",
+          "name": "StatusCode",
+          "sig": "StatusCode int",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "int",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ThrottleOpts.StatusCode"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|WrapResponseWriter|BytesWritten",
+          "kind": "method",
+          "recv": "WrapResponseWriter",
+          "name": "BytesWritten",
+          "sig": "func (WrapResponseWriter) BytesWritten() int",
+          "doc": "BytesWritten returns the total number of bytes sent to the client.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#WrapResponseWriter.BytesWritten"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|WrapResponseWriter|Discard",
+          "kind": "method",
+          "recv": "WrapResponseWriter",
+          "name": "Discard",
+          "sig": "func (WrapResponseWriter) Discard()",
+          "doc": "Discard causes all writes to the original ResponseWriter be discarded,\ninstead writing only to the tee'd writer if it's set.\nFlush calls also do not reach the original ResponseWriter.\nThe caller is responsible for calling WriteHeader and Write on the\noriginal ResponseWriter once the processing is done.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#WrapResponseWriter.Discard"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|WrapResponseWriter|Status",
+          "kind": "method",
+          "recv": "WrapResponseWriter",
+          "name": "Status",
+          "sig": "func (WrapResponseWriter) Status() int",
+          "doc": "Status returns the HTTP status of the request, or 0 if one has not\nyet been sent.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#WrapResponseWriter.Status"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|WrapResponseWriter|Tee",
+          "kind": "method",
+          "recv": "WrapResponseWriter",
+          "name": "Tee",
+          "sig": "func (WrapResponseWriter) Tee(io.Writer)",
+          "doc": "Tee causes the response body to be written to the given io.Writer in\naddition to proxying the writes through. Only one io.Writer can be\ntee'd to at once: setting a second one will overwrite the first.\nWrites will be sent to the proxy before being written to this\nio.Writer. It is illegal for the tee'd writer to be modified\nconcurrently with writes.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#WrapResponseWriter.Tee"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|WrapResponseWriter|Unwrap",
+          "kind": "method",
+          "recv": "WrapResponseWriter",
+          "name": "Unwrap",
+          "sig": "func (WrapResponseWriter) Unwrap() http.ResponseWriter",
+          "doc": "Unwrap returns the original proxied target.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "ResponseWriter",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#WrapResponseWriter.Unwrap"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|basicWriter|BytesWritten",
+          "kind": "method",
+          "recv": "basicWriter",
+          "name": "BytesWritten",
+          "sig": "func (*basicWriter) BytesWritten() int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#basicWriter.BytesWritten"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|basicWriter|Discard",
+          "kind": "method",
+          "recv": "basicWriter",
+          "name": "Discard",
+          "sig": "func (*basicWriter) Discard()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#basicWriter.Discard"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|basicWriter|Status",
+          "kind": "method",
+          "recv": "basicWriter",
+          "name": "Status",
+          "sig": "func (*basicWriter) Status() int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#basicWriter.Status"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|basicWriter|Tee",
+          "kind": "method",
+          "recv": "basicWriter",
+          "name": "Tee",
+          "sig": "func (*basicWriter) Tee(w io.Writer)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#basicWriter.Tee"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|basicWriter|Unwrap",
+          "kind": "method",
+          "recv": "basicWriter",
+          "name": "Unwrap",
+          "sig": "func (*basicWriter) Unwrap() http.ResponseWriter",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "ResponseWriter",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#basicWriter.Unwrap"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|basicWriter|Write",
+          "kind": "method",
+          "recv": "basicWriter",
+          "name": "Write",
+          "sig": "func (*basicWriter) Write(buf []byte) (n int, err error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#basicWriter.Write"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|basicWriter|WriteHeader",
+          "kind": "method",
+          "recv": "basicWriter",
+          "name": "WriteHeader",
+          "sig": "func (*basicWriter) WriteHeader(code int)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#basicWriter.WriteHeader"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|compressResponseWriter|Close",
+          "kind": "method",
+          "recv": "compressResponseWriter",
+          "name": "Close",
+          "sig": "func (*compressResponseWriter) Close() error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#compressResponseWriter.Close"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|compressResponseWriter|Flush",
+          "kind": "method",
+          "recv": "compressResponseWriter",
+          "name": "Flush",
+          "sig": "func (*compressResponseWriter) Flush()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#compressResponseWriter.Flush"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|compressResponseWriter|Hijack",
+          "kind": "method",
+          "recv": "compressResponseWriter",
+          "name": "Hijack",
+          "sig": "func (*compressResponseWriter) Hijack() (net.Conn, *bufio.ReadWriter, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "net",
+              "name": "Conn",
+              "ptr": false
+            },
+            {
+              "pkg": "bufio",
+              "name": "ReadWriter",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#compressResponseWriter.Hijack"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|compressResponseWriter|Push",
+          "kind": "method",
+          "recv": "compressResponseWriter",
+          "name": "Push",
+          "sig": "func (*compressResponseWriter) Push(target string, opts *http.PushOptions) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#compressResponseWriter.Push"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|compressResponseWriter|Unwrap",
+          "kind": "method",
+          "recv": "compressResponseWriter",
+          "name": "Unwrap",
+          "sig": "func (*compressResponseWriter) Unwrap() http.ResponseWriter",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "ResponseWriter",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#compressResponseWriter.Unwrap"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|compressResponseWriter|Write",
+          "kind": "method",
+          "recv": "compressResponseWriter",
+          "name": "Write",
+          "sig": "func (*compressResponseWriter) Write(p []byte) (int, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#compressResponseWriter.Write"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|compressResponseWriter|WriteHeader",
+          "kind": "method",
+          "recv": "compressResponseWriter",
+          "name": "WriteHeader",
+          "sig": "func (*compressResponseWriter) WriteHeader(code int)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#compressResponseWriter.WriteHeader"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|contextKey|String",
+          "kind": "method",
+          "recv": "contextKey",
+          "name": "String",
+          "sig": "func (*contextKey) String() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#contextKey.String"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|defaultLogEntry|Panic",
+          "kind": "method",
+          "recv": "defaultLogEntry",
+          "name": "Panic",
+          "sig": "func (*defaultLogEntry) Panic(v any, stack []byte)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#defaultLogEntry.Panic"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|defaultLogEntry|Write",
+          "kind": "method",
+          "recv": "defaultLogEntry",
+          "name": "Write",
+          "sig": "func (*defaultLogEntry) Write(status, bytes int, header http.Header, elapsed time.Duration, extra any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#defaultLogEntry.Write"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|flushHijackWriter|Flush",
+          "kind": "method",
+          "recv": "flushHijackWriter",
+          "name": "Flush",
+          "sig": "func (*flushHijackWriter) Flush()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#flushHijackWriter.Flush"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|flushHijackWriter|Hijack",
+          "kind": "method",
+          "recv": "flushHijackWriter",
+          "name": "Hijack",
+          "sig": "func (*flushHijackWriter) Hijack() (net.Conn, *bufio.ReadWriter, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "net",
+              "name": "Conn",
+              "ptr": false
+            },
+            {
+              "pkg": "bufio",
+              "name": "ReadWriter",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#flushHijackWriter.Hijack"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|flushWriter|Flush",
+          "kind": "method",
+          "recv": "flushWriter",
+          "name": "Flush",
+          "sig": "func (*flushWriter) Flush()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#flushWriter.Flush"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|hijackWriter|Hijack",
+          "kind": "method",
+          "recv": "hijackWriter",
+          "name": "Hijack",
+          "sig": "func (*hijackWriter) Hijack() (net.Conn, *bufio.ReadWriter, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "net",
+              "name": "Conn",
+              "ptr": false
+            },
+            {
+              "pkg": "bufio",
+              "name": "ReadWriter",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#hijackWriter.Hijack"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|http2FancyWriter|Flush",
+          "kind": "method",
+          "recv": "http2FancyWriter",
+          "name": "Flush",
+          "sig": "func (*http2FancyWriter) Flush()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#http2FancyWriter.Flush"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|http2FancyWriter|Push",
+          "kind": "method",
+          "recv": "http2FancyWriter",
+          "name": "Push",
+          "sig": "func (*http2FancyWriter) Push(target string, opts *http.PushOptions) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#http2FancyWriter.Push"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|httpFancyWriter|Flush",
+          "kind": "method",
+          "recv": "httpFancyWriter",
+          "name": "Flush",
+          "sig": "func (*httpFancyWriter) Flush()",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#httpFancyWriter.Flush"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|httpFancyWriter|Hijack",
+          "kind": "method",
+          "recv": "httpFancyWriter",
+          "name": "Hijack",
+          "sig": "func (*httpFancyWriter) Hijack() (net.Conn, *bufio.ReadWriter, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "net",
+              "name": "Conn",
+              "ptr": false
+            },
+            {
+              "pkg": "bufio",
+              "name": "ReadWriter",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#httpFancyWriter.Hijack"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware|httpFancyWriter|ReadFrom",
+          "kind": "method",
+          "recv": "httpFancyWriter",
+          "name": "ReadFrom",
+          "sig": "func (*httpFancyWriter) ReadFrom(r io.Reader) (int64, error)",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int64",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#httpFancyWriter.ReadFrom"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||AllowContentEncoding",
+          "kind": "func",
+          "name": "AllowContentEncoding",
+          "sig": "func AllowContentEncoding(contentEncoding ...string) func(next http.Handler) http.Handler",
+          "doc": "AllowContentEncoding enforces a whitelist of request Content-Encoding otherwise responds\nwith a 415 Unsupported Media Type status.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#AllowContentEncoding"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||AllowContentType",
+          "kind": "func",
+          "name": "AllowContentType",
+          "sig": "func AllowContentType(contentTypes ...string) func(http.Handler) http.Handler",
+          "doc": "AllowContentType enforces a whitelist of request Content-Types otherwise responds\nwith a 415 Unsupported Media Type status.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#AllowContentType"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||BasicAuth",
+          "kind": "func",
+          "name": "BasicAuth",
+          "sig": "func BasicAuth(realm string, creds map[string]string) func(next http.Handler) http.Handler",
+          "doc": "BasicAuth implements a simple middleware handler for adding basic http auth to a route.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#BasicAuth"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||CleanPath",
+          "kind": "func",
+          "name": "CleanPath",
+          "sig": "func CleanPath(next http.Handler) http.Handler",
+          "doc": "CleanPath middleware will clean out double slash mistakes from a user's request path.\nFor example, if a user requests /users//1 or //users////1 will both be treated as: /users/1",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#CleanPath"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||ClientIPFromHeader",
+          "kind": "func",
+          "name": "ClientIPFromHeader",
+          "sig": "func ClientIPFromHeader(trustedHeader string, trustedIPPrefixes ...string) func(http.Handler) http.Handler",
+          "doc": "ClientIPFromHeader stores the client IP from a single-IP header set by\nyour reverse proxy. Read it with [GetClientIP].\n\nOnly safe with headers your proxy unconditionally OVERWRITES on every\nrequest, e.g.:\n\n  - X-Real-IP        — Nginx with ngx_http_realip_module\n  - X-Client-IP      — Apache with mod_remoteip\n  - CF-Connecting-IP — Cloudflare\n\nTrue-Client-IP, X-Azure-ClientIP, and Fastly-Client-IP look similar but\npass through from the client by default in those products; don't use them\nunless your edge strips the inbound value.\n\nIf the header reaches us with multiple values (misconfigured proxy that\nappends, or a downstream proxy not stripping a client-supplied value),\nthe LAST value wins — that's the one set by the hop closest to us, and\ntherefore the most trusted. Fail-closed if the last value doesn't parse:\nno client IP is set rather than falling back to earlier (less-trusted)\nvalues.\n\nv4-mapped IPv6 (::ffff:a.b.c.d) folds to plain v4 and IPv6 zones are\nstripped before storage.\n\nOverwriting only protects requests that pass through your proxy. A client\nthat reaches this server directly can set the header to anything. Pass\nyour proxy's CIDR prefixes as trustedIPPrefixes to close that gap: the\nheader is then read only when r.RemoteAddr falls within one of them;\notherwise r.RemoteAddr itself is the client IP. This mirrors nginx\n(set_real_ip_from), Apache (RemoteIPTrustedProxy), and Caddy\n(trusted_proxies), and Cloudflare's advice to accept origin traffic only\nfrom its IP ranges. Without trustedIPPrefixes, guarantee at the network\nlayer (security group / firewall) that only your proxy can reach this\nserver.\n\n\tr.Use(middleware.ClientIPFromHeader(\"CF-Connecting-IP\",\n\t    \"173.245.48.0/20\", // Cloudflare IPv4, see https://www.cloudflare.com/ips/\n\t    \"2400:cb00::/32\",  // Cloudflare IPv6\n\t))\n\nPanics at startup if any prefix is invalid.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ClientIPFromHeader"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||ClientIPFromRemoteAddr",
+          "kind": "func",
+          "name": "ClientIPFromRemoteAddr",
+          "sig": "func ClientIPFromRemoteAddr(h http.Handler) http.Handler",
+          "doc": "ClientIPFromRemoteAddr stores the client IP read from the TCP RemoteAddr\nof the incoming request — the IP address of whoever opened the connection\nto this server. Read it with [GetClientIP].\n\nUse this when this server is directly connected to the public internet\nwith NO reverse proxy in front of it. Behind a reverse proxy, RemoteAddr\nis the proxy's IP, not the client's — use [ClientIPFromHeader] or\n[ClientIPFromXFF] instead.\n\nIPv4 clients on a dual-stack listener surface as ::ffff:a.b.c.d; they\nfold to plain v4 before storage so one logical client maps to one key.\nIPv6 zones are preserved (link-local connections may legitimately have one).",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ClientIPFromRemoteAddr"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||ClientIPFromXFF",
+          "kind": "func",
+          "name": "ClientIPFromXFF",
+          "sig": "func ClientIPFromXFF(trustedIPPrefixes ...string) func(http.Handler) http.Handler",
+          "doc": "ClientIPFromXFF stores the client IP read from the X-Forwarded-For header,\nwalking the chain right-to-left and skipping any IP that falls within one\nof the given trusted CIDR prefixes. The first IP that is not trusted is\nthe client. Read it with [GetClientIP].\n\nAn unparseable entry mid-chain aborts the walk and leaves no client IP\nset (fail-closed) — we can't safely trust anything left of garbage.\n\nUse this when you sit behind one or more reverse proxies whose IP ranges\nyou can enumerate as CIDRs. Most CDNs publish their IPs:\n\n\tCloudflare:   https://www.cloudflare.com/ips/\n\tAWS:          https://ip-ranges.amazonaws.com/ip-ranges.json\n\tFastly:       https://api.fastly.com/public-ip-list\n\tGoogle Cloud: https://www.gstatic.com/ipranges/cloud.json\n\nExample (CloudFront):\n\n\tr.Use(middleware.ClientIPFromXFF(\n\t    \"13.32.0.0/15\",   // CloudFront IPv4\n\t    \"52.46.0.0/18\",   // CloudFront IPv4\n\t    \"2600:9000::/28\", // CloudFront IPv6\n\t))\n\nThe TCP peer in r.RemoteAddr is treated as the rightmost hop: if it is\nnot within a trusted prefix, it is the client IP and X-Forwarded-For is\nignored. A client reaching this server directly therefore cannot spoof\nits IP. If r.RemoteAddr doesn't parse, no client IP is set (fail-closed).\n\nAt least one prefix is required. For a single trusted hop directly in\nfront of this server (e.g., nginx on localhost), pass its address:\n\n\tr.Use(middleware.ClientIPFromXFF(\"127.0.0.1/32\", \"::1/128\"))\n\nv4-mapped IPv6 (::ffff:a.b.c.d) folds to plain v4 and IPv6 zones are\nstripped before the prefix check and storage; otherwise an attacker\ncould use either notation to alias a trusted IP past the check.\n\nIf you know the number of trusted proxies but not their IPs, use\n[ClientIPFromXFFTrustedProxies] instead.\n\nPanics at startup if no prefix is given or any prefix is invalid.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ClientIPFromXFF"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||ClientIPFromXFFTrustedProxies",
+          "kind": "func",
+          "name": "ClientIPFromXFFTrustedProxies",
+          "sig": "func ClientIPFromXFFTrustedProxies(numTrustedProxies int) func(http.Handler) http.Handler",
+          "doc": "ClientIPFromXFFTrustedProxies stores the client IP read from\nX-Forwarded-For, given the exact number of trusted reverse proxies\nbetween this server and the public internet. Read it with [GetClientIP].\n\nPREFER [ClientIPFromXFF] with explicit CIDRs whenever you can — it\ncannot off-by-one and is robust to architecture changes. Most CDNs\npublish their IP ranges (Cloudflare, AWS, Fastly, Google Cloud). Use\nthis counting variant only when proxy IPs are dynamic and unpublishable.\n\nnumTrustedProxies = total proxy hops between the client and this server.\nCount every hop in the request path:\n\n\tSingle proxy (one LB / nginx / Heroku / Fly.io / Render) ....... 1\n\tTwo proxies  (Cloudflare → ALB, CloudFront → ALB) .............. 2\n\tThree proxies (CDN → API gateway → LB) ......................... 3\n\nVERIFY BEFORE GOING LIVE: send a request from a known IP and confirm\n[GetClientIP] returns that IP. If it returns a proxy IP, your count is\ntoo LOW — a client can spoof their IP, fix immediately. If it returns\n\"\", your count is too HIGH — no leak, but no client IP either.\n\nThis middleware reads ONLY X-Forwarded-For; it does not inspect\nr.RemoteAddr. Guarantee at the network layer (security group / firewall)\nthat only your proxies can reach this server.\n\nIf the XFF chain has fewer than numTrustedProxies entries, no client IP\nis set (fail-closed). Like [ClientIPFromXFF], v4-mapped IPv6 folds to v4\nand IPv6 zones are stripped before storage.\n\nPanics at startup if numTrustedProxies \u003c 1.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ClientIPFromXFFTrustedProxies"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Compress",
+          "kind": "func",
+          "name": "Compress",
+          "sig": "func Compress(level int, types ...string) func(next http.Handler) http.Handler",
+          "doc": "Compress is a middleware that compresses response\nbody of a given content types to a data format based\non Accept-Encoding request header. It uses a given\ncompression level.\n\nNOTE: make sure to set the Content-Type header on your response\notherwise this middleware will not compress the response body. For ex, in\nyour handler you should set w.Header().Set(\"Content-Type\", http.DetectContentType(yourBody))\nor set it manually.\n\nPassing a compression level of 5 is sensible value",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Compress"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Compressor",
+          "kind": "type",
+          "name": "Compressor",
+          "sig": "type Compressor struct {\n\t// The mapping of encoder names to encoder functions.\n\tencoders\tmap[string]EncoderFunc\n\t// The mapping of pooled encoders to pools.\n\tpooledEncoders\tmap[string]*sync.Pool\n\t// The set of content types allowed to be compressed.\n\tallowedTypes\t\tmap[string]struct{}\n\tallowedWildcards\tmap[string]struct{}\n\t// The list of encoders in order of decreasing precedence.\n\tencodingPrecedence\t[]string\n\tlevel\t\t\tint\t// The compression level.\n}",
+          "doc": "Compressor represents a set of encoding configurations.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Compressor"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||ContentCharset",
+          "kind": "func",
+          "name": "ContentCharset",
+          "sig": "func ContentCharset(charsets ...string) func(next http.Handler) http.Handler",
+          "doc": "ContentCharset generates a handler that writes a 415 Unsupported Media Type response if none of the charsets match.\nAn empty charset will allow requests with no Content-Type header or no specified charset.\nRequests without a body (ContentLength == 0) are always allowed.\nQuoted charset values, such as charset=\"UTF-8\", are accepted.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ContentCharset"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||DefaultLogFormatter",
+          "kind": "type",
+          "name": "DefaultLogFormatter",
+          "sig": "type DefaultLogFormatter struct {\n\tLogger\tLoggerInterface\n\tNoColor\tbool\n}",
+          "doc": "DefaultLogFormatter is a simple logger that implements a LogFormatter.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#DefaultLogFormatter"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||DefaultLogger",
+          "kind": "var",
+          "name": "DefaultLogger",
+          "sig": "var DefaultLogger func(next http.Handler) http.Handler",
+          "doc": "DefaultLogger is called by the Logger middleware handler to log each request.\nIts made a package-level variable so that it can be reconfigured for custom\nlogging configurations.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#DefaultLogger"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Deprecation",
+          "kind": "func",
+          "name": "Deprecation",
+          "sig": "func Deprecation(deprecatedAt time.Time, links ...string) func(http.Handler) http.Handler",
+          "doc": "Deprecation marks a route as deprecated, per RFC 9745.\nhttps://www.rfc-editor.org/rfc/rfc9745.html\n\nUse it from the day you decide to retire a route. The route keeps working,\nand clients are told to migrate. When you know the removal date, add [Sunset].\nMiddleware order doesn't matter.\n\ndeprecatedAt is when the route was, or will be, deprecated. A past date is fine.\nIt panics if deprecatedAt is the zero time, which is usually an unset value.\nPass a real date, or skip the middleware when no date is set.\n\nEach link is added as-is as a Link header, so it must be a full RFC 8288\nvalue, e.g. `\u003chttps://example.com/migrate\u003e; rel=\"deprecation\"`.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Deprecation"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||EncoderFunc",
+          "kind": "type",
+          "name": "EncoderFunc",
+          "sig": "type EncoderFunc func(w io.Writer, level int) io.Writer",
+          "doc": "An EncoderFunc is a function that wraps the provided io.Writer with a\nstreaming compression algorithm and returns it.\n\nIn case of failure, the function should return nil.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#EncoderFunc"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||GetClientIP",
+          "kind": "func",
+          "name": "GetClientIP",
+          "sig": "func GetClientIP(ctx context.Context) string",
+          "doc": "GetClientIP returns the client IP as a string, as set by one of the\nClientIPFrom* middlewares. Returns \"\" if no valid IP was set.\nConvenient for logging, rate-limit keys, etc.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#GetClientIP"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||GetClientIPAddr",
+          "kind": "func",
+          "name": "GetClientIPAddr",
+          "sig": "func GetClientIPAddr(ctx context.Context) netip.Addr",
+          "doc": "GetClientIPAddr returns the client IP as a [netip.Addr], as set by one of\nthe ClientIPFrom* middlewares. The returned Addr is the zero value if not\nset; use [netip.Addr.IsValid] to check. Useful when you need typed work —\nprefix containment, Is4/Is6, etc. — without re-parsing the string.",
+          "results": [
+            {
+              "pkg": "net/netip",
+              "name": "Addr",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#GetClientIPAddr"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||GetHead",
+          "kind": "func",
+          "name": "GetHead",
+          "sig": "func GetHead(next http.Handler) http.Handler",
+          "doc": "GetHead automatically route undefined HEAD requests to GET handlers.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#GetHead"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||GetLogEntry",
+          "kind": "func",
+          "name": "GetLogEntry",
+          "sig": "func GetLogEntry(r *http.Request) LogEntry",
+          "doc": "GetLogEntry returns the in-context LogEntry for a request.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "LogEntry",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#GetLogEntry"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||GetReqID",
+          "kind": "func",
+          "name": "GetReqID",
+          "sig": "func GetReqID(ctx context.Context) string",
+          "doc": "GetReqID returns a request ID from the given context if one is present.\nReturns the empty string if a request ID cannot be found.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#GetReqID"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||HeaderRoute",
+          "kind": "type",
+          "name": "HeaderRoute",
+          "sig": "type HeaderRoute struct {\n\tMiddleware\tfunc(next http.Handler) http.Handler\n\tMatchOne\tPattern\n\tMatchAny\t[]Pattern\n}",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRoute"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||HeaderRouter",
+          "kind": "type",
+          "name": "HeaderRouter",
+          "sig": "type HeaderRouter map[string][]HeaderRoute",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#HeaderRouter"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Heartbeat",
+          "kind": "func",
+          "name": "Heartbeat",
+          "sig": "func Heartbeat(endpoint string) func(http.Handler) http.Handler",
+          "doc": "Heartbeat endpoint middleware useful to setting up a path like\n`/ping` that load balancers or uptime testing external services\ncan make a request before hitting any routes. It's also convenient\nto place this above ACL middlewares as well.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Heartbeat"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||IsTTY",
+          "kind": "var",
+          "name": "IsTTY",
+          "sig": "var IsTTY bool",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#IsTTY"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||LogEntry",
+          "kind": "type",
+          "name": "LogEntry",
+          "sig": "type LogEntry interface {\n\tWrite(status, bytes int, header http.Header, elapsed time.Duration, extra any)\n\tPanic(v any, stack []byte)\n}",
+          "doc": "LogEntry records the final log when a request completes.\nSee defaultLogEntry for an example implementation.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#LogEntry"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||LogEntryCtxKey",
+          "kind": "var",
+          "name": "LogEntryCtxKey",
+          "sig": "var LogEntryCtxKey = \u0026contextKey{\"LogEntry\"}",
+          "doc": "LogEntryCtxKey is the context.Context key to store the request log entry.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#LogEntryCtxKey"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||LogFormatter",
+          "kind": "type",
+          "name": "LogFormatter",
+          "sig": "type LogFormatter interface {\n\tNewLogEntry(r *http.Request) LogEntry\n}",
+          "doc": "LogFormatter initiates the beginning of a new LogEntry per request.\nSee DefaultLogFormatter for an example implementation.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#LogFormatter"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Logger",
+          "kind": "func",
+          "name": "Logger",
+          "sig": "func Logger(next http.Handler) http.Handler",
+          "doc": "Logger is a middleware that logs the start and end of each request, along\nwith some useful data about what was requested, what the response status was,\nand how long it took to return. When standard output is a TTY, Logger will\nprint in color, otherwise it will print in black and white. Logger prints a\nrequest ID if one is provided.\n\nAlternatively, look at https://github.com/goware/httplog for a more in-depth\nhttp logger with structured logging support.\n\nIMPORTANT NOTE: Logger should go before any other middleware that may change\nthe response, such as middleware.Recoverer. Example:\n\n\tr := chi.NewRouter()\n\tr.Use(middleware.Logger)        // \u003c--\u003c\u003c Logger should come before Recoverer\n\tr.Use(middleware.Recoverer)\n\tr.Get(\"/\", handler)",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Logger"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||LoggerInterface",
+          "kind": "type",
+          "name": "LoggerInterface",
+          "sig": "type LoggerInterface interface {\n\tPrint(v ...any)\n}",
+          "doc": "LoggerInterface accepts printing to stdlib logger or compatible logger.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#LoggerInterface"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Maybe",
+          "kind": "func",
+          "name": "Maybe",
+          "sig": "func Maybe(mw func(http.Handler) http.Handler, maybeFn func(r *http.Request) bool) func(http.Handler) http.Handler",
+          "doc": "Maybe middleware will allow you to change the flow of the middleware stack execution depending on return\nvalue of maybeFn(request). This is useful for example if you'd like to skip a middleware handler if\na request does not satisfy the maybeFn logic.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Maybe"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||New",
+          "kind": "func",
+          "name": "New",
+          "sig": "func New(h http.Handler) func(next http.Handler) http.Handler",
+          "doc": "New will create a new middleware handler from a http.Handler.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#New"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||NewCompressor",
+          "kind": "func",
+          "name": "NewCompressor",
+          "sig": "func NewCompressor(level int, types ...string) *Compressor",
+          "doc": "NewCompressor creates a new Compressor that will handle encoding responses.\n\nThe level should be one of the ones defined in the flate package.\nThe types are the content types that are allowed to be compressed.\n\nCatch-all wildcards (\"*/*\", \"/*\") are rejected: compressing every response\nwastes CPU on already-compressed types like zip, jpeg or png. Pass explicit\ntypes instead, e.g. \"text/html\" or \"application/*\".",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "Compressor",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#NewCompressor"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||NewPattern",
+          "kind": "func",
+          "name": "NewPattern",
+          "sig": "func NewPattern(value string) Pattern",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "Pattern",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#NewPattern"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||NewWrapResponseWriter",
+          "kind": "func",
+          "name": "NewWrapResponseWriter",
+          "sig": "func NewWrapResponseWriter(w http.ResponseWriter, protoMajor int) WrapResponseWriter",
+          "doc": "NewWrapResponseWriter wraps an http.ResponseWriter, returning a proxy that allows you to\nhook into various parts of the response process.",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "WrapResponseWriter",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#NewWrapResponseWriter"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||NextRequestID",
+          "kind": "func",
+          "name": "NextRequestID",
+          "sig": "func NextRequestID() uint64",
+          "doc": "NextRequestID generates the next request ID in the sequence.",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "uint64",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#NextRequestID"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||NoCache",
+          "kind": "func",
+          "name": "NoCache",
+          "sig": "func NoCache(h http.Handler) http.Handler",
+          "doc": "NoCache is a simple piece of middleware that sets a number of HTTP headers to prevent\na router (or subrouter) from being cached by an upstream proxy and/or client.\n\nAs per http://wiki.nginx.org/HttpProxyModule - NoCache sets:\n\n\tExpires: Thu, 01 Jan 1970 00:00:00 UTC\n\tCache-Control: no-cache, private, max-age=0\n\tX-Accel-Expires: 0\n\tPragma: no-cache (for HTTP/1.0 proxies/clients)",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#NoCache"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||PageRoute",
+          "kind": "func",
+          "name": "PageRoute",
+          "sig": "func PageRoute(path string, handler http.Handler) func(http.Handler) http.Handler",
+          "doc": "PageRoute is a simple middleware which allows you to route a static GET request\nat the middleware stack level.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#PageRoute"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||PathRewrite",
+          "kind": "func",
+          "name": "PathRewrite",
+          "sig": "func PathRewrite(old, new string) func(http.Handler) http.Handler",
+          "doc": "PathRewrite is a simple middleware which allows you to rewrite the request URL path.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#PathRewrite"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Pattern",
+          "kind": "type",
+          "name": "Pattern",
+          "sig": "type Pattern struct {\n\tprefix\t\tstring\n\tsuffix\t\tstring\n\twildcard\tbool\n}",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Pattern"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||PrintPrettyStack",
+          "kind": "func",
+          "name": "PrintPrettyStack",
+          "sig": "func PrintPrettyStack(rvr any)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#PrintPrettyStack"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Profiler",
+          "kind": "func",
+          "name": "Profiler",
+          "sig": "func Profiler() http.Handler",
+          "doc": "Profiler is a convenient subrouter used for mounting net/http/pprof. ie.\n\n\tfunc MyService() http.Handler {\n\t\tr := chi.NewRouter()\n\t\t// ..middlewares\n\t\tr.Mount(\"/debug\", middleware.Profiler())\n\t\t// ..routes\n\t\treturn r\n\t}",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Profiler"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||RealIP",
+          "kind": "func",
+          "name": "RealIP",
+          "sig": "func RealIP(h http.Handler) http.Handler",
+          "doc": "RealIP is a middleware that sets a http.Request's RemoteAddr to the results\nof parsing either the True-Client-IP, X-Real-IP or the X-Forwarded-For headers\n(in that order).\n\nDeprecated: RealIP is vulnerable to IP spoofing — it mutates r.RemoteAddr\nto the leftmost X-Forwarded-For value, or to True-Client-IP / X-Real-IP\nwhether or not your infrastructure actually sets them. See\nGHSA-3fxj-6jh8-hvhx, GHSA-rjr7-jggh-pgcp, GHSA-9g5q-2w5x-hmxf.\n\nUse [ClientIPFromHeader], [ClientIPFromXFF], [ClientIPFromXFFTrustedProxies]\nor [ClientIPFromRemoteAddr] and read the IP with [GetClientIP] instead.\nThese never mutate r.RemoteAddr.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#RealIP"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Recoverer",
+          "kind": "func",
+          "name": "Recoverer",
+          "sig": "func Recoverer(next http.Handler) http.Handler",
+          "doc": "Recoverer is a middleware that recovers from panics, logs the panic (and a\nbacktrace), and returns a HTTP 500 (Internal Server Error) status if\npossible. Recoverer prints a request ID if one is provided.\n\nAlternatively, look at https://github.com/go-chi/httplog middleware pkgs.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Recoverer"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||RedirectSlashes",
+          "kind": "func",
+          "name": "RedirectSlashes",
+          "sig": "func RedirectSlashes(next http.Handler) http.Handler",
+          "doc": "RedirectSlashes is a middleware that will match request paths with a trailing\nslash and redirect to the same path, less the trailing slash.\n\nNOTE: RedirectSlashes middleware is *incompatible* with http.FileServer,\nsee https://github.com/go-chi/chi/issues/343",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#RedirectSlashes"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||RequestID",
+          "kind": "func",
+          "name": "RequestID",
+          "sig": "func RequestID(next http.Handler) http.Handler",
+          "doc": "RequestID is a middleware that injects a request ID into the context of each\nrequest. A request ID is a string of the form \"host.example.com/random-0001\",\nwhere \"random\" is a base62 random string that uniquely identifies this go\nprocess, and where the last number is an atomically incremented request\ncounter.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#RequestID"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||RequestIDHeader",
+          "kind": "var",
+          "name": "RequestIDHeader",
+          "sig": "var RequestIDHeader = \"X-Request-Id\"",
+          "doc": "RequestIDHeader is the name of the HTTP Header which contains the request id.\nExported so that it can be changed by developers",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#RequestIDHeader"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||RequestIDKey",
+          "kind": "const",
+          "name": "RequestIDKey",
+          "sig": "const RequestIDKey ctxKeyRequestID = 0",
+          "doc": "RequestIDKey is the key that holds the unique request ID in a request context.",
+          "var_type": {
+            "pkg": "github.com/go-chi/chi/v5/middleware",
+            "name": "ctxKeyRequestID",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#RequestIDKey"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||RequestLogger",
+          "kind": "func",
+          "name": "RequestLogger",
+          "sig": "func RequestLogger(f LogFormatter) func(next http.Handler) http.Handler",
+          "doc": "RequestLogger returns a logger handler using a custom LogFormatter.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#RequestLogger"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||RequestSize",
+          "kind": "func",
+          "name": "RequestSize",
+          "sig": "func RequestSize(bytes int64) func(http.Handler) http.Handler",
+          "doc": "RequestSize is a middleware that will limit request sizes to a specified\nnumber of bytes. It uses MaxBytesReader to do so.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#RequestSize"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||RouteHeaders",
+          "kind": "func",
+          "name": "RouteHeaders",
+          "sig": "func RouteHeaders() HeaderRouter",
+          "doc": "RouteHeaders is a neat little header-based router that allows you to direct\nthe flow of a request through a middleware stack based on a request header.\n\nFor example, lets say you'd like to setup multiple routers depending on the\nrequest Host header, you could then do something as so:\n\n\tr := chi.NewRouter()\n\trSubdomain := chi.NewRouter()\n\tr.Use(middleware.RouteHeaders().\n\t\tRoute(\"Host\", \"example.com\", middleware.New(r)).\n\t\tRoute(\"Host\", \"*.example.com\", middleware.New(rSubdomain)).\n\t\tHandler)\n\tr.Get(\"/\", h)\n\trSubdomain.Get(\"/\", h2)\n\nAnother example, imagine you want to setup multiple CORS handlers, where for\nyour origin servers you allow authorized requests, but for third-party public\nrequests, authorization is disabled.\n\n\tr := chi.NewRouter()\n\tr.Use(middleware.RouteHeaders().\n\t\tRoute(\"Origin\", \"https://app.skyweaver.net\", cors.Handler(cors.Options{\n\t\t\tAllowedOrigins:   []string{\"https://api.skyweaver.net\"},\n\t\t\tAllowedMethods:   []string{\"GET\", \"POST\", \"PUT\", \"DELETE\", \"OPTIONS\"},\n\t\t\tAllowedHeaders:   []string{\"Accept\", \"Authorization\", \"Content-Type\"},\n\t\t\tAllowCredentials: true, // \u003c----------\u003c\u003c\u003c allow credentials\n\t\t})).\n\t\tRoute(\"Origin\", \"*\", cors.Handler(cors.Options{\n\t\t\tAllowedOrigins:   []string{\"*\"},\n\t\t\tAllowedMethods:   []string{\"GET\", \"POST\", \"PUT\", \"DELETE\", \"OPTIONS\"},\n\t\t\tAllowedHeaders:   []string{\"Accept\", \"Content-Type\"},\n\t\t\tAllowCredentials: false, // \u003c----------\u003c\u003c\u003c do not allow credentials\n\t\t})).\n\t\tHandler)",
+          "results": [
+            {
+              "pkg": "github.com/go-chi/chi/v5/middleware",
+              "name": "HeaderRouter",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#RouteHeaders"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||SetHeader",
+          "kind": "func",
+          "name": "SetHeader",
+          "sig": "func SetHeader(key, value string) func(http.Handler) http.Handler",
+          "doc": "SetHeader is a convenience handler to set a response header key/value",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#SetHeader"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||StripPrefix",
+          "kind": "func",
+          "name": "StripPrefix",
+          "sig": "func StripPrefix(prefix string) func(http.Handler) http.Handler",
+          "doc": "StripPrefix is a middleware that will strip the provided prefix from the\nrequest path before handing the request over to the next handler.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#StripPrefix"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||StripSlashes",
+          "kind": "func",
+          "name": "StripSlashes",
+          "sig": "func StripSlashes(next http.Handler) http.Handler",
+          "doc": "StripSlashes is a middleware that will match request paths with a trailing\nslash, strip it from the path and continue routing through the mux, if a route\nmatches, then it will serve the handler.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#StripSlashes"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Sunset",
+          "kind": "func",
+          "name": "Sunset",
+          "sig": "func Sunset(sunsetAt time.Time, links ...string) func(http.Handler) http.Handler",
+          "doc": "Sunset announces when a route will stop working, per RFC 8594.\nhttps://www.rfc-editor.org/rfc/rfc8594.html\n\nUse it once you know the removal date, and keep [Deprecation] on the same\nroute. Sunset alone is valid, but clients get no \"stop using this\" signal.\nMiddleware order doesn't matter.\n\nsunsetAt is usually a future date, and should not be before the deprecation date.\nAfter it, remove the route or return 410 Gone.\nIt panics if sunsetAt is the zero time, which is usually an unset value.\nPass a real date, or skip the middleware when no date is set.\n\nEach link is added as-is as a Link header, so it must be a full RFC 8288\nvalue, e.g. `\u003chttps://example.com/migrate\u003e; rel=\"sunset\"`.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Sunset"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||SupressNotFound",
+          "kind": "func",
+          "name": "SupressNotFound",
+          "sig": "func SupressNotFound(router *chi.Mux) func(next http.Handler) http.Handler",
+          "doc": "SupressNotFound will quickly respond with a 404 if the route is not found\nand will not continue to the next middleware handler.\n\nThis is handy to put at the top of your middleware stack to avoid unnecessary\nprocessing of requests that are not going to match any routes anyway. For\nexample its super annoying to see a bunch of 404's in your logs from bots.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#SupressNotFound"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Throttle",
+          "kind": "func",
+          "name": "Throttle",
+          "sig": "func Throttle(limit int) func(http.Handler) http.Handler",
+          "doc": "Throttle is a middleware that limits number of currently processed requests\nat a time across all users. Note: Throttle is not a rate-limiter per user,\ninstead it just puts a ceiling on the number of current in-flight requests\nbeing processed from the point from where the Throttle middleware is mounted.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Throttle"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||ThrottleBacklog",
+          "kind": "func",
+          "name": "ThrottleBacklog",
+          "sig": "func ThrottleBacklog(limit, backlogLimit int, backlogTimeout time.Duration) func(http.Handler) http.Handler",
+          "doc": "ThrottleBacklog is a middleware that limits number of currently processed\nrequests at a time and provides a backlog for holding a finite number of\npending requests.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ThrottleBacklog"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||ThrottleOpts",
+          "kind": "type",
+          "name": "ThrottleOpts",
+          "sig": "type ThrottleOpts struct {\n\t// RetryAfterFn, if set, enables the Retry-After header on rejected requests.\n\t// The result is rounded up to whole seconds and clamped at 0, because the\n\t// header carries a non-negative integer (RFC 9110 section 10.2.3).\n\tRetryAfterFn\tfunc(ctxDone bool) time.Duration\n\tLimit\t\tint\n\tBacklogLimit\tint\n\tBacklogTimeout\ttime.Duration\n\tStatusCode\tint\n}",
+          "doc": "ThrottleOpts represents a set of throttling options.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ThrottleOpts"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||ThrottleWithOpts",
+          "kind": "func",
+          "name": "ThrottleWithOpts",
+          "sig": "func ThrottleWithOpts(opts ThrottleOpts) func(http.Handler) http.Handler",
+          "doc": "ThrottleWithOpts is a middleware that limits number of currently processed requests using passed ThrottleOpts.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#ThrottleWithOpts"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||Timeout",
+          "kind": "func",
+          "name": "Timeout",
+          "sig": "func Timeout(timeout time.Duration) func(next http.Handler) http.Handler",
+          "doc": "Timeout is a middleware that cancels ctx after a given timeout and return\na 504 Gateway Timeout error to the client.\n\nIt's required that you select the ctx.Done() channel to check for the signal\nif the context has reached its deadline and return, otherwise the timeout\nsignal will be just ignored.\n\nie. a route/handler may look like:\n\n\tr.Get(\"/long\", func(w http.ResponseWriter, r *http.Request) {\n\t\tctx := r.Context()\n\t\tprocessTime := time.Duration(rand.Intn(4)+1) * time.Second\n\n\t\tselect {\n\t\tcase \u003c-ctx.Done():\n\t\t\treturn\n\n\t\tcase \u003c-time.After(processTime):\n\t\t\t// The above channel simulates some hard work.\n\t\t}\n\n\t\tw.Write([]byte(\"done\"))\n\t})",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#Timeout"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||URLFormat",
+          "kind": "func",
+          "name": "URLFormat",
+          "sig": "func URLFormat(next http.Handler) http.Handler",
+          "doc": "URLFormat is a middleware that parses the url extension from a request path and stores it\non the context as a string under the key `middleware.URLFormatCtxKey`. The middleware will\ntrim the suffix from the routing path and continue routing.\n\nRouters should not include a url parameter for the suffix when using this middleware.\n\nSample usage for url paths `/articles/1`, `/articles/1.json` and `/articles/1.xml`:\n\n\tfunc routes() http.Handler {\n\t\tr := chi.NewRouter()\n\t\tr.Use(middleware.URLFormat)\n\n\t\tr.Get(\"/articles/{id}\", ListArticles)\n\n\t\treturn r\n\t}\n\n\tfunc ListArticles(w http.ResponseWriter, r *http.Request) {\n\t\turlFormat, _ := r.Context().Value(middleware.URLFormatCtxKey).(string)\n\n\t\tswitch urlFormat {\n\t\tcase \"json\":\n\t\t\trender.JSON(w, r, articles)\n\t\tcase \"xml:\"\n\t\t\trender.XML(w, r, articles)\n\t\tdefault:\n\t\t\trender.JSON(w, r, articles)\n\t\t}\n\t}",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Handler",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#URLFormat"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||URLFormatCtxKey",
+          "kind": "var",
+          "name": "URLFormatCtxKey",
+          "sig": "var URLFormatCtxKey = \u0026contextKey{\"URLFormat\"}",
+          "doc": "URLFormatCtxKey is the context.Context key to store the URL format data\nfor a request.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#URLFormatCtxKey"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||WithLogEntry",
+          "kind": "func",
+          "name": "WithLogEntry",
+          "sig": "func WithLogEntry(r *http.Request, entry LogEntry) *http.Request",
+          "doc": "WithLogEntry sets the in-context LogEntry for a request.",
+          "results": [
+            {
+              "pkg": "net/http",
+              "name": "Request",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#WithLogEntry"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||WithValue",
+          "kind": "func",
+          "name": "WithValue",
+          "sig": "func WithValue(key, val any) func(next http.Handler) http.Handler",
+          "doc": "WithValue is a middleware that sets a given key/value in a context chain.",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#WithValue"
+        },
+        {
+          "key": "github.com/go-chi/chi/v5/middleware||WrapResponseWriter",
+          "kind": "type",
+          "name": "WrapResponseWriter",
+          "sig": "type WrapResponseWriter interface {\n\thttp.ResponseWriter\n\t// Status returns the HTTP status of the request, or 0 if one has not\n\t// yet been sent.\n\tStatus() int\n\t// BytesWritten returns the total number of bytes sent to the client.\n\tBytesWritten() int\n\t// Tee causes the response body to be written to the given io.Writer in\n\t// addition to proxying the writes through. Only one io.Writer can be\n\t// tee'd to at once: setting a second one will overwrite the first.\n\t// Writes will be sent to the proxy before being written to this\n\t// io.Writer. It is illegal for the tee'd writer to be modified\n\t// concurrently with writes.\n\tTee(io.Writer)\n\t// Unwrap returns the original proxied target.\n\tUnwrap() http.ResponseWriter\n\t// Discard causes all writes to the original ResponseWriter be discarded,\n\t// instead writing only to the tee'd writer if it's set.\n\t// Flush calls also do not reach the original ResponseWriter.\n\t// The caller is responsible for calling WriteHeader and Write on the\n\t// original ResponseWriter once the processing is done.\n\tDiscard()\n}",
+          "doc": "WrapResponseWriter is a proxy around an http.ResponseWriter that allows you to hook\ninto various parts of the response process.",
+          "url": "https://pkg.go.dev/github.com/go-chi/chi/v5/middleware#WrapResponseWriter"
+        }
+      ]
+    }
+  ]
+}

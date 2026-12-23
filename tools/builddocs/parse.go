@@ -57,6 +57,7 @@ type Entry struct {
 	VarType   *TypeRef
 	Container Container
 	Embedded  bool
+	License   string
 }
 
 var builtinAllow = map[string]bool{

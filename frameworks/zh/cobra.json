@@ -1,0 +1,3530 @@
+{
+  "module": "github.com/spf13/cobra",
+  "version": "v1.10.2",
+  "license": "Apache-2.0",
+  "source": "https://github.com/spf13/cobra",
+  "packages": [
+    {
+      "pkg": "github.com/spf13/cobra",
+      "name": "cobra",
+      "package_doc": "包 cobra 是一个指挥官，提供简单的接口来创建强大的现代 CLI 接口。\n除了提供接口之外，Cobra 还同时提供一个控制器来组织你的应用代码。",
+      "entries": [
+        {
+          "key": "github.com/spf13/cobra|Command|AddCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "AddCommand",
+          "sig": "func (*Command) AddCommand(cmds ...*Command)",
+          "doc": "AddCommand 向此父命令添加一个或多个命令。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.AddCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|AddGroup",
+          "kind": "method",
+          "recv": "Command",
+          "name": "AddGroup",
+          "sig": "func (*Command) AddGroup(groups ...*Group)",
+          "doc": "AddGroup 向此父命令添加一个或多个命令分组。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.AddGroup"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Aliases",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Aliases",
+          "sig": "Aliases []string",
+          "doc": "Aliases 是一个别名数组，可用于替代 Use 中的第一个单词。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Aliases"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|AllChildCommandsHaveGroup",
+          "kind": "method",
+          "recv": "Command",
+          "name": "AllChildCommandsHaveGroup",
+          "sig": "func (*Command) AllChildCommandsHaveGroup() bool",
+          "doc": "AllChildCommandsHaveGroup 返回是否所有子命令都已分配到某个分组中",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.AllChildCommandsHaveGroup"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Annotations",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Annotations",
+          "sig": "Annotations map[string]string",
+          "doc": "Annotations 是键/值对，应用可用它们来标识或\n分组命令，或设置特殊选项。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "map",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Annotations"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ArgAliases",
+          "kind": "field",
+          "recv": "Command",
+          "name": "ArgAliases",
+          "sig": "ArgAliases []string",
+          "doc": "ArgAliases 是 ValidArgs 的别名列表。\n这些别名不会在 shell 补全中提示给用户，\n但如果手动输入则会被接受。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ArgAliases"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Args",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Args",
+          "sig": "Args PositionalArgs",
+          "doc": "预期的参数",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "PositionalArgs",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Args"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ArgsLenAtDash",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ArgsLenAtDash",
+          "sig": "func (*Command) ArgsLenAtDash() int",
+          "doc": "ArgsLenAtDash 将返回在参数解析过程中找到 -- 时\nc.Flags().Args 的长度。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ArgsLenAtDash"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|BashCompletionFunction",
+          "kind": "field",
+          "recv": "Command",
+          "name": "BashCompletionFunction",
+          "sig": "BashCompletionFunction string",
+          "doc": "BashCompletionFunction 是旧版 bash 自动补全生成器使用的自定义 bash 函数。\n为了便于移植到其他 shell，建议改用 ValidArgsFunction",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.BashCompletionFunction"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|CalledAs",
+          "kind": "method",
+          "recv": "Command",
+          "name": "CalledAs",
+          "sig": "func (*Command) CalledAs() string",
+          "doc": "CalledAs 返回用于调用\n此命令的命令名称或别名，如果该命令尚未被调用则返回空字符串。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.CalledAs"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|CommandPath",
+          "kind": "method",
+          "recv": "Command",
+          "name": "CommandPath",
+          "sig": "func (*Command) CommandPath() string",
+          "doc": "CommandPath 返回此命令的完整路径。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.CommandPath"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|CommandPathPadding",
+          "kind": "method",
+          "recv": "Command",
+          "name": "CommandPathPadding",
+          "sig": "func (*Command) CommandPathPadding() int",
+          "doc": "CommandPathPadding 返回命令路径的填充。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.CommandPathPadding"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Commands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Commands",
+          "sig": "func (*Command) Commands() []*Command",
+          "doc": "Commands 返回排序后的子命令切片。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Commands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|CompletionOptions",
+          "kind": "field",
+          "recv": "Command",
+          "name": "CompletionOptions",
+          "sig": "CompletionOptions CompletionOptions",
+          "doc": "CompletionOptions 是一组用于控制 shell 补全处理的选项",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "CompletionOptions",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.CompletionOptions"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ContainsGroup",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ContainsGroup",
+          "sig": "func (*Command) ContainsGroup(groupID string) bool",
+          "doc": "ContainsGroup 返回命令分组列表中是否存在 groupID。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ContainsGroup"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Context",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Context",
+          "sig": "func (*Command) Context() context.Context",
+          "doc": "Context 返回底层的命令上下文。如果命令是通过 ExecuteContext 执行的，\n或者上下文是通过 SetContext 设置的，则会返回之前设置的上下文。\n否则返回 nil。\n\n注意，调用 Execute 和 ExecuteC 会将命令的 nil 上下文替换为\ncontext.Background，因此在这两个函数之一被调用后，\nContext 将返回一个后台上下文。",
+          "results": [
+            {
+              "pkg": "context",
+              "name": "Context",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Context"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DebugFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "DebugFlags",
+          "sig": "func (*Command) DebugFlags()",
+          "doc": "DebugFlags 用于确定哪些标志已被分配给哪些命令\n以及哪些是持久化的。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DebugFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Deprecated",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Deprecated",
+          "sig": "Deprecated string",
+          "doc": "Deprecated 定义此命令是否已弃用，以及在使用时应打印此字符串。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Deprecated"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisableAutoGenTag",
+          "kind": "field",
+          "recv": "Command",
+          "name": "DisableAutoGenTag",
+          "sig": "DisableAutoGenTag bool",
+          "doc": "DisableAutoGenTag 定义在为该命令生成文档时是否打印 gen 标签（\"Auto generated by spf13/cobra...\"）。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisableAutoGenTag"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisableFlagParsing",
+          "kind": "field",
+          "recv": "Command",
+          "name": "DisableFlagParsing",
+          "sig": "DisableFlagParsing bool",
+          "doc": "DisableFlagParsing 禁用标志解析。\n如果为 true，所有标志都将作为参数传递给命令。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisableFlagParsing"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisableFlagsInUseLine",
+          "kind": "field",
+          "recv": "Command",
+          "name": "DisableFlagsInUseLine",
+          "sig": "DisableFlagsInUseLine bool",
+          "doc": "DisableFlagsInUseLine 在打印帮助或生成文档时，\n禁用向命令的用法行添加 [flags]",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisableFlagsInUseLine"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisableSuggestions",
+          "kind": "field",
+          "recv": "Command",
+          "name": "DisableSuggestions",
+          "sig": "DisableSuggestions bool",
+          "doc": "DisableSuggestions 禁用与 'unknown command' 消息一起出现的\n基于 Levenshtein 距离的建议。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisableSuggestions"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|DisplayName",
+          "kind": "method",
+          "recv": "Command",
+          "name": "DisplayName",
+          "sig": "func (*Command) DisplayName() string",
+          "doc": "DisplayName 返回在帮助文本中显示的名称。\n如果未设置 CommandDisplayNameAnnoation，则返回命令的 Name()",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.DisplayName"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ErrOrStderr",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ErrOrStderr",
+          "sig": "func (*Command) ErrOrStderr() io.Writer",
+          "doc": "ErrOrStderr 返回用于 stderr 的输出",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "Writer",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ErrOrStderr"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ErrPrefix",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ErrPrefix",
+          "sig": "func (*Command) ErrPrefix() string",
+          "doc": "ErrPrefix 返回命令的错误消息前缀",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ErrPrefix"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Example",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Example",
+          "sig": "Example string",
+          "doc": "Example 是命令的使用示例。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Example"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Execute",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Execute",
+          "sig": "func (*Command) Execute() error",
+          "doc": "Execute 使用 args（默认为 os.Args[1:]），\n遍历命令树，为命令找到适当的匹配，\n然后匹配对应的标志。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Execute"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ExecuteC",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ExecuteC",
+          "sig": "func (*Command) ExecuteC() (cmd *Command, err error)",
+          "doc": "ExecuteC 执行命令。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ExecuteC"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ExecuteContext",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ExecuteContext",
+          "sig": "func (*Command) ExecuteContext(ctx context.Context) error",
+          "doc": "ExecuteContext 与 Execute() 相同，但会在命令上设置 ctx。\n可在你的 *Run 生命周期或 ValidArgs 函数中调用 cmd.Context() 获取 ctx。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ExecuteContext"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ExecuteContextC",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ExecuteContextC",
+          "sig": "func (*Command) ExecuteContextC(ctx context.Context) (*Command, error)",
+          "doc": "ExecuteContextC 与 ExecuteC() 相同，但会在命令上设置 ctx。\n可在你的 *Run 生命周期或 ValidArgs 函数中调用 cmd.Context() 获取 ctx。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ExecuteContextC"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|FParseErrWhitelist",
+          "kind": "field",
+          "recv": "Command",
+          "name": "FParseErrWhitelist",
+          "sig": "FParseErrWhitelist FParseErrWhitelist",
+          "doc": "FParseErrWhitelist 要忽略的标志解析错误",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "FParseErrWhitelist",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.FParseErrWhitelist"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Find",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Find",
+          "sig": "func (*Command) Find(args []string) (*Command, []string, error)",
+          "doc": "根据 args 和命令树查找目标命令\n应在最高节点上运行。仅向下搜索。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Find"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Flag",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Flag",
+          "sig": "func (*Command) Flag(name string) (flag *flag.Flag)",
+          "doc": "Flag 向上遍历命令树，查找匹配的标志。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "Flag",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Flag"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|FlagErrorFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "FlagErrorFunc",
+          "sig": "func (*Command) FlagErrorFunc() (f func(*Command, error) error)",
+          "doc": "FlagErrorFunc 返回由此命令或其父命令通过 SetFlagErrorFunc 设置的函数，\n或者返回一个返回原始错误的函数。",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.FlagErrorFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Flags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Flags",
+          "sig": "func (*Command) Flags() *flag.FlagSet",
+          "doc": "Flags 返回应用于此命令的完整 FlagSet（此处及所有父命令声明的局部标志和持久标志）。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Flags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenBashCompletion",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenBashCompletion",
+          "sig": "func (*Command) GenBashCompletion(w io.Writer) error",
+          "doc": "GenBashCompletion 生成 bash 补全文件并写入传入的 writer。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenBashCompletion"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenBashCompletionFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenBashCompletionFile",
+          "sig": "func (*Command) GenBashCompletionFile(filename string) error",
+          "doc": "GenBashCompletionFile 生成 bash 补全文件。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenBashCompletionFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenBashCompletionFileV2",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenBashCompletionFileV2",
+          "sig": "func (*Command) GenBashCompletionFileV2(filename string, includeDesc bool) error",
+          "doc": "GenBashCompletionFileV2 生成 Bash 补全版本 2。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenBashCompletionFileV2"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenBashCompletionV2",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenBashCompletionV2",
+          "sig": "func (*Command) GenBashCompletionV2(w io.Writer, includeDesc bool) error",
+          "doc": "GenBashCompletionV2 生成 Bash 补全文件版本 2\n并将其写入传入的 writer。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenBashCompletionV2"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenFishCompletion",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenFishCompletion",
+          "sig": "func (*Command) GenFishCompletion(w io.Writer, includeDesc bool) error",
+          "doc": "GenFishCompletion 生成 fish 补全文件并写入传入的 writer。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenFishCompletion"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenFishCompletionFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenFishCompletionFile",
+          "sig": "func (*Command) GenFishCompletionFile(filename string, includeDesc bool) error",
+          "doc": "GenFishCompletionFile 生成 fish 补全文件。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenFishCompletionFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenPowerShellCompletion",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenPowerShellCompletion",
+          "sig": "func (*Command) GenPowerShellCompletion(w io.Writer) error",
+          "doc": "GenPowerShellCompletion 生成不带描述的 powershell 补全文件\n并将其写入传入的 writer。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenPowerShellCompletion"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenPowerShellCompletionFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenPowerShellCompletionFile",
+          "sig": "func (*Command) GenPowerShellCompletionFile(filename string) error",
+          "doc": "GenPowerShellCompletionFile 生成不带描述的 powershell 补全文件。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenPowerShellCompletionFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenPowerShellCompletionFileWithDesc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenPowerShellCompletionFileWithDesc",
+          "sig": "func (*Command) GenPowerShellCompletionFileWithDesc(filename string) error",
+          "doc": "GenPowerShellCompletionFileWithDesc 生成带描述的 powershell 补全文件。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenPowerShellCompletionFileWithDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenPowerShellCompletionWithDesc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenPowerShellCompletionWithDesc",
+          "sig": "func (*Command) GenPowerShellCompletionWithDesc(w io.Writer) error",
+          "doc": "GenPowerShellCompletionWithDesc 生成带描述的 powershell 补全文件\n并将其写入传入的 writer。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenPowerShellCompletionWithDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenZshCompletion",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenZshCompletion",
+          "sig": "func (*Command) GenZshCompletion(w io.Writer) error",
+          "doc": "GenZshCompletion 生成包含描述的 zsh 补全文件\n并将其写入传入的 writer。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenZshCompletion"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenZshCompletionFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenZshCompletionFile",
+          "sig": "func (*Command) GenZshCompletionFile(filename string) error",
+          "doc": "GenZshCompletionFile 生成包含描述的 zsh 补全文件。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenZshCompletionFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenZshCompletionFileNoDesc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenZshCompletionFileNoDesc",
+          "sig": "func (*Command) GenZshCompletionFileNoDesc(filename string) error",
+          "doc": "GenZshCompletionFileNoDesc 生成不带描述的 zsh 补全文件。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenZshCompletionFileNoDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GenZshCompletionNoDesc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GenZshCompletionNoDesc",
+          "sig": "func (*Command) GenZshCompletionNoDesc(w io.Writer) error",
+          "doc": "GenZshCompletionNoDesc 生成不带描述的 zsh 补全文件\n并将其写入传入的 writer。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GenZshCompletionNoDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GetFlagCompletionFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GetFlagCompletionFunc",
+          "sig": "func (*Command) GetFlagCompletionFunc(flagName string) (CompletionFunc, bool)",
+          "doc": "GetFlagCompletionFunc 返回命令给定标志的补全函数（如果可用）。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "CompletionFunc",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GetFlagCompletionFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GlobalNormalizationFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "GlobalNormalizationFunc",
+          "sig": "func (*Command) GlobalNormalizationFunc() func(f *flag.FlagSet, name string) flag.NormalizedName",
+          "doc": "GlobalNormalizationFunc 返回全局规范化函数，如果不存在则返回 nil。",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GlobalNormalizationFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|GroupID",
+          "kind": "field",
+          "recv": "Command",
+          "name": "GroupID",
+          "sig": "GroupID string",
+          "doc": "此子命令在其父命令的 'help' 输出中所归属的分组 id。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.GroupID"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Groups",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Groups",
+          "sig": "func (*Command) Groups() []*Group",
+          "doc": "Groups 返回子命令分组的切片。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Group",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Groups"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAlias",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAlias",
+          "sig": "func (*Command) HasAlias(s string) bool",
+          "doc": "HasAlias 判断给定字符串是否为该命令的别名。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAlias"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailableFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailableFlags",
+          "sig": "func (*Command) HasAvailableFlags() bool",
+          "doc": "HasAvailableFlags 检查命令是否包含任何未隐藏或未弃用的标志（局部标志加上整个结构中的持久标志）。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailableFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailableInheritedFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailableInheritedFlags",
+          "sig": "func (*Command) HasAvailableInheritedFlags() bool",
+          "doc": "HasAvailableInheritedFlags 检查命令是否有从其父命令继承而来的、未隐藏或未弃用的标志。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailableInheritedFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailableLocalFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailableLocalFlags",
+          "sig": "func (*Command) HasAvailableLocalFlags() bool",
+          "doc": "HasAvailableLocalFlags 检查命令是否有在本地专门声明的、未隐藏或未弃用的标志。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailableLocalFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailablePersistentFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailablePersistentFlags",
+          "sig": "func (*Command) HasAvailablePersistentFlags() bool",
+          "doc": "HasAvailablePersistentFlags 检查命令是否包含未隐藏或未弃用的持久标志。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailablePersistentFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasAvailableSubCommands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasAvailableSubCommands",
+          "sig": "func (*Command) HasAvailableSubCommands() bool",
+          "doc": "HasAvailableSubCommands 判断命令是否有需要在用法/帮助默认模板的 'available commands' 下显示的可用子命令。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasAvailableSubCommands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasExample",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasExample",
+          "sig": "func (*Command) HasExample() bool",
+          "doc": "HasExample 判断命令是否有示例。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasExample"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasFlags",
+          "sig": "func (*Command) HasFlags() bool",
+          "doc": "HasFlags 检查命令是否包含任何标志（局部标志加上整个结构中的持久标志）。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasHelpSubCommands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasHelpSubCommands",
+          "sig": "func (*Command) HasHelpSubCommands() bool",
+          "doc": "HasHelpSubCommands 判断命令是否有需要在用法/帮助默认模板的 'additional help\ntopics' 下显示的可用 'help' 子命令。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasHelpSubCommands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasInheritedFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasInheritedFlags",
+          "sig": "func (*Command) HasInheritedFlags() bool",
+          "doc": "HasInheritedFlags 检查命令是否有从其父命令继承的标志。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasInheritedFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasLocalFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasLocalFlags",
+          "sig": "func (*Command) HasLocalFlags() bool",
+          "doc": "HasLocalFlags 检查命令是否有在本地专门声明的标志。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasLocalFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasParent",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasParent",
+          "sig": "func (*Command) HasParent() bool",
+          "doc": "HasParent 判断命令是否为子命令。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasParent"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasPersistentFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasPersistentFlags",
+          "sig": "func (*Command) HasPersistentFlags() bool",
+          "doc": "HasPersistentFlags 检查命令是否包含持久标志。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasPersistentFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HasSubCommands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HasSubCommands",
+          "sig": "func (*Command) HasSubCommands() bool",
+          "doc": "HasSubCommands 判断命令是否有子命令。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HasSubCommands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Help",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Help",
+          "sig": "func (*Command) Help() error",
+          "doc": "Help 输出命令的帮助。\n在用户调用 help [command] 时使用。\n用户可以通过覆盖 HelpFunc 来自定义。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Help"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HelpFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HelpFunc",
+          "sig": "func (*Command) HelpFunc() func(*Command, []string)",
+          "doc": "HelpFunc 返回由此命令或其父命令通过 SetHelpFunc 设置的函数，\n或者返回具有默认帮助行为的函数。",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HelpFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|HelpTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "HelpTemplate",
+          "sig": "func (*Command) HelpTemplate() string",
+          "doc": "HelpTemplate 返回命令的帮助模板。\n保留此函数是为了向后兼容。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.HelpTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Hidden",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Hidden",
+          "sig": "Hidden bool",
+          "doc": "Hidden 定义此命令是否隐藏、是否不应出现在可用命令列表中。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Hidden"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InOrStdin",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InOrStdin",
+          "sig": "func (*Command) InOrStdin() io.Reader",
+          "doc": "InOrStdin 返回用于 stdin 的输入",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "Reader",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InOrStdin"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InheritedFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InheritedFlags",
+          "sig": "func (*Command) InheritedFlags() *flag.FlagSet",
+          "doc": "InheritedFlags 返回从父命令继承的所有标志。\n此函数不会修改当前命令的标志，其目的是返回当前状态。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InheritedFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InitDefaultCompletionCmd",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InitDefaultCompletionCmd",
+          "sig": "func (*Command) InitDefaultCompletionCmd(args ...string)",
+          "doc": "InitDefaultCompletionCmd 向 c 添加默认的 'completion' 命令。\n如果以下任一条件为真，此函数不做任何操作：\n1- 该功能已被程序显式禁用，\n2- c 没有子命令（以避免创建一个），\n3- c 已有程序提供的 'completion' 命令。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InitDefaultCompletionCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InitDefaultHelpCmd",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InitDefaultHelpCmd",
+          "sig": "func (*Command) InitDefaultHelpCmd()",
+          "doc": "InitDefaultHelpCmd 向 c 添加默认 help 命令。\n它会在执行 c 或调用 help 和 usage 时自动调用。\n如果 c 已有 help 命令或 c 没有子命令，则不做任何操作。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InitDefaultHelpCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InitDefaultHelpFlag",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InitDefaultHelpFlag",
+          "sig": "func (*Command) InitDefaultHelpFlag()",
+          "doc": "InitDefaultHelpFlag 向 c 添加默认 help 标志。\n它会在执行 c 或调用 help 和 usage 时自动调用。\n如果 c 已有 help 标志，则不做任何操作。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InitDefaultHelpFlag"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|InitDefaultVersionFlag",
+          "kind": "method",
+          "recv": "Command",
+          "name": "InitDefaultVersionFlag",
+          "sig": "func (*Command) InitDefaultVersionFlag()",
+          "doc": "InitDefaultVersionFlag 向 c 添加默认 version 标志。\n它会在执行 c 时自动调用。\n如果 c 已有 version 标志，则不做任何操作。\n如果 c.Version 为空，则不做任何操作。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.InitDefaultVersionFlag"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|IsAdditionalHelpTopicCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "IsAdditionalHelpTopicCommand",
+          "sig": "func (*Command) IsAdditionalHelpTopicCommand() bool",
+          "doc": "IsAdditionalHelpTopicCommand 判断命令是否为附加帮助主题命令；\n附加帮助主题命令的判定依据是：它不可运行、未隐藏、未弃用，\n且没有可运行、未隐藏、未弃用的子命令。\n具体示例：https://github.com/spf13/cobra/issues/393#issuecomment-282741924。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.IsAdditionalHelpTopicCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|IsAvailableCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "IsAvailableCommand",
+          "sig": "func (*Command) IsAvailableCommand() bool",
+          "doc": "IsAvailableCommand 判断命令是否可作为非 help 命令使用\n（包括所有未弃用/未隐藏的命令）。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.IsAvailableCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|LocalFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "LocalFlags",
+          "sig": "func (*Command) LocalFlags() *flag.FlagSet",
+          "doc": "LocalFlags 返回在当前命令中专门设置的局部 FlagSet。\n此函数不会修改当前命令的标志，其目的是返回当前状态。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.LocalFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|LocalNonPersistentFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "LocalNonPersistentFlags",
+          "sig": "func (*Command) LocalNonPersistentFlags() *flag.FlagSet",
+          "doc": "LocalNonPersistentFlags 是此命令特有的标志，它们不会持久化到子命令。\n此函数不会修改当前命令的标志，其目的是返回当前状态。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.LocalNonPersistentFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Long",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Long",
+          "sig": "Long string",
+          "doc": "Long 是在 'help <this-command>' 输出中显示的详细消息。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Long"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagCustom",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagCustom",
+          "sig": "func (*Command) MarkFlagCustom(name string, f string) error",
+          "doc": "MarkFlagCustom 向指定的标志添加 BashCompCustom 注解（如果标志存在）。\nbash 补全脚本将针对该标志调用 bash 函数 f。\n\n这仅适用于 bash 补全。\n建议改用 c.RegisterFlagCompletionFunc(...)，它可以\n注册一个适用于所有 shell 的 Go 函数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagDirname",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagDirname",
+          "sig": "func (*Command) MarkFlagDirname(name string) error",
+          "doc": "MarkFlagDirname 指示各种 shell 补全实现\n将指定标志的补全限制为目录名。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagDirname"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagFilename",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagFilename",
+          "sig": "func (*Command) MarkFlagFilename(name string, extensions ...string) error",
+          "doc": "MarkFlagFilename 指示各种 shell 补全实现\n将指定标志的补全限制为指定的文件扩展名。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagFilename"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagRequired",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagRequired",
+          "sig": "func (*Command) MarkFlagRequired(name string) error",
+          "doc": "MarkFlagRequired 指示各种 shell 补全实现\n在执行补全时优先考虑指定标志，\n并使命令在未带该标志调用时报告错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagRequired"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagsMutuallyExclusive",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagsMutuallyExclusive",
+          "sig": "func (*Command) MarkFlagsMutuallyExclusive(flagNames ...string)",
+          "doc": "MarkFlagsMutuallyExclusive 用注解标记给定的标志，使得当命令\n携带给定标志集合中的多个标志被调用时，Cobra 会报错。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagsMutuallyExclusive"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagsOneRequired",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagsOneRequired",
+          "sig": "func (*Command) MarkFlagsOneRequired(flagNames ...string)",
+          "doc": "MarkFlagsOneRequired 用注解标记给定的标志，使得当命令\n未携带给定标志集合中的至少一个标志被调用时，Cobra 会报错。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagsOneRequired"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkFlagsRequiredTogether",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkFlagsRequiredTogether",
+          "sig": "func (*Command) MarkFlagsRequiredTogether(flagNames ...string)",
+          "doc": "MarkFlagsRequiredTogether 用注解标记给定的标志，使得当命令\n携带给定标志的子集（而非全部）被调用时，Cobra 会报错。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkFlagsRequiredTogether"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkPersistentFlagDirname",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkPersistentFlagDirname",
+          "sig": "func (*Command) MarkPersistentFlagDirname(name string) error",
+          "doc": "MarkPersistentFlagDirname 指示各种 shell 补全\n实现将指定持久标志的补全限制为\n目录名。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkPersistentFlagDirname"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkPersistentFlagFilename",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkPersistentFlagFilename",
+          "sig": "func (*Command) MarkPersistentFlagFilename(name string, extensions ...string) error",
+          "doc": "MarkPersistentFlagFilename 指示各种 shell 补全\n实现将指定持久标志的补全限制为\n指定的文件扩展名。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkPersistentFlagFilename"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkPersistentFlagRequired",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkPersistentFlagRequired",
+          "sig": "func (*Command) MarkPersistentFlagRequired(name string) error",
+          "doc": "MarkPersistentFlagRequired 指示各种 shell 补全实现\n在执行补全时优先考虑指定持久标志，\n并使命令在未带该标志调用时报告错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkPersistentFlagRequired"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkZshCompPositionalArgumentFile",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkZshCompPositionalArgumentFile",
+          "sig": "func (*Command) MarkZshCompPositionalArgumentFile(argPosition int, patterns ...string) error",
+          "doc": "MarkZshCompPositionalArgumentFile 仅适用于 zsh，且其行为与\nBash 补全不一致。因此已被禁用。\n取而代之，当未指定其他补全时，默认会对每个参数\n执行文件补全。可以通过使用 ValidArgsFunction 和 ShellCompDirectiveNoFileComp\n按参数禁用文件补全。\n要实现文件扩展名过滤，可以使用 ValidArgsFunction 和\nShellCompDirectiveFilterFileExt。\n\n已弃用",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkZshCompPositionalArgumentFile"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|MarkZshCompPositionalArgumentWords",
+          "kind": "method",
+          "recv": "Command",
+          "name": "MarkZshCompPositionalArgumentWords",
+          "sig": "func (*Command) MarkZshCompPositionalArgumentWords(argPosition int, words ...string) error",
+          "doc": "MarkZshCompPositionalArgumentWords 仅适用于 zsh。因此\n已被禁用。\n要在所有 shell 中实现相同行为，可以使用\nValidArgs（仅用于第一个参数）或 ValidArgsFunction 用于\n任意参数（也可以包括第一个参数）。\n\n已弃用",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.MarkZshCompPositionalArgumentWords"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Name",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Name",
+          "sig": "func (*Command) Name() string",
+          "doc": "Name 返回命令的名称：use 行中的第一个单词。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Name"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|NameAndAliases",
+          "kind": "method",
+          "recv": "Command",
+          "name": "NameAndAliases",
+          "sig": "func (*Command) NameAndAliases() string",
+          "doc": "NameAndAliases 返回命令名称及所有别名的列表",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.NameAndAliases"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|NamePadding",
+          "kind": "method",
+          "recv": "Command",
+          "name": "NamePadding",
+          "sig": "func (*Command) NamePadding() int",
+          "doc": "NamePadding 返回名称的填充。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.NamePadding"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|NonInheritedFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "NonInheritedFlags",
+          "sig": "func (*Command) NonInheritedFlags() *flag.FlagSet",
+          "doc": "NonInheritedFlags 返回未从父命令继承的所有标志。\n此函数不会修改当前命令的标志，其目的是返回当前状态。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.NonInheritedFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|OutOrStderr",
+          "kind": "method",
+          "recv": "Command",
+          "name": "OutOrStderr",
+          "sig": "func (*Command) OutOrStderr() io.Writer",
+          "doc": "OutOrStderr 返回用于 stderr 的输出",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "Writer",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.OutOrStderr"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|OutOrStdout",
+          "kind": "method",
+          "recv": "Command",
+          "name": "OutOrStdout",
+          "sig": "func (*Command) OutOrStdout() io.Writer",
+          "doc": "OutOrStdout 返回用于 stdout 的输出。",
+          "results": [
+            {
+              "pkg": "io",
+              "name": "Writer",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.OutOrStdout"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Parent",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Parent",
+          "sig": "func (*Command) Parent() *Command",
+          "doc": "Parent 返回命令的父命令。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Parent"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ParseFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ParseFlags",
+          "sig": "func (*Command) ParseFlags(args []string) error",
+          "doc": "ParseFlags 解析持久标志树和局部标志。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ParseFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "PersistentFlags",
+          "sig": "func (*Command) PersistentFlags() *flag.FlagSet",
+          "doc": "PersistentFlags 返回在当前命令中专门设置的持久 FlagSet。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/pflag",
+              "name": "FlagSet",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentPostRun",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PersistentPostRun",
+          "sig": "PersistentPostRun func(cmd *Command, args []string)",
+          "doc": "PersistentPostRun: 此命令的子命令将继承，并在 PostRun 之后执行。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentPostRun"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentPostRunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PersistentPostRunE",
+          "sig": "PersistentPostRunE func(cmd *Command, args []string) error",
+          "doc": "PersistentPostRunE: 类似 PersistentPostRun，但会返回错误。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentPostRunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentPreRun",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PersistentPreRun",
+          "sig": "PersistentPreRun func(cmd *Command, args []string)",
+          "doc": "The *Run 函数按以下顺序执行：\n  * PersistentPreRun()\n  * PreRun()\n  * Run()\n  * PostRun()\n  * PersistentPostRun()\n所有函数都会获得相同的 args，即命令名之后的参数。\n仅当当前命令声明了 Run 函数时，才会执行 *PreRun 和 *PostRun 函数。\n\nPersistentPreRun: 此命令的子命令将继承并执行。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentPreRun"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PersistentPreRunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PersistentPreRunE",
+          "sig": "PersistentPreRunE func(cmd *Command, args []string) error",
+          "doc": "PersistentPreRunE: 类似 PersistentPreRun，但会返回错误。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PersistentPreRunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PostRun",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PostRun",
+          "sig": "PostRun func(cmd *Command, args []string)",
+          "doc": "PostRun: 在 Run 命令之后运行。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PostRun"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PostRunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PostRunE",
+          "sig": "PostRunE func(cmd *Command, args []string) error",
+          "doc": "PostRunE: 类似 PostRun，但会返回错误。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PostRunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PreRun",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PreRun",
+          "sig": "PreRun func(cmd *Command, args []string)",
+          "doc": "PreRun: 此命令的子命令不会继承。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PreRun"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PreRunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "PreRunE",
+          "sig": "PreRunE func(cmd *Command, args []string) error",
+          "doc": "PreRunE: 类似 PreRun，但会返回错误。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PreRunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Print",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Print",
+          "sig": "func (*Command) Print(i ...interface{})",
+          "doc": "Print 是一个便捷方法，用于向已定义的输出执行 Print，如果未设置则回退到 Stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Print"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PrintErr",
+          "kind": "method",
+          "recv": "Command",
+          "name": "PrintErr",
+          "sig": "func (*Command) PrintErr(i ...interface{})",
+          "doc": "PrintErr 是一个便捷方法，用于向已定义的 Err 输出执行 Print，如果未设置则回退到 Stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PrintErr"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PrintErrf",
+          "kind": "method",
+          "recv": "Command",
+          "name": "PrintErrf",
+          "sig": "func (*Command) PrintErrf(format string, i ...interface{})",
+          "doc": "PrintErrf 是一个便捷方法，用于向已定义的 Err 输出执行 Printf，如果未设置则回退到 Stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PrintErrf"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|PrintErrln",
+          "kind": "method",
+          "recv": "Command",
+          "name": "PrintErrln",
+          "sig": "func (*Command) PrintErrln(i ...interface{})",
+          "doc": "PrintErrln 是一个便捷方法，用于向已定义的 Err 输出执行 Println，如果未设置则回退到 Stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.PrintErrln"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Printf",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Printf",
+          "sig": "func (*Command) Printf(format string, i ...interface{})",
+          "doc": "Printf 是一个便捷方法，用于向已定义的输出执行 Printf，如果未设置则回退到 Stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Printf"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Println",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Println",
+          "sig": "func (*Command) Println(i ...interface{})",
+          "doc": "Println 是一个便捷方法，用于向已定义的输出执行 Println，如果未设置则回退到 Stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Println"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|RegisterFlagCompletionFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "RegisterFlagCompletionFunc",
+          "sig": "func (*Command) RegisterFlagCompletionFunc(flagName string, f CompletionFunc) error",
+          "doc": "应调用 RegisterFlagCompletionFunc 来注册一个为标志提供补全的函数。\n\n你可以使用预定义的补全函数，例如 [FixedCompletions] 或 [NoFileCompletions]，\n也可以定义自己的函数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.RegisterFlagCompletionFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|RemoveCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "RemoveCommand",
+          "sig": "func (*Command) RemoveCommand(cmds ...*Command)",
+          "doc": "RemoveCommand 从父命令中移除一个或多个命令。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.RemoveCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ResetCommands",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ResetCommands",
+          "sig": "func (*Command) ResetCommands()",
+          "doc": "ResetCommands 从 c 中删除 parent、subcommand 和 help 命令。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ResetCommands"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ResetFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ResetFlags",
+          "sig": "func (*Command) ResetFlags()",
+          "doc": "ResetFlags 删除命令中的所有标志。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ResetFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Root",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Root",
+          "sig": "func (*Command) Root() *Command",
+          "doc": "Root 查找根命令。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Root"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Run",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Run",
+          "sig": "Run func(cmd *Command, args []string)",
+          "doc": "Run：通常是实际执行工作的函数。大多数命令只需实现此函数。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Run"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|RunE",
+          "kind": "field",
+          "recv": "Command",
+          "name": "RunE",
+          "sig": "RunE func(cmd *Command, args []string) error",
+          "doc": "RunE：与 Run 相同，但返回错误。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.RunE"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Runnable",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Runnable",
+          "sig": "func (*Command) Runnable() bool",
+          "doc": "Runnable 确定命令本身是否可运行。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Runnable"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetArgs",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetArgs",
+          "sig": "func (*Command) SetArgs(a []string)",
+          "doc": "SetArgs 设置命令的参数。默认设置为 os.Args[1:]，如有需要可覆盖，\n在测试时特别有用。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetCompletionCommandGroupID",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetCompletionCommandGroupID",
+          "sig": "func (*Command) SetCompletionCommandGroupID(groupID string)",
+          "doc": "SetCompletionCommandGroupID 设置补全命令的分组 id。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetCompletionCommandGroupID"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetContext",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetContext",
+          "sig": "func (*Command) SetContext(ctx context.Context)",
+          "doc": "SetContext 设置命令的上下文。该上下文会被\nCommand.ExecuteContext 或 Command.ExecuteContextC 覆盖。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetContext"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetErr",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetErr",
+          "sig": "func (*Command) SetErr(newErr io.Writer)",
+          "doc": "SetErr 设置错误消息的目标输出。\n如果 newErr 为 nil，则使用 os.Stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetErr"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetErrPrefix",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetErrPrefix",
+          "sig": "func (*Command) SetErrPrefix(s string)",
+          "doc": "SetErrPrefix 设置要使用的错误消息前缀。应用可以用它来设置自定义前缀。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetErrPrefix"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetFlagErrorFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetFlagErrorFunc",
+          "sig": "func (*Command) SetFlagErrorFunc(f func(*Command, error) error)",
+          "doc": "SetFlagErrorFunc 设置一个在标志解析失败时生成错误的函数。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetFlagErrorFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetGlobalNormalizationFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetGlobalNormalizationFunc",
+          "sig": "func (*Command) SetGlobalNormalizationFunc(n func(f *flag.FlagSet, name string) flag.NormalizedName)",
+          "doc": "SetGlobalNormalizationFunc 为所有标志集以及子命令设置规范化函数。\n用户不应在命令之间产生循环依赖。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetGlobalNormalizationFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetHelpCommand",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetHelpCommand",
+          "sig": "func (*Command) SetHelpCommand(cmd *Command)",
+          "doc": "SetHelpCommand 设置帮助命令。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetHelpCommand"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetHelpCommandGroupID",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetHelpCommandGroupID",
+          "sig": "func (*Command) SetHelpCommandGroupID(groupID string)",
+          "doc": "SetHelpCommandGroupID 设置帮助命令的分组 id。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetHelpCommandGroupID"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetHelpFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetHelpFunc",
+          "sig": "func (*Command) SetHelpFunc(f func(*Command, []string))",
+          "doc": "SetHelpFunc 设置帮助函数。可由应用定义。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetHelpFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetHelpTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetHelpTemplate",
+          "sig": "func (*Command) SetHelpTemplate(s string)",
+          "doc": "SetHelpTemplate 设置要使用的帮助模板。应用可以用它来设置自定义模板。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetHelpTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetIn",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetIn",
+          "sig": "func (*Command) SetIn(newIn io.Reader)",
+          "doc": "SetIn 设置输入数据的来源。\n如果 newIn 为 nil，则使用 os.Stdin。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetIn"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetOut",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetOut",
+          "sig": "func (*Command) SetOut(newOut io.Writer)",
+          "doc": "SetOut 设置用法消息的目标输出。\n如果 newOut 为 nil，则使用 os.Stdout。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetOut"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetOutput",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetOutput",
+          "sig": "func (*Command) SetOutput(output io.Writer)",
+          "doc": "SetOutput 设置用法和错误消息的目标输出。\n如果 output 为 nil，则使用 os.Stderr。\n\n已弃用：请改用 SetOut 和/或 SetErr",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetOutput"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetUsageFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetUsageFunc",
+          "sig": "func (*Command) SetUsageFunc(f func(*Command) error)",
+          "doc": "SetUsageFunc 设置用法函数。用法可由应用定义。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetUsageFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetUsageTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetUsageTemplate",
+          "sig": "func (*Command) SetUsageTemplate(s string)",
+          "doc": "SetUsageTemplate 设置用法模板。可由应用定义。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetUsageTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SetVersionTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SetVersionTemplate",
+          "sig": "func (*Command) SetVersionTemplate(s string)",
+          "doc": "SetVersionTemplate 设置要使用的版本模板。应用可以用它来设置自定义模板。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SetVersionTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Short",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Short",
+          "sig": "Short string",
+          "doc": "Short 是显示在 'help' 输出中的简短描述。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Short"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SilenceErrors",
+          "kind": "field",
+          "recv": "Command",
+          "name": "SilenceErrors",
+          "sig": "SilenceErrors bool",
+          "doc": "SilenceErrors 是让下游错误静默的选项。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SilenceErrors"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SilenceUsage",
+          "kind": "field",
+          "recv": "Command",
+          "name": "SilenceUsage",
+          "sig": "SilenceUsage bool",
+          "doc": "SilenceUsage 是发生错误时静默用法的选项。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SilenceUsage"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SuggestFor",
+          "kind": "field",
+          "recv": "Command",
+          "name": "SuggestFor",
+          "sig": "SuggestFor []string",
+          "doc": "SuggestFor 是一个命令名称数组，当输入这些命令名时会推荐此命令——\n类似于 aliases，但仅用于推荐。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SuggestFor"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SuggestionsFor",
+          "kind": "method",
+          "recv": "Command",
+          "name": "SuggestionsFor",
+          "sig": "func (*Command) SuggestionsFor(typedName string) []string",
+          "doc": "SuggestionsFor 为 typedName 提供建议。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SuggestionsFor"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|SuggestionsMinimumDistance",
+          "kind": "field",
+          "recv": "Command",
+          "name": "SuggestionsMinimumDistance",
+          "sig": "SuggestionsMinimumDistance int",
+          "doc": "SuggestionsMinimumDistance 定义显示建议的最小 levenshtein 距离。\n必须 > 0。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "int",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.SuggestionsMinimumDistance"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Traverse",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Traverse",
+          "sig": "func (*Command) Traverse(args []string) (*Command, []string, error)",
+          "doc": "遍历命令树以查找命令，并为每个父命令解析参数。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Command",
+              "ptr": true
+            },
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            },
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Traverse"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|TraverseChildren",
+          "kind": "field",
+          "recv": "Command",
+          "name": "TraverseChildren",
+          "sig": "TraverseChildren bool",
+          "doc": "TraverseChildren 在执行子命令之前解析所有父命令上的标志。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.TraverseChildren"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Usage",
+          "kind": "method",
+          "recv": "Command",
+          "name": "Usage",
+          "sig": "func (*Command) Usage() error",
+          "doc": "Usage 输出命令的用法。\n在用户提供无效输入时使用。\n用户可以通过覆盖 UsageFunc 来定义。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Usage"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UsageFunc",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UsageFunc",
+          "sig": "func (*Command) UsageFunc() (f func(*Command) error)",
+          "doc": "UsageFunc 返回为该命令或其父命令通过 SetUsageFunc 设置的函数，\n或者返回默认的用法函数。",
+          "results": [
+            {
+              "pkg": "",
+              "name": "",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UsageFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UsagePadding",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UsagePadding",
+          "sig": "func (*Command) UsagePadding() int",
+          "doc": "UsagePadding 返回用法的内边距。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UsagePadding"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UsageString",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UsageString",
+          "sig": "func (*Command) UsageString() string",
+          "doc": "UsageString 返回用法字符串。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UsageString"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UsageTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UsageTemplate",
+          "sig": "func (*Command) UsageTemplate() string",
+          "doc": "UsageTemplate 返回命令的用法模板。\n保留此函数是为了向后兼容。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UsageTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Use",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Use",
+          "sig": "Use string",
+          "doc": "Use 是单行用法消息。\n推荐语法如下：\n  [ ] 表示可选参数。未包含在方括号中的参数是必需的。\n  ... 表示可以为前一个参数指定多个值。\n  |   表示互斥信息。你可以使用分隔符左侧的参数或\n      分隔符右侧的参数。不能在同一次命令调用中同时使用两者。\n  { } 界定一组互斥参数，其中必须指定其中一个参数。如果参数是\n      可选的，则用方括号（[ ]）括起来。\n示例：add [-F file | -D dir]... [-f format] profile",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Use"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|UseLine",
+          "kind": "method",
+          "recv": "Command",
+          "name": "UseLine",
+          "sig": "func (*Command) UseLine() string",
+          "doc": "UseLine 输出给定命令的完整用法（包括父命令）。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.UseLine"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidArgs",
+          "kind": "field",
+          "recv": "Command",
+          "name": "ValidArgs",
+          "sig": "ValidArgs []Completion",
+          "doc": "ValidArgs 是在 shell 补全中接受的所有有效非标志参数的列表",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "Completion",
+            "ptr": false
+          },
+          "container": "slice",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidArgsFunction",
+          "kind": "field",
+          "recv": "Command",
+          "name": "ValidArgsFunction",
+          "sig": "ValidArgsFunction CompletionFunc",
+          "doc": "ValidArgsFunction 是一个可选函数，为 shell 补全提供有效的非标志参数。\n它是使用 ValidArgs 的动态版本。\n一个命令只能使用 ValidArgs 和 ValidArgsFunction 之一。",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "CompletionFunc",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidArgsFunction"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidateArgs",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ValidateArgs",
+          "sig": "func (*Command) ValidateArgs(args []string) error",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidateArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidateFlagGroups",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ValidateFlagGroups",
+          "sig": "func (*Command) ValidateFlagGroups() error",
+          "doc": "ValidateFlagGroups 验证 mutuallyExclusive/oneRequired/requiredAsGroup 逻辑，并返回\n遇到的第一个错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidateFlagGroups"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|ValidateRequiredFlags",
+          "kind": "method",
+          "recv": "Command",
+          "name": "ValidateRequiredFlags",
+          "sig": "func (*Command) ValidateRequiredFlags() error",
+          "doc": "ValidateRequiredFlags 验证所有必需的标志都存在，否则返回错误",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.ValidateRequiredFlags"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|Version",
+          "kind": "field",
+          "recv": "Command",
+          "name": "Version",
+          "sig": "Version string",
+          "doc": "Version 定义此命令的版本。如果此值非空且命令未\n定义 \"version\" 标志，则会向命令添加一个 \"version\" 布尔标志，并且如果指定了\n该标志，将打印 \"Version\" 变量的内容。如果命令未定义简写 \"v\" 标志，\n也会添加该标志。",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.Version"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|VersionTemplate",
+          "kind": "method",
+          "recv": "Command",
+          "name": "VersionTemplate",
+          "sig": "func (*Command) VersionTemplate() string",
+          "doc": "VersionTemplate 返回命令的版本模板。\n保留此函数是为了向后兼容。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.VersionTemplate"
+        },
+        {
+          "key": "github.com/spf13/cobra|Command|VisitParents",
+          "kind": "method",
+          "recv": "Command",
+          "name": "VisitParents",
+          "sig": "func (*Command) VisitParents(fn func(*Command))",
+          "doc": "VisitParents 访问命令的所有父命令，并对每个父命令调用 fn。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command.VisitParents"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|DefaultShellCompDirective",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "DefaultShellCompDirective",
+          "sig": "DefaultShellCompDirective *ShellCompDirective",
+          "doc": "DefaultShellCompDirective 设置无法确定特殊指令时返回的\nShellCompDirective",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "ShellCompDirective",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.DefaultShellCompDirective"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|DisableDefaultCmd",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "DisableDefaultCmd",
+          "sig": "DisableDefaultCmd bool",
+          "doc": "DisableDefaultCmd 阻止 Cobra 创建默认的 'completion' 命令",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.DisableDefaultCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|DisableDescriptions",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "DisableDescriptions",
+          "sig": "DisableDescriptions bool",
+          "doc": "DisableDescriptions 关闭所有支持补全描述的 shell 的补全描述",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.DisableDescriptions"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|DisableNoDescFlag",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "DisableNoDescFlag",
+          "sig": "DisableNoDescFlag bool",
+          "doc": "DisableNoDescFlag 阻止 Cobra 为支持补全描述的 shell 创建 '--no-descriptions' 标志",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.DisableNoDescFlag"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|HiddenDefaultCmd",
+          "kind": "field",
+          "recv": "CompletionOptions",
+          "name": "HiddenDefaultCmd",
+          "sig": "HiddenDefaultCmd bool",
+          "doc": "HiddenDefaultCmd 使默认的 'completion' 命令隐藏",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "bool",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.HiddenDefaultCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra|CompletionOptions|SetDefaultShellCompDirective",
+          "kind": "method",
+          "recv": "CompletionOptions",
+          "name": "SetDefaultShellCompDirective",
+          "sig": "func (*CompletionOptions) SetDefaultShellCompDirective(directive ShellCompDirective)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions.SetDefaultShellCompDirective"
+        },
+        {
+          "key": "github.com/spf13/cobra|Group|ID",
+          "kind": "field",
+          "recv": "Group",
+          "name": "ID",
+          "sig": "ID string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Group.ID"
+        },
+        {
+          "key": "github.com/spf13/cobra|Group|Title",
+          "kind": "field",
+          "recv": "Group",
+          "name": "Title",
+          "sig": "Title string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Group.Title"
+        },
+        {
+          "key": "github.com/spf13/cobra|SliceValue|GetSlice",
+          "kind": "method",
+          "recv": "SliceValue",
+          "name": "GetSlice",
+          "sig": "func (SliceValue) GetSlice() []string",
+          "doc": "GetSlice 将标志值列表作为字符串数组返回。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#SliceValue.GetSlice"
+        },
+        {
+          "key": "github.com/spf13/cobra|commandSorterByName|Len",
+          "kind": "method",
+          "recv": "commandSorterByName",
+          "name": "Len",
+          "sig": "func (commandSorterByName) Len() int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#commandSorterByName.Len"
+        },
+        {
+          "key": "github.com/spf13/cobra|commandSorterByName|Less",
+          "kind": "method",
+          "recv": "commandSorterByName",
+          "name": "Less",
+          "sig": "func (commandSorterByName) Less(i, j int) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#commandSorterByName.Less"
+        },
+        {
+          "key": "github.com/spf13/cobra|commandSorterByName|Swap",
+          "kind": "method",
+          "recv": "commandSorterByName",
+          "name": "Swap",
+          "sig": "func (commandSorterByName) Swap(i, j int)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#commandSorterByName.Swap"
+        },
+        {
+          "key": "github.com/spf13/cobra|flagCompError|Error",
+          "kind": "method",
+          "recv": "flagCompError",
+          "name": "Error",
+          "sig": "func (*flagCompError) Error() string",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#flagCompError.Error"
+        },
+        {
+          "key": "github.com/spf13/cobra||AddTemplateFunc",
+          "kind": "func",
+          "name": "AddTemplateFunc",
+          "sig": "func AddTemplateFunc(name string, tmplFunc interface{})",
+          "doc": "AddTemplateFunc 添加一个可用于 Usage 和 Help\n模板生成的模板函数。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#AddTemplateFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra||AddTemplateFuncs",
+          "kind": "func",
+          "name": "AddTemplateFuncs",
+          "sig": "func AddTemplateFuncs(tmplFuncs template.FuncMap)",
+          "doc": "AddTemplateFuncs 添加多个可用于 Usage 和\nHelp 模板生成的模板函数。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#AddTemplateFuncs"
+        },
+        {
+          "key": "github.com/spf13/cobra||AppendActiveHelp",
+          "kind": "func",
+          "name": "AppendActiveHelp",
+          "sig": "func AppendActiveHelp(compArray []Completion, activeHelpStr string) []Completion",
+          "doc": "AppendActiveHelp 将指定字符串添加到指定数组，以用作 ActiveHelp。\n此类字符串将由补全脚本处理，并作为 ActiveHelp 显示给用户。\n数组参数应是包含补全项的数组。\n此函数可以在向数组添加补全项之前和/或之后多次调用。每次使用同一数组调用此函数时，\n触发补全时新的 ActiveHelp 行将显示在之前行的下方。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Completion",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#AppendActiveHelp"
+        },
+        {
+          "key": "github.com/spf13/cobra||ArbitraryArgs",
+          "kind": "func",
+          "name": "ArbitraryArgs",
+          "sig": "func ArbitraryArgs(cmd *Command, args []string) error",
+          "doc": "ArbitraryArgs 从不返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ArbitraryArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||BashCompCustom",
+          "kind": "const",
+          "name": "BashCompCustom",
+          "sig": "const BashCompCustom = \"cobra_annotation_bash_completion_custom\"",
+          "doc": "用于 Bash 补全的注解。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#BashCompCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra||BashCompFilenameExt",
+          "kind": "const",
+          "name": "BashCompFilenameExt",
+          "sig": "const BashCompFilenameExt = \"cobra_annotation_bash_completion_filename_extensions\"",
+          "doc": "用于 Bash 补全的注解。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#BashCompFilenameExt"
+        },
+        {
+          "key": "github.com/spf13/cobra||BashCompOneRequiredFlag",
+          "kind": "const",
+          "name": "BashCompOneRequiredFlag",
+          "sig": "const BashCompOneRequiredFlag = \"cobra_annotation_bash_completion_one_required_flag\"",
+          "doc": "用于 Bash 补全的注解。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#BashCompOneRequiredFlag"
+        },
+        {
+          "key": "github.com/spf13/cobra||BashCompSubdirsInDir",
+          "kind": "const",
+          "name": "BashCompSubdirsInDir",
+          "sig": "const BashCompSubdirsInDir = \"cobra_annotation_bash_completion_subdirs_in_dir\"",
+          "doc": "用于 Bash 补全的注解。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#BashCompSubdirsInDir"
+        },
+        {
+          "key": "github.com/spf13/cobra||CheckErr",
+          "kind": "func",
+          "name": "CheckErr",
+          "sig": "func CheckErr(msg interface{})",
+          "doc": "CheckErr 打印带有前缀 'Error:' 的 msg，并以错误码 1 退出。如果 msg 为 nil，则不执行任何操作。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CheckErr"
+        },
+        {
+          "key": "github.com/spf13/cobra||Command",
+          "kind": "type",
+          "name": "Command",
+          "sig": "type Command struct {\n\t// Use is the one-line usage message.\n\t// Recommended syntax is as follows:\n\t//   [ ] identifies an optional argument. Arguments that are not enclosed in brackets are required.\n\t//   ... indicates that you can specify multiple values for the previous argument.\n\t//   |   indicates mutually exclusive information. You can use the argument to the left of the separator or the\n\t//       argument to the right of the separator. You cannot use both arguments in a single use of the command.\n\t//   { } delimits a set of mutually exclusive arguments when one of the arguments is required. If the arguments are\n\t//       optional, they are enclosed in brackets ([ ]).\n\t// Example: add [-F file | -D dir]... [-f format] profile\n\tUse\tstring\n\n\t// Aliases is an array of aliases that can be used instead of the first word in Use.\n\tAliases\t[]string\n\n\t// SuggestFor is an array of command names for which this command will be suggested -\n\t// similar to aliases but only suggests.\n\tSuggestFor\t[]string\n\n\t// Short is the short description shown in the 'help' output.\n\tShort\tstring\n\n\t// The group id under which this subcommand is grouped in the 'help' output of its parent.\n\tGroupID\tstring\n\n\t// Long is the long message shown in the 'help <this-command>' output.\n\tLong\tstring\n\n\t// Example is examples of how to use the command.\n\tExample\tstring\n\n\t// ValidArgs is list of all valid non-flag arguments that are accepted in shell completions\n\tValidArgs\t[]Completion\n\t// ValidArgsFunction is an optional function that provides valid non-flag arguments for shell completion.\n\t// It is a dynamic version of using ValidArgs.\n\t// Only one of ValidArgs and ValidArgsFunction can be used for a command.\n\tValidArgsFunction\tCompletionFunc\n\n\t// Expected arguments\n\tArgs\tPositionalArgs\n\n\t// ArgAliases is List of aliases for ValidArgs.\n\t// These are not suggested to the user in the shell completion,\n\t// but accepted if entered manually.\n\tArgAliases\t[]string\n\n\t// BashCompletionFunction is custom bash functions used by the legacy bash autocompletion generator.\n\t// For portability with other shells, it is recommended to instead use ValidArgsFunction\n\tBashCompletionFunction\tstring\n\n\t// Deprecated defines, if this command is deprecated and should print this string when used.\n\tDeprecated\tstring\n\n\t// Annotations are key/value pairs that can be used by applications to identify or\n\t// group commands or set special options.\n\tAnnotations\tmap[string]string\n\n\t// Version defines the version for this command. If this value is non-empty and the command does not\n\t// define a \"version\" flag, a \"version\" boolean flag will be added to the command and, if specified,\n\t// will print content of the \"Version\" variable. A shorthand \"v\" flag will also be added if the\n\t// command does not define one.\n\tVersion\tstring\n\n\t// The *Run functions are executed in the following order:\n\t//   * PersistentPreRun()\n\t//   * PreRun()\n\t//   * Run()\n\t//   * PostRun()\n\t//   * PersistentPostRun()\n\t// All functions get the same args, the arguments after the command name.\n\t// The *PreRun and *PostRun functions will only be executed if the Run function of the current\n\t// command has been declared.\n\t//\n\t// PersistentPreRun: children of this command will inherit and execute.\n\tPersistentPreRun\tfunc(cmd *Command, args []string)\n\t// PersistentPreRunE: PersistentPreRun but returns an error.\n\tPersistentPreRunE\tfunc(cmd *Command, args []string) error\n\t// PreRun: children of this command will not inherit.\n\tPreRun\tfunc(cmd *Command, args []string)\n\t// PreRunE: PreRun but returns an error.\n\tPreRunE\tfunc(cmd *Command, args []string) error\n\t// Run: Typically the actual work function. Most commands will only implement this.\n\tRun\tfunc(cmd *Command, args []string)\n\t// RunE: Run but returns an error.\n\tRunE\tfunc(cmd *Command, args []string) error\n\t// PostRun: run after the Run command.\n\tPostRun\tfunc(cmd *Command, args []string)\n\t// PostRunE: PostRun but returns an error.\n\tPostRunE\tfunc(cmd *Command, args []string) error\n\t// PersistentPostRun: children of this command will inherit and execute after PostRun.\n\tPersistentPostRun\tfunc(cmd *Command, args []string)\n\t// PersistentPostRunE: PersistentPostRun but returns an error.\n\tPersistentPostRunE\tfunc(cmd *Command, args []string) error\n\n\t// groups for subcommands\n\tcommandgroups\t[]*Group\n\n\t// args is actual args parsed from flags.\n\targs\t[]string\n\t// flagErrorBuf contains all error messages from pflag.\n\tflagErrorBuf\t*bytes.Buffer\n\t// flags is full set of flags.\n\tflags\t*flag.FlagSet\n\t// pflags contains persistent flags.\n\tpflags\t*flag.FlagSet\n\t// lflags contains local flags.\n\t// This field does not represent internal state, it's used as a cache to optimise LocalFlags function call\n\tlflags\t*flag.FlagSet\n\t// iflags contains inherited flags.\n\t// This field does not represent internal state, it's used as a cache to optimise InheritedFlags function call\n\tiflags\t*flag.FlagSet\n\t// parentsPflags is all persistent flags of cmd's parents.\n\tparentsPflags\t*flag.FlagSet\n\t// globNormFunc is the global normalization function\n\t// that we can use on every pflag set and children commands\n\tglobNormFunc\tfunc(f *flag.FlagSet, name string) flag.NormalizedName\n\n\t// usageFunc is usage func defined by user.\n\tusageFunc\tfunc(*Command) error\n\t// usageTemplate is usage template defined by user.\n\tusageTemplate\t*tmplFunc\n\t// flagErrorFunc is func defined by user and it's called when the parsing of\n\t// flags returns an error.\n\tflagErrorFunc\tfunc(*Command, error) error\n\t// helpTemplate is help template defined by user.\n\thelpTemplate\t*tmplFunc\n\t// helpFunc is help func defined by user.\n\thelpFunc\tfunc(*Command, []string)\n\t// helpCommand is command with usage 'help'. If it's not defined by user,\n\t// cobra uses default help command.\n\thelpCommand\t*Command\n\t// helpCommandGroupID is the group id for the helpCommand\n\thelpCommandGroupID\tstring\n\n\t// completionCommandGroupID is the group id for the completion command\n\tcompletionCommandGroupID\tstring\n\n\t// versionTemplate is the version template defined by user.\n\tversionTemplate\t*tmplFunc\n\n\t// errPrefix is the error message prefix defined by user.\n\terrPrefix\tstring\n\n\t// inReader is a reader defined by the user that replaces stdin\n\tinReader\tio.Reader\n\t// outWriter is a writer defined by the user that replaces stdout\n\toutWriter\tio.Writer\n\t// errWriter is a writer defined by the user that replaces stderr\n\terrWriter\tio.Writer\n\n\t// FParseErrWhitelist flag parse errors to be ignored\n\tFParseErrWhitelist\tFParseErrWhitelist\n\n\t// CompletionOptions is a set of options to control the handling of shell completion\n\tCompletionOptions\tCompletionOptions\n\n\t// commandsAreSorted defines, if command slice are sorted or not.\n\tcommandsAreSorted\tbool\n\t// commandCalledAs is the name or alias value used to call this command.\n\tcommandCalledAs\tstruct {\n\t\tname\tstring\n\t\tcalled\tbool\n\t}\n\n\tctx\tcontext.Context\n\n\t// commands is the list of commands supported by this program.\n\tcommands\t[]*Command\n\t// parent is a parent command for this command.\n\tparent\t*Command\n\t// Max lengths of commands' string lengths for use in padding.\n\tcommandsMaxUseLen\t\tint\n\tcommandsMaxCommandPathLen\tint\n\tcommandsMaxNameLen\t\tint\n\n\t// TraverseChildren parses flags on all parents before executing child command.\n\tTraverseChildren\tbool\n\n\t// Hidden defines, if this command is hidden and should NOT show up in the list of available commands.\n\tHidden\tbool\n\n\t// SilenceErrors is an option to quiet errors down stream.\n\tSilenceErrors\tbool\n\n\t// SilenceUsage is an option to silence usage when an error occurs.\n\tSilenceUsage\tbool\n\n\t// DisableFlagParsing disables the flag parsing.\n\t// If this is true all flags will be passed to the command as arguments.\n\tDisableFlagParsing\tbool\n\n\t// DisableAutoGenTag defines, if gen tag (\"Auto generated by spf13/cobra...\")\n\t// will be printed by generating docs for this command.\n\tDisableAutoGenTag\tbool\n\n\t// DisableFlagsInUseLine will disable the addition of [flags] to the usage\n\t// line of a command when printing help or generating docs\n\tDisableFlagsInUseLine\tbool\n\n\t// DisableSuggestions disables the suggestions based on Levenshtein distance\n\t// that go along with 'unknown command' messages.\n\tDisableSuggestions\tbool\n\n\t// SuggestionsMinimumDistance defines minimum levenshtein distance to display suggestions.\n\t// Must be > 0.\n\tSuggestionsMinimumDistance\tint\n}",
+          "doc": "Command 就是你的应用中的一个命令。\n例如 'go run ...' 中的 'run' 就是命令。Cobra 要求\n你在命令定义中定义用法和描述，以确保可用性。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Command"
+        },
+        {
+          "key": "github.com/spf13/cobra||CommandDisplayNameAnnotation",
+          "kind": "const",
+          "name": "CommandDisplayNameAnnotation",
+          "sig": "const CommandDisplayNameAnnotation = \"cobra_annotation_command_display_name\"",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CommandDisplayNameAnnotation"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompDebug",
+          "kind": "func",
+          "name": "CompDebug",
+          "sig": "func CompDebug(msg string, printToStdErr bool)",
+          "doc": "CompDebug 将指定字符串打印到补全脚本打印日志的同一文件中。\n注意，补全输出绝不应出现在 stdout 上，因为补全脚本会\n将其错误地解释为实际的补全选项。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompDebug"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompDebugln",
+          "kind": "func",
+          "name": "CompDebugln",
+          "sig": "func CompDebugln(msg string, printToStdErr bool)",
+          "doc": "CompDebugln 将指定字符串在末尾加上换行符后打印到\n补全脚本打印日志的同一文件中。\n仅当用户将环境变量 BASH_COMP_DEBUG_FILE 设置为某个文件路径时，\n才会打印此类日志。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompDebugln"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompError",
+          "kind": "func",
+          "name": "CompError",
+          "sig": "func CompError(msg string)",
+          "doc": "CompError 将指定补全消息打印到 stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompError"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompErrorln",
+          "kind": "func",
+          "name": "CompErrorln",
+          "sig": "func CompErrorln(msg string)",
+          "doc": "CompErrorln 将指定补全消息在末尾加上换行符后打印到 stderr。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompErrorln"
+        },
+        {
+          "key": "github.com/spf13/cobra||Completion",
+          "kind": "type",
+          "name": "Completion",
+          "sig": "type Completion = string",
+          "doc": "Completion 是可用于补全的字符串\n\n支持两种格式：\n  - 补全选项\n  - 带有文本描述的补全选项（用 TAB 分隔）。\n\n可以使用 [CompletionWithDesc] 创建带有文本描述的补全字符串。\n\n注意：使用 Go 类型别名是为了在文档中提供更具描述性的名称，但可以使用任何字符串。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Completion"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompletionFunc",
+          "kind": "type",
+          "name": "CompletionFunc",
+          "sig": "type CompletionFunc = func(cmd *Command, args []string, toComplete string) ([]Completion, ShellCompDirective)",
+          "doc": "CompletionFunc 是提供补全结果的函数。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionFunc"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompletionOptions",
+          "kind": "type",
+          "name": "CompletionOptions",
+          "sig": "type CompletionOptions struct {\n\t// DisableDefaultCmd prevents Cobra from creating a default 'completion' command\n\tDisableDefaultCmd\tbool\n\t// DisableNoDescFlag prevents Cobra from creating the '--no-descriptions' flag\n\t// for shells that support completion descriptions\n\tDisableNoDescFlag\tbool\n\t// DisableDescriptions turns off all completion descriptions for shells\n\t// that support them\n\tDisableDescriptions\tbool\n\t// HiddenDefaultCmd makes the default 'completion' command hidden\n\tHiddenDefaultCmd\tbool\n\t// DefaultShellCompDirective sets the ShellCompDirective that is returned\n\t// if no special directive can be determined\n\tDefaultShellCompDirective\t*ShellCompDirective\n}",
+          "doc": "CompletionOptions 是控制 shell 补全的选项",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionOptions"
+        },
+        {
+          "key": "github.com/spf13/cobra||CompletionWithDesc",
+          "kind": "func",
+          "name": "CompletionWithDesc",
+          "sig": "func CompletionWithDesc(choice string, description string) Completion",
+          "doc": "CompletionWithDesc 使用 TAB 分隔格式返回带有描述的 [Completion]。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Completion",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#CompletionWithDesc"
+        },
+        {
+          "key": "github.com/spf13/cobra||EnableCaseInsensitive",
+          "kind": "var",
+          "name": "EnableCaseInsensitive",
+          "sig": "var EnableCaseInsensitive = defaultCaseInsensitive",
+          "doc": "EnableCaseInsensitive 允许不区分大小写的命令名称。（默认区分大小写）",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#EnableCaseInsensitive"
+        },
+        {
+          "key": "github.com/spf13/cobra||EnableCommandSorting",
+          "kind": "var",
+          "name": "EnableCommandSorting",
+          "sig": "var EnableCommandSorting = defaultCommandSorting",
+          "doc": "EnableCommandSorting 控制命令切片的排序，默认开启。\n要禁用排序，将其设为 false。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#EnableCommandSorting"
+        },
+        {
+          "key": "github.com/spf13/cobra||EnablePrefixMatching",
+          "kind": "var",
+          "name": "EnablePrefixMatching",
+          "sig": "var EnablePrefixMatching = defaultPrefixMatching",
+          "doc": "EnablePrefixMatching 允许设置自动前缀匹配。在 CLI 工具中自动启用前缀匹配\n可能是一件危险的事情。\n将其设为 true 以启用。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#EnablePrefixMatching"
+        },
+        {
+          "key": "github.com/spf13/cobra||EnableTraverseRunHooks",
+          "kind": "var",
+          "name": "EnableTraverseRunHooks",
+          "sig": "var EnableTraverseRunHooks = defaultTraverseRunHooks",
+          "doc": "EnableTraverseRunHooks 执行所有父命令的持久化 pre-run 和 post-run 钩子。\n默认情况下禁用此功能，这意味着只执行找到的第一个 run 钩子。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#EnableTraverseRunHooks"
+        },
+        {
+          "key": "github.com/spf13/cobra||Eq",
+          "kind": "func",
+          "name": "Eq",
+          "sig": "func Eq(a interface{}, b interface{}) bool",
+          "doc": "Eq 接收两个类型并检查它们是否相等。支持的类型是 int 和 string。不支持的类型会触发 panic。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Eq"
+        },
+        {
+          "key": "github.com/spf13/cobra||ExactArgs",
+          "kind": "func",
+          "name": "ExactArgs",
+          "sig": "func ExactArgs(n int) PositionalArgs",
+          "doc": "ExactArgs 如果参数数量不恰好为 n，则返回错误。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ExactArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||ExactValidArgs",
+          "kind": "func",
+          "name": "ExactValidArgs",
+          "sig": "func ExactValidArgs(n int) PositionalArgs",
+          "doc": "ExactValidArgs 如果位置参数数量不恰好为 N，或\n有任意位置参数不在 `Command` 的 `ValidArgs` 字段中，则返回错误\n\n已弃用：请改用 MatchAll(ExactArgs(n), OnlyValidArgs)",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ExactValidArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||FParseErrWhitelist",
+          "kind": "type",
+          "name": "FParseErrWhitelist",
+          "sig": "type FParseErrWhitelist flag.ParseErrorsAllowlist",
+          "doc": "FParseErrWhitelist 配置要忽略的标志解析错误",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#FParseErrWhitelist"
+        },
+        {
+          "key": "github.com/spf13/cobra||FixedCompletions",
+          "kind": "func",
+          "name": "FixedCompletions",
+          "sig": "func FixedCompletions(choices []Completion, directive ShellCompDirective) CompletionFunc",
+          "doc": "FixedCompletions 可用于创建始终返回相同结果的补全函数。\n\n此方法返回一个满足 [CompletionFunc] 的函数。\n它可以与 [Command.RegisterFlagCompletionFunc] 和 [Command.ValidArgsFunction] 一起使用。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "CompletionFunc",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#FixedCompletions"
+        },
+        {
+          "key": "github.com/spf13/cobra||FlagSetByCobraAnnotation",
+          "kind": "const",
+          "name": "FlagSetByCobraAnnotation",
+          "sig": "const FlagSetByCobraAnnotation = \"cobra_annotation_flag_set_by_cobra\"",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#FlagSetByCobraAnnotation"
+        },
+        {
+          "key": "github.com/spf13/cobra||GetActiveHelpConfig",
+          "kind": "func",
+          "name": "GetActiveHelpConfig",
+          "sig": "func GetActiveHelpConfig(cmd *Command) string",
+          "doc": "GetActiveHelpConfig 返回 ActiveHelp 环境变量\n<PROGRAM>_ACTIVE_HELP 的值，其中 <PROGRAM> 是大写的根命令名称，\n所有非 ASCII 字母数字字符都替换为 `_`。\n如果全局环境变量 COBRA_ACTIVE_HELP 设置为 \"0\"，则始终返回 \"0\"。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "string",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#GetActiveHelpConfig"
+        },
+        {
+          "key": "github.com/spf13/cobra||Group",
+          "kind": "type",
+          "name": "Group",
+          "sig": "type Group struct {\n\tID\tstring\n\tTitle\tstring\n}",
+          "doc": "Group 用于管理命令分组的结构",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Group"
+        },
+        {
+          "key": "github.com/spf13/cobra||Gt",
+          "kind": "func",
+          "name": "Gt",
+          "sig": "func Gt(a interface{}, b interface{}) bool",
+          "doc": "Gt 接收两个类型并检查第一个类型是否大于第二个。对于 Arrays、Chans、\nMaps 和 Slices 类型，Gt 会比较它们的长度。Ints 直接比较，而 strings 会先解析为\nints 再进行比较。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#Gt"
+        },
+        {
+          "key": "github.com/spf13/cobra||MarkFlagCustom",
+          "kind": "func",
+          "name": "MarkFlagCustom",
+          "sig": "func MarkFlagCustom(flags *pflag.FlagSet, name string, f string) error",
+          "doc": "MarkFlagCustom 向指定的标志添加 BashCompCustom 注解（如果标志存在）。\nbash 补全脚本将针对该标志调用 bash 函数 f。\n\n这仅适用于 bash 补全。\n建议改用 c.RegisterFlagCompletionFunc(...)，它可以\n注册一个适用于所有 shell 的 Go 函数。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MarkFlagCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra||MarkFlagDirname",
+          "kind": "func",
+          "name": "MarkFlagDirname",
+          "sig": "func MarkFlagDirname(flags *pflag.FlagSet, name string) error",
+          "doc": "MarkFlagDirname 指示各种 shell 补全实现\n将指定标志的补全限制为目录名。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MarkFlagDirname"
+        },
+        {
+          "key": "github.com/spf13/cobra||MarkFlagFilename",
+          "kind": "func",
+          "name": "MarkFlagFilename",
+          "sig": "func MarkFlagFilename(flags *pflag.FlagSet, name string, extensions ...string) error",
+          "doc": "MarkFlagFilename 指示各种 shell 补全实现\n将指定标志的补全限制为指定的文件扩展名。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MarkFlagFilename"
+        },
+        {
+          "key": "github.com/spf13/cobra||MarkFlagRequired",
+          "kind": "func",
+          "name": "MarkFlagRequired",
+          "sig": "func MarkFlagRequired(flags *pflag.FlagSet, name string) error",
+          "doc": "MarkFlagRequired 指示各种 shell 补全实现\n在执行补全时优先考虑指定标志，\n并使命令在未带该标志调用时报告错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MarkFlagRequired"
+        },
+        {
+          "key": "github.com/spf13/cobra||MatchAll",
+          "kind": "func",
+          "name": "MatchAll",
+          "sig": "func MatchAll(pargs ...PositionalArgs) PositionalArgs",
+          "doc": "MatchAll 允许组合多个 PositionalArgs 协同工作。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MatchAll"
+        },
+        {
+          "key": "github.com/spf13/cobra||MaximumNArgs",
+          "kind": "func",
+          "name": "MaximumNArgs",
+          "sig": "func MaximumNArgs(n int) PositionalArgs",
+          "doc": "MaximumNArgs 如果参数超过 N 个，则返回错误。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MaximumNArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||MinimumNArgs",
+          "kind": "func",
+          "name": "MinimumNArgs",
+          "sig": "func MinimumNArgs(n int) PositionalArgs",
+          "doc": "MinimumNArgs 如果参数少于 N 个，则返回错误。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MinimumNArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||MousetrapDisplayDuration",
+          "kind": "var",
+          "name": "MousetrapDisplayDuration",
+          "sig": "var MousetrapDisplayDuration = 5 * time.Second",
+          "doc": "MousetrapDisplayDuration 控制当 CLI 从 explorer.exe 启动时，在 Windows 上\nMousetrapHelpText 消息显示多长时间。设为 0 则等待按下回车键。\n要禁用 mousetrap，只需将 MousetrapHelpText 设置为空字符串（\"\"）。\n仅适用于 Microsoft Windows。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MousetrapDisplayDuration"
+        },
+        {
+          "key": "github.com/spf13/cobra||MousetrapHelpText",
+          "kind": "var",
+          "name": "MousetrapHelpText",
+          "sig": "var MousetrapHelpText = `This is a command line tool.\n\nYou need to open cmd.exe and run it from there.\n`",
+          "doc": "如果 CLI 是从 explorer.exe 启动的，MousetrapHelpText 会在 Windows 上启用信息启动画面。\n要禁用 mousetrap，只需将此变量设置为空字符串（\"\"）。\n仅适用于 Microsoft Windows。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#MousetrapHelpText"
+        },
+        {
+          "key": "github.com/spf13/cobra||NoArgs",
+          "kind": "func",
+          "name": "NoArgs",
+          "sig": "func NoArgs(cmd *Command, args []string) error",
+          "doc": "NoArgs 如果包含任何参数，则返回错误。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#NoArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||NoFileCompletions",
+          "kind": "func",
+          "name": "NoFileCompletions",
+          "sig": "func NoFileCompletions(cmd *Command, args []string, toComplete string) ([]Completion, ShellCompDirective)",
+          "doc": "NoFileCompletions 可用于为不应触发文件补全的命令禁用文件补全。\n\n此方法满足 [CompletionFunc]。\n它可以与 [Command.RegisterFlagCompletionFunc] 和 [Command.ValidArgsFunction] 一起使用。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "Completion",
+              "ptr": false
+            },
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "ShellCompDirective",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#NoFileCompletions"
+        },
+        {
+          "key": "github.com/spf13/cobra||OnFinalize",
+          "kind": "func",
+          "name": "OnFinalize",
+          "sig": "func OnFinalize(y ...func())",
+          "doc": "OnFinalize 设置当每个命令的\nExecute 方法终止时运行的函数。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#OnFinalize"
+        },
+        {
+          "key": "github.com/spf13/cobra||OnInitialize",
+          "kind": "func",
+          "name": "OnInitialize",
+          "sig": "func OnInitialize(y ...func())",
+          "doc": "OnInitialize 设置当每个命令的\nExecute 方法被调用时运行的函数。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#OnInitialize"
+        },
+        {
+          "key": "github.com/spf13/cobra||OnlyValidArgs",
+          "kind": "func",
+          "name": "OnlyValidArgs",
+          "sig": "func OnlyValidArgs(cmd *Command, args []string) error",
+          "doc": "OnlyValidArgs 如果有任意位置参数不在\n`Command` 的 `ValidArgs` 字段中，则返回错误",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#OnlyValidArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||PositionalArgs",
+          "kind": "type",
+          "name": "PositionalArgs",
+          "sig": "type PositionalArgs func(cmd *Command, args []string) error",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#PositionalArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||RangeArgs",
+          "kind": "func",
+          "name": "RangeArgs",
+          "sig": "func RangeArgs(min int, max int) PositionalArgs",
+          "doc": "RangeArgs 如果参数数量不在预期范围内，则返回错误。",
+          "results": [
+            {
+              "pkg": "github.com/spf13/cobra",
+              "name": "PositionalArgs",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#RangeArgs"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirective",
+          "kind": "type",
+          "name": "ShellCompDirective",
+          "sig": "type ShellCompDirective int",
+          "doc": "ShellCompDirective 是一个位图，表示一旦提供补全后，\n可以指示 shell 具有的不同行为。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirective"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveDefault",
+          "kind": "const",
+          "name": "ShellCompDirectiveDefault",
+          "sig": "const ShellCompDirectiveDefault ShellCompDirective = 0",
+          "doc": "ShellCompDirectiveDefault 表示在提供补全后让 shell 执行其默认行为。\n此项必须放在最后，以避免打乱 iota 计数。",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "ShellCompDirective",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveDefault"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveError",
+          "kind": "const",
+          "name": "ShellCompDirectiveError",
+          "sig": "const ShellCompDirectiveError ShellCompDirective = 1 << iota",
+          "doc": "ShellCompDirectiveError 表示发生了错误，应忽略补全。",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra",
+            "name": "ShellCompDirective",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveError"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveFilterDirs",
+          "kind": "const",
+          "name": "ShellCompDirectiveFilterDirs",
+          "sig": "const ShellCompDirectiveFilterDirs",
+          "doc": "ShellCompDirectiveFilterDirs 表示文件补全中只应提供目录名称。\n要请求另一个目录中的目录名称，返回的补全项应指定\n要在其中搜索的目录。BashCompSubdirsInDir 注解可用于\n获得相同的行为，但仅适用于标志。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveFilterDirs"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveFilterFileExt",
+          "kind": "const",
+          "name": "ShellCompDirectiveFilterFileExt",
+          "sig": "const ShellCompDirectiveFilterFileExt",
+          "doc": "ShellCompDirectiveFilterFileExt 表示提供的补全项\n应用作文件扩展名过滤器。\n对于标志，使用 Command.MarkFlagFilename() 和 Command.MarkPersistentFlagFilename()\n是显式使用此指令的快捷方式。BashCompFilenameExt\n注解也可用于为标志获得相同的行为。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveFilterFileExt"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveKeepOrder",
+          "kind": "const",
+          "name": "ShellCompDirectiveKeepOrder",
+          "sig": "const ShellCompDirectiveKeepOrder",
+          "doc": "ShellCompDirectiveKeepOrder 表示 shell 应保留提供补全项的顺序",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveKeepOrder"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveNoFileComp",
+          "kind": "const",
+          "name": "ShellCompDirectiveNoFileComp",
+          "sig": "const ShellCompDirectiveNoFileComp",
+          "doc": "ShellCompDirectiveNoFileComp 表示即使未提供补全，\nshell 也不应提供文件补全。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveNoFileComp"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompDirectiveNoSpace",
+          "kind": "const",
+          "name": "ShellCompDirectiveNoSpace",
+          "sig": "const ShellCompDirectiveNoSpace",
+          "doc": "ShellCompDirectiveNoSpace 表示即使只提供一个补全项，\nshell 也不应在补全后添加空格。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompDirectiveNoSpace"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompNoDescRequestCmd",
+          "kind": "const",
+          "name": "ShellCompNoDescRequestCmd",
+          "sig": "const ShellCompNoDescRequestCmd = \"__completeNoDesc\"",
+          "doc": "ShellCompNoDescRequestCmd 是隐藏命令的名称，用于请求\n不带描述的补全结果。它由 shell 补全脚本使用。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompNoDescRequestCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra||ShellCompRequestCmd",
+          "kind": "const",
+          "name": "ShellCompRequestCmd",
+          "sig": "const ShellCompRequestCmd = \"__complete\"",
+          "doc": "ShellCompRequestCmd 是隐藏命令的名称，用于从程序请求\n补全结果。它由 shell 补全脚本使用。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#ShellCompRequestCmd"
+        },
+        {
+          "key": "github.com/spf13/cobra||SliceValue",
+          "kind": "type",
+          "name": "SliceValue",
+          "sig": "type SliceValue interface {\n\t// GetSlice returns the flag value list as an array of strings.\n\tGetSlice() []string\n}",
+          "doc": "SliceValue 是 [pflag.SliceValue] 的精简版本。它用于检测\n接受多个值并因此可以提供多次补全的标志。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#SliceValue"
+        },
+        {
+          "key": "github.com/spf13/cobra||WriteStringAndCheck",
+          "kind": "func",
+          "name": "WriteStringAndCheck",
+          "sig": "func WriteStringAndCheck(b io.StringWriter, s string)",
+          "doc": "WriteStringAndCheck 将字符串写入缓冲区，并检查错误是否不为 nil。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra#WriteStringAndCheck"
+        }
+      ]
+    },
+    {
+      "pkg": "github.com/spf13/cobra/doc",
+      "name": "doc",
+      "package_doc": "包文档。",
+      "entries": [
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Date",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Date",
+          "sig": "Date *time.Time",
+          "doc": "",
+          "var_type": {
+            "pkg": "time",
+            "name": "Time",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Date"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Manual",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Manual",
+          "sig": "Manual string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Manual"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Section",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Section",
+          "sig": "Section string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Section"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Source",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Source",
+          "sig": "Source string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Source"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManHeader|Title",
+          "kind": "field",
+          "recv": "GenManHeader",
+          "name": "Title",
+          "sig": "Title string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader.Title"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManTreeOptions|CommandSeparator",
+          "kind": "field",
+          "recv": "GenManTreeOptions",
+          "name": "CommandSeparator",
+          "sig": "CommandSeparator string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeOptions.CommandSeparator"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManTreeOptions|Header",
+          "kind": "field",
+          "recv": "GenManTreeOptions",
+          "name": "Header",
+          "sig": "Header *GenManHeader",
+          "doc": "",
+          "var_type": {
+            "pkg": "github.com/spf13/cobra/doc",
+            "name": "GenManHeader",
+            "ptr": true
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeOptions.Header"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|GenManTreeOptions|Path",
+          "kind": "field",
+          "recv": "GenManTreeOptions",
+          "name": "Path",
+          "sig": "Path string",
+          "doc": "",
+          "var_type": {
+            "pkg": "builtin",
+            "name": "string",
+            "ptr": false
+          },
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeOptions.Path"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|byName|Len",
+          "kind": "method",
+          "recv": "byName",
+          "name": "Len",
+          "sig": "func (byName) Len() int",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "int",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#byName.Len"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|byName|Less",
+          "kind": "method",
+          "recv": "byName",
+          "name": "Less",
+          "sig": "func (byName) Less(i, j int) bool",
+          "doc": "",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "bool",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#byName.Less"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc|byName|Swap",
+          "kind": "method",
+          "recv": "byName",
+          "name": "Swap",
+          "sig": "func (byName) Swap(i, j int)",
+          "doc": "",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#byName.Swap"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMan",
+          "kind": "func",
+          "name": "GenMan",
+          "sig": "func GenMan(cmd *cobra.Command, header *GenManHeader, w io.Writer) error",
+          "doc": "GenMan 将为给定命令生成手册页并写入\nw。header 参数可以为 nil，但显然 w 不能为 nil。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMan"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenManHeader",
+          "kind": "type",
+          "name": "GenManHeader",
+          "sig": "type GenManHeader struct {\n\tTitle\tstring\n\tSection\tstring\n\tDate\t*time.Time\n\tdate\tstring\n\tSource\tstring\n\tManual\tstring\n}",
+          "doc": "GenManHeader 与手册页开头的 .TH 头非常相似。这些\n包括标题、章节、日期、来源和手册。如果 Date 未设置，我们将使用\n当前时间；如果 Source 未设置，将使用 \"Auto generated by spf13/cobra\"。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManHeader"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenManTree",
+          "kind": "func",
+          "name": "GenManTree",
+          "sig": "func GenManTree(cmd *cobra.Command, header *GenManHeader, dir string) error",
+          "doc": "GenManTree 将为该命令及其所有后代命令生成手册页，\n存放在给定目录中。header 可以为 nil。如果你的命令名称中包含 `-`，\n此函数可能无法正常工作。如果你有 `cmd` 且有两个子命令 `sub` 和 `sub-third`，\n并且 `sub` 有一个名为 `third` 的子命令，\n则无法确定哪个帮助输出会写入文件 `cmd-sub-third.1`。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTree"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenManTreeFromOpts",
+          "kind": "func",
+          "name": "GenManTreeFromOpts",
+          "sig": "func GenManTreeFromOpts(cmd *cobra.Command, opts GenManTreeOptions) error",
+          "doc": "GenManTreeFromOpts 为命令及其所有后代生成手册页。\n页面写入 opts.Path 目录。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeFromOpts"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenManTreeOptions",
+          "kind": "type",
+          "name": "GenManTreeOptions",
+          "sig": "type GenManTreeOptions struct {\n\tHeader\t\t\t*GenManHeader\n\tPath\t\t\tstring\n\tCommandSeparator\tstring\n}",
+          "doc": "GenManTreeOptions 是生成手册页的选项。\n仅在 GenManTreeFromOpts 中使用。",
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenManTreeOptions"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMarkdown",
+          "kind": "func",
+          "name": "GenMarkdown",
+          "sig": "func GenMarkdown(cmd *cobra.Command, w io.Writer) error",
+          "doc": "GenMarkdown 创建 markdown 输出。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMarkdown"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMarkdownCustom",
+          "kind": "func",
+          "name": "GenMarkdownCustom",
+          "sig": "func GenMarkdownCustom(cmd *cobra.Command, w io.Writer, linkHandler func(string) string) error",
+          "doc": "GenMarkdownCustom 创建自定义 markdown 输出。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMarkdownCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMarkdownTree",
+          "kind": "func",
+          "name": "GenMarkdownTree",
+          "sig": "func GenMarkdownTree(cmd *cobra.Command, dir string) error",
+          "doc": "GenMarkdownTree 将为该命令及其所有后代命令生成 markdown 页面，\n存放在给定目录中。header 可以为 nil。\n如果你的命令名称中包含 `-`，此函数可能无法正常工作。\n如果你有 `cmd` 且有两个子命令 `sub` 和 `sub-third`，\n并且 `sub` 有一个名为 `third` 的子命令，则无法确定\n哪个帮助输出会写入文件 `cmd-sub-third.1`。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMarkdownTree"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenMarkdownTreeCustom",
+          "kind": "func",
+          "name": "GenMarkdownTreeCustom",
+          "sig": "func GenMarkdownTreeCustom(cmd *cobra.Command, dir string, filePrepender, linkHandler func(string) string) error",
+          "doc": "GenMarkdownTreeCustom 与 GenMarkdownTree 相同，但\n使用自定义的 filePrepender 和 linkHandler。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenMarkdownTreeCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenReST",
+          "kind": "func",
+          "name": "GenReST",
+          "sig": "func GenReST(cmd *cobra.Command, w io.Writer) error",
+          "doc": "GenReST 创建 reStructured Text 输出。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenReST"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenReSTCustom",
+          "kind": "func",
+          "name": "GenReSTCustom",
+          "sig": "func GenReSTCustom(cmd *cobra.Command, w io.Writer, linkHandler func(string, string) string) error",
+          "doc": "GenReSTCustom 创建自定义 reStructured Text 输出。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenReSTCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenReSTTree",
+          "kind": "func",
+          "name": "GenReSTTree",
+          "sig": "func GenReSTTree(cmd *cobra.Command, dir string) error",
+          "doc": "GenReSTTree 将为该命令及其所有后代命令生成 ReST 页面，\n存放在给定目录中。\n如果你的命令名称中包含 `-`，此函数可能无法正常工作。\n如果你有 `cmd` 且有两个子命令 `sub` 和 `sub-third`，\n并且 `sub` 有一个名为 `third` 的子命令，则无法确定\n哪个帮助输出会写入文件 `cmd-sub-third.1`。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenReSTTree"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenReSTTreeCustom",
+          "kind": "func",
+          "name": "GenReSTTreeCustom",
+          "sig": "func GenReSTTreeCustom(cmd *cobra.Command, dir string, filePrepender func(string) string, linkHandler func(string, string) string) error",
+          "doc": "GenReSTTreeCustom 与 GenReSTTree 相同，但\n使用自定义的 filePrepender 和 linkHandler。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenReSTTreeCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenYaml",
+          "kind": "func",
+          "name": "GenYaml",
+          "sig": "func GenYaml(cmd *cobra.Command, w io.Writer) error",
+          "doc": "GenYaml 创建 yaml 输出。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenYaml"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenYamlCustom",
+          "kind": "func",
+          "name": "GenYamlCustom",
+          "sig": "func GenYamlCustom(cmd *cobra.Command, w io.Writer, linkHandler func(string) string) error",
+          "doc": "GenYamlCustom 创建自定义 yaml 输出。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenYamlCustom"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenYamlTree",
+          "kind": "func",
+          "name": "GenYamlTree",
+          "sig": "func GenYamlTree(cmd *cobra.Command, dir string) error",
+          "doc": "GenYamlTree 为该命令及其所有后代命令创建 yaml 结构化参考文件，\n存放在给定目录中。如果你的命令名称中包含 `-`，此函数可能无法正常\n工作。如果你有 `cmd` 且有两个子命令 `sub` 和 `sub-third`，\n并且 `sub` 有一个名为 `third` 的子命令，则无法确定\n哪个帮助输出会写入文件 `cmd-sub-third.1`。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenYamlTree"
+        },
+        {
+          "key": "github.com/spf13/cobra/doc||GenYamlTreeCustom",
+          "kind": "func",
+          "name": "GenYamlTreeCustom",
+          "sig": "func GenYamlTreeCustom(cmd *cobra.Command, dir string, filePrepender, linkHandler func(string) string) error",
+          "doc": "GenYamlTreeCustom 创建 yaml 结构化参考文件。",
+          "results": [
+            {
+              "pkg": "builtin",
+              "name": "error",
+              "ptr": false
+            }
+          ],
+          "url": "https://pkg.go.dev/github.com/spf13/cobra/doc#GenYamlTreeCustom"
+        }
+      ]
+    }
+  ]
+}

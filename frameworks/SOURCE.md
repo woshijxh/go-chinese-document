@@ -9,10 +9,33 @@ source; it never builds or runs it.
 | GORM | v1.31.2 | https://github.com/go-gorm/gorm/tree/v1.31.2 | MIT | `gorm`, `clause`, `logger`, `migrator`, `schema`, `callbacks`, `utils` |
 | Laravel Go | v0.3.0 | https://github.com/laravel/go-framework/tree/v0.3.0 | MIT | `go.laravel.com` and all 72 public subpackages |
 | Goravel | v1.18.1 | https://github.com/goravel/framework/tree/v1.18.1 | MIT | 173 packages; excludes generated `mocks` and the nested `tests` module |
+| Cobra | v1.10.2 | https://github.com/spf13/cobra/tree/v1.10.2 | Apache-2.0 | 2 packages: `cobra`, `doc` |
+| Viper | v1.21.0 | https://github.com/spf13/viper/tree/v1.21.0 | MIT | 1 package: `viper` (nested `remote` module excluded) |
+| zap | v1.28.0 | https://github.com/uber-go/zap/tree/v1.28.0 | MIT | 7 packages: `zap`, `buffer`, `zapcore`, `zapgrpc`, `zapio`, `zaptest`, `zaptest/observer` (nested `exp`, `tools`, `benchmarks`, `assets` excluded) |
+| logrus | v1.10.2 | https://github.com/sirupsen/logrus/tree/v1.10.2 | MIT | 5 packages: `logrus` and `hooks/{slog,syslog,test,writer}` |
+| Testify | v1.12.1 | https://github.com/stretchr/testify/tree/v1.12.1 | MIT | 7 packages: `testify`, `assert`, `assert/yaml`, `http`, `mock`, `require`, `suite`; excludes `_codegen`, `_readme-gofmt` |
+| validator | v10.30.6 | https://github.com/go-playground/validator/tree/v10.30.6 | MIT | 25 packages: root, `non-standard/validators`, and 22 `translations/*`; excludes `_examples` |
+| uuid | v1.6.0 | https://github.com/google/uuid/tree/v1.6.0 | BSD-3-Clause | 1 package: `uuid` |
+| Echo | v4.16.6 | https://github.com/labstack/echo/tree/v4.16.6 | MIT | 2 packages: `echo`, `middleware` |
+| Fiber | v3.8.0 | https://github.com/gofiber/fiber/tree/v3.8.0 | MIT | 41 packages: root and public subpackages; excludes `middleware/openapi/cmd` |
+| chi | v5.5.0 | https://github.com/go-chi/chi/tree/v5.5.0 | MIT | 2 packages: `chi`, `middleware`; excludes `_examples` |
+| Beego | v2.3.10 | https://github.com/beego/beego/tree/v2.3.10 | Apache-2.0 | 65 packages: root, `client/*`, `core/*`, `server/web/*`, `task`; excludes `test` |
+| Hertz | v0.10.6 | https://github.com/cloudwego/hertz/tree/v0.10.6 | Apache-2.0 | 45 packages: root, `pkg/app/*`, `pkg/common/*`, `pkg/network/*`, `pkg/protocol/*`, `pkg/route/*`; excludes `pkg/common/test` and nested `cmd/hz` |
+| sqlx | v1.4.0 | https://github.com/jmoiron/sqlx/tree/v1.4.0 | MIT | 3 packages: `sqlx`, `reflectx`, `types` |
+| pgx | v5.13.0 | https://github.com/jackc/pgx/tree/v5.13.0 | MIT | 12 packages: root, `pgconn`, `pgproto3`, `pgtype`, `pgxpool`, `stdlib`, `tracelog`, etc.; excludes `pgproto3/example` |
+| go-redis | v9.24.1 | https://github.com/redis/go-redis/tree/v9.24.1 | BSD-2-Clause | 7 packages: root and public subpackages; excludes `fuzz`, nested `extra/*` and `example/*`, and e2e packages |
+| MongoDB driver | v2.11.0 | https://github.com/mongodb/mongo-go-driver/tree/v2.11.0 | Apache-2.0 | 26 packages: `bson`, `mongo`, `event`, `options`, `x/*`, etc.; excludes integration/drivertest helpers, nested `ext/awsauth` and `examples` |
+| Ent | v0.14.6 | https://github.com/ent/ent/tree/v0.14.6 | Apache-2.0 | 26 packages: root, `dialect/*`, `entc`, `entc/gen`, `schema/*`, `entql`, `privacy`; excludes nested `entc/integration`, `examples`, `cmd/entfix` |
 
 Snapshot commits: Laravel Go `dd3169b0f6b76af4b5de96b4a7ca2f7c3ba928a8`
 (v0.3.0), Goravel `8e9e77fe952c73fbf7e637b25b2b09c882036e63` (v1.18.1),
-Goravel docs `539ef7a1ea274b8a61f1fe6e41b58fd99b0bcd1e`.
+Goravel docs `539ef7a1ea274b8a61f1fe6e41b58fd99b0bcd1e`. New v0.3.0
+libraries are pinned to the commits listed in the design doc; source trees
+were fetched at the tags above.
+
+The extractor also skips nested Go modules (subdirectories containing their
+own `go.mod`) and `package main` packages for every library, so counts only
+cover the library's main module public API.
 
 Excluded: `internal`, `examples`, `testdata`, `vendor`, and GORM's `utils/tests`
 test helper. `utils/tests` is not an API package. Laravel Go's test helper
@@ -34,6 +57,10 @@ where available:
   text is not copied into this project)
 - Laravel Go: the source comments are English; translations use the glossary
   below. No Laravel documentation text is copied.
+- Cobra, Viper, zap, logrus, Testify, validator, uuid, Echo, Fiber, chi,
+  Beego, Hertz, sqlx, pgx, go-redis, MongoDB driver, Ent: source comments are
+  English; translations use the glossary below. No upstream documentation text
+  is copied.
 - Goravel: https://github.com/goravel/docs/tree/master/zh_CN (MIT) is the
   official Chinese documentation. Its terminology and headings are used to
   review package-level descriptions and the glossary; source comments are
@@ -62,6 +89,70 @@ go run . -root /tmp/laravel-go-src -module go.laravel.com -version v0.3.0 \
 go run . -root /tmp/goravel-src -module github.com/goravel/framework -version v1.18.1 \
   -license MIT -repo https://github.com/goravel/framework -exclude mocks,tests \
   -out ../../frameworks/en/goravel.json
+
+# v0.3.0 libraries (fetch full source trees at the tags below)
+git clone --depth 1 --branch v1.10.2 https://github.com/spf13/cobra.git /tmp/cobra-src
+git clone --depth 1 --branch v1.21.0 https://github.com/spf13/viper.git /tmp/viper-src
+git clone --depth 1 --branch v1.28.0 https://github.com/uber-go/zap.git /tmp/zap-src
+git clone --depth 1 --branch v1.10.2 https://github.com/sirupsen/logrus.git /tmp/logrus-src
+git clone --depth 1 --branch v1.12.1 https://github.com/stretchr/testify.git /tmp/testify-src
+git clone --depth 1 --branch v10.30.6 https://github.com/go-playground/validator.git /tmp/validator-src
+git clone --depth 1 --branch v1.6.0 https://github.com/google/uuid.git /tmp/uuid-src
+git clone --depth 1 --branch v4.16.6 https://github.com/labstack/echo.git /tmp/echo-src
+git clone --depth 1 --branch v3.8.0 https://github.com/gofiber/fiber.git /tmp/fiber-src
+git clone --depth 1 --branch v5.5.0 https://github.com/go-chi/chi.git /tmp/chi-src
+git clone --depth 1 --branch v2.3.10 https://github.com/beego/beego.git /tmp/beego-src
+git clone --depth 1 --branch v0.10.6 https://github.com/cloudwego/hertz.git /tmp/hertz-src
+git clone --depth 1 --branch v1.4.0 https://github.com/jmoiron/sqlx.git /tmp/sqlx-src
+git clone --depth 1 --branch v5.13.0 https://github.com/jackc/pgx.git /tmp/pgx-src
+git clone --depth 1 --branch v9.24.1 https://github.com/redis/go-redis.git /tmp/go-redis-src
+git clone --depth 1 --branch v2.11.0 https://github.com/mongodb/mongo-go-driver.git /tmp/mongo-driver-src
+git clone --depth 1 --branch v0.14.6 https://github.com/ent/ent.git /tmp/ent-src
+
+go run . -root /tmp/cobra-src -module github.com/spf13/cobra -version v1.10.2 \
+  -license Apache-2.0 -repo https://github.com/spf13/cobra -out ../../frameworks/en/cobra.json
+go run . -root /tmp/viper-src -module github.com/spf13/viper -version v1.21.0 \
+  -license MIT -repo https://github.com/spf13/viper -out ../../frameworks/en/viper.json
+go run . -root /tmp/zap-src -module go.uber.org/zap -version v1.28.0 \
+  -license MIT -repo https://github.com/uber-go/zap -out ../../frameworks/en/zap.json
+go run . -root /tmp/logrus-src -module github.com/sirupsen/logrus -version v1.10.2 \
+  -license MIT -repo https://github.com/sirupsen/logrus -out ../../frameworks/en/logrus.json
+go run . -root /tmp/testify-src -module github.com/stretchr/testify -version v1.12.1 \
+  -license MIT -repo https://github.com/stretchr/testify -exclude _codegen,_readme-gofmt \
+  -out ../../frameworks/en/testify.json
+go run . -root /tmp/validator-src -module github.com/go-playground/validator/v10 -version v10.30.6 \
+  -license MIT -repo https://github.com/go-playground/validator -exclude _examples \
+  -out ../../frameworks/en/validator.json
+go run . -root /tmp/uuid-src -module github.com/google/uuid -version v1.6.0 \
+  -license BSD-3-Clause -repo https://github.com/google/uuid -out ../../frameworks/en/uuid.json
+go run . -root /tmp/echo-src -module github.com/labstack/echo/v4 -version v4.16.6 \
+  -license MIT -repo https://github.com/labstack/echo -out ../../frameworks/en/echo.json
+go run . -root /tmp/fiber-src -module github.com/gofiber/fiber/v3 -version v3.8.0 \
+  -license MIT -repo https://github.com/gofiber/fiber -exclude middleware/openapi/cmd \
+  -out ../../frameworks/en/fiber3.json
+go run . -root /tmp/chi-src -module github.com/go-chi/chi/v5 -version v5.5.0 \
+  -license MIT -repo https://github.com/go-chi/chi -exclude _examples \
+  -out ../../frameworks/en/chi.json
+go run . -root /tmp/beego-src -module github.com/beego/beego/v2 -version v2.3.10 \
+  -license Apache-2.0 -repo https://github.com/beego/beego -exclude test \
+  -out ../../frameworks/en/beego.json
+go run . -root /tmp/hertz-src -module github.com/cloudwego/hertz -version v0.10.6 \
+  -license Apache-2.0 -repo https://github.com/cloudwego/hertz -exclude pkg/common/test \
+  -out ../../frameworks/en/hertz.json
+go run . -root /tmp/sqlx-src -module github.com/jmoiron/sqlx -version v1.4.0 \
+  -license MIT -repo https://github.com/jmoiron/sqlx -out ../../frameworks/en/sqlx.json
+go run . -root /tmp/pgx-src -module github.com/jackc/pgx/v5 -version v5.13.0 \
+  -license MIT -repo https://github.com/jackc/pgx -exclude pgproto3/example \
+  -out ../../frameworks/en/pgx.json
+go run . -root /tmp/go-redis-src -module github.com/redis/go-redis/v9 -version v9.24.1 \
+  -license BSD-2-Clause -repo https://github.com/redis/go-redis \
+  -exclude fuzz,maintnotifications/e2e,multidb/e2e -out ../../frameworks/en/goredis.json
+go run . -root /tmp/mongo-driver-src -module go.mongodb.org/mongo-driver/v2 -version v2.11.0 \
+  -license Apache-2.0 -repo https://github.com/mongodb/mongo-go-driver \
+  -exclude x/mongo/driver/integration,x/mongo/driver/drivertest -out ../../frameworks/en/mongo2.json
+go run . -root /tmp/ent-src -module entgo.io/ent -version v0.14.6 \
+  -license Apache-2.0 -repo https://github.com/ent/ent -exclude entc/integration \
+  -out ../../frameworks/en/ent.json
 ```
 
 Then translate the `doc`/`package_doc` fields into `frameworks/zh/` using the

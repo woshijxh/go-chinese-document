@@ -37,6 +37,26 @@ func TestExpandGlobalStructFields(t *testing.T) {
 	}
 }
 
+func TestExpandGlobalStructFieldsPromotesUnexportedEmbedsFromSignatures(t *testing.T) {
+	entries := []Entry{
+		{Key: "demo|hidden|Ping", Kind: KindMethod, Sig: "func (hidden) Ping()", Doc: "探测。", Pkg: "demo", Recv: "hidden", Name: "Ping"},
+		{Key: "demo||Client", Kind: KindType, Sig: "type Client struct {\n\t*hidden\n}", Pkg: "demo", Name: "Client"},
+		{Key: "demo|Client|Close", Kind: KindMethod, Sig: "func (*Client) Close()", Doc: "关闭。", Pkg: "demo", Recv: "Client", Name: "Close"},
+	}
+	out := expandGlobalStructFields(entries)
+	byKey := make(map[string]Entry, len(out))
+	for _, e := range out {
+		byKey[e.Key] = e
+	}
+	promoted, ok := byKey["demo|Client|Ping"]
+	if !ok {
+		t.Fatal("promoted Client.Ping missing")
+	}
+	if promoted.Kind != KindMethod || promoted.Recv != "Client" || promoted.Doc != "探测。" {
+		t.Fatalf("promoted method = %#v", promoted)
+	}
+}
+
 func TestExpandGlobalStructFieldsStopsCycles(t *testing.T) {
 	entries := []Entry{
 		{Key: "demo|A|B", Kind: KindField, Sig: "B", Pkg: "demo", Recv: "A", Name: "B", Embedded: true, VarType: &TypeRef{Pkg: "demo", Name: "B"}},
@@ -52,5 +72,18 @@ func TestExpandGlobalStructFieldsStopsCycles(t *testing.T) {
 	}
 	if !seen["demo|A|A"] || !seen["demo|B|B"] {
 		t.Fatalf("cycle did not promote the opposite embedded field: %v", seen)
+	}
+}
+
+func TestExpandGlobalStructFieldsPromotedEntriesInheritOuterLicense(t *testing.T) {
+	entries := []Entry{
+		{Key: "database/sql|Conn|BeginTx", Kind: KindMethod, Pkg: "database/sql", Recv: "Conn", Name: "BeginTx"},
+		{Key: "github.com/jmoiron/sqlx||Conn", Kind: KindType, Sig: "type Conn struct {\n\t*Conn\n}", Pkg: "github.com/jmoiron/sqlx", Name: "Conn", License: "MIT"},
+		{Key: "github.com/jmoiron/sqlx|Conn|sqlConn", Kind: KindField, Pkg: "github.com/jmoiron/sqlx", Recv: "Conn", Name: "sqlConn", Embedded: true, VarType: &TypeRef{Pkg: "database/sql", Name: "Conn"}},
+	}
+	out := expandGlobalStructFields(entries)
+	promoted := findEntry(t, out, "github.com/jmoiron/sqlx|Conn|BeginTx")
+	if promoted.License != "MIT" {
+		t.Fatalf("promoted license = %q, want MIT", promoted.License)
 	}
 }

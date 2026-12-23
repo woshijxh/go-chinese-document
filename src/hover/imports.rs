@@ -96,7 +96,11 @@ fn parse_spec(tokens: &[Token<'_>], i: usize) -> Option<(Import, usize)> {
         return None;
     }
     let path = unquote(token.text)?;
-    let alias = alias.unwrap_or_else(|| default_alias(&path));
+    let alias = alias.unwrap_or_else(|| {
+        crate::data::package_name(&path)
+            .map(str::to_string)
+            .unwrap_or_else(|| default_alias(&path))
+    });
     Some((Import { alias, path }, j + 1))
 }
 
@@ -179,6 +183,46 @@ mod tests {
         let imports = parse(&lex("import \"math/rand/v2\""));
         assert_eq!(imports[0].alias, "rand");
         assert_eq!(imports[0].path, "math/rand/v2");
+    }
+
+    #[test]
+    fn default_alias_uses_the_declared_package_name() {
+        let imports = parse(&lex(
+            "import (\n\t\"github.com/redis/go-redis/v9\"\n\t\"github.com/go-playground/validator/v10\"\n\t\"go.laravel.com\"\n)",
+        ));
+        assert_eq!(
+            imports[0],
+            Import {
+                alias: "redis".into(),
+                path: "github.com/redis/go-redis/v9".into()
+            }
+        );
+        assert_eq!(
+            imports[1],
+            Import {
+                alias: "validator".into(),
+                path: "github.com/go-playground/validator/v10".into()
+            }
+        );
+        assert_eq!(
+            imports[2],
+            Import {
+                alias: "laravel".into(),
+                path: "go.laravel.com".into()
+            }
+        );
+    }
+
+    #[test]
+    fn explicit_alias_wins_over_the_declared_package_name() {
+        let imports = parse(&lex("import r \"github.com/redis/go-redis/v9\""));
+        assert_eq!(
+            imports[0],
+            Import {
+                alias: "r".into(),
+                path: "github.com/redis/go-redis/v9".into()
+            }
+        );
     }
 
     #[test]
