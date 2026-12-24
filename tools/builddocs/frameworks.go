@@ -101,20 +101,26 @@ func loadFrameworks(dir string) ([]Entry, error) {
 					continue
 				}
 				seen[key] = true
+				container := frameworkContainer(entry.Container)
+				depth := 0
+				if container != ContainerNone {
+					depth = 1
+				}
 				out = append(out, Entry{
-					Key:       key,
-					Kind:      kind,
-					Sig:       entry.Sig,
-					Doc:       strings.TrimSpace(entry.Doc),
-					Pkg:       pkg.Pkg,
-					Recv:      entry.Recv,
-					Name:      entry.Name,
-					URL:       url,
-					Results:   entry.Results,
-					VarType:   entry.VarType,
-					Container: frameworkContainer(entry.Container),
-					Embedded:  entry.Embedded,
-					License:   data.License,
+					Key:            key,
+					Kind:           kind,
+					Sig:            entry.Sig,
+					Doc:            strings.TrimSpace(entry.Doc),
+					Pkg:            pkg.Pkg,
+					Recv:           entry.Recv,
+					Name:           entry.Name,
+					URL:            url,
+					Results:        entry.Results,
+					VarType:        entry.VarType,
+					Container:      container,
+					ContainerDepth: depth,
+					Embedded:       entry.Embedded,
+					License:        data.License,
 				})
 			}
 		}

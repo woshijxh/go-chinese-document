@@ -35,12 +35,14 @@ pub struct Entry {
     pub kind: Kind,
     pub sig: &'static str,
     pub doc: &'static str,
+    pub examples: &'static [&'static str],
     pub pkg: &'static str,
     pub recv: &'static str,
     pub name: &'static str,
     pub results: &'static [TypeRef],
     pub var_type: Option<TypeRef>,
     pub container: Container,
+    pub container_depth: u8,
     pub url: &'static str,
     pub license: &'static str,
 }
@@ -51,6 +53,23 @@ pub fn find(pkg: &str, recv: &str, name: &str) -> Option<&'static Entry> {
         .binary_search_by(|entry| entry.key.cmp(key.as_str()))
         .ok()
         .map(|index| &ENTRIES[index])
+}
+
+pub fn find_key(key: &str) -> Option<&'static Entry> {
+    ENTRIES
+        .binary_search_by(|entry| entry.key.cmp(key))
+        .ok()
+        .map(|index| &ENTRIES[index])
+}
+
+pub fn container_depth(entry: &Entry) -> u8 {
+    if entry.container_depth != 0 {
+        entry.container_depth
+    } else if entry.container != Container::None {
+        1
+    } else {
+        0
+    }
 }
 
 pub fn builtin(name: &str) -> Option<&'static Entry> {
@@ -123,5 +142,15 @@ mod tests {
     fn unknown_symbols_return_none() {
         assert!(find("fmt", "", "NoSuchSymbol").is_none());
         assert!(builtin("no-such-builtin").is_none());
+    }
+
+    #[test]
+    fn finds_entries_by_key_and_reads_container_depth() {
+        assert_eq!(find_key("fmt||Println").map(|entry| entry.name), Some("Println"));
+        assert!(find_key("fmt||NoSuchSymbol").is_none());
+        let extensions = find("crypto/x509", "Certificate", "Extensions").expect("Extensions");
+        assert_eq!(container_depth(extensions), 1);
+        let chains = find("crypto/tls", "ConnectionState", "VerifiedChains").expect("VerifiedChains");
+        assert_eq!(container_depth(chains), 2);
     }
 }

@@ -29,4 +29,15 @@ func TestParsePackageOverview(t *testing.T) {
 	if strings.Contains(e.Doc, "概览") {
 		t.Fatalf("package doc must exclude the toggle button: %q", e.Doc)
 	}
+	if len(e.Examples) != 1 {
+		t.Fatalf("package examples = %#v, want 1", e.Examples)
+	}
+	for _, want := range []string{"示例 (Overview)", "包级示例说明", "overview example", "ok"} {
+		if !strings.Contains(e.Examples[0], want) {
+			t.Fatalf("package example missing %q: %q", want, e.Examples[0])
+		}
+	}
+	if strings.Contains(e.Doc, "overview example") {
+		t.Fatalf("package example must not remain in prose doc: %q", e.Doc)
+	}
 }

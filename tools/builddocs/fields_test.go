@@ -54,12 +54,18 @@ func TestParseStructFields(t *testing.T) {
 	}
 
 	items := findEntry(t, entries, "demo|Thing|Items")
-	if items.Container != ContainerSlice || items.VarType == nil || *items.VarType != (TypeRef{"demo", "Inner", false}) {
-		t.Fatalf("Items container/type = %q/%#v", items.Container, items.VarType)
+	if items.Container != ContainerSlice || items.ContainerDepth != 1 || items.VarType == nil || *items.VarType != (TypeRef{"demo", "Inner", false}) {
+		t.Fatalf("Items container/depth/type = %q/%d/%#v", items.Container, items.ContainerDepth, items.VarType)
 	}
 	byName := findEntry(t, entries, "demo|Thing|ByName")
-	if byName.Container != ContainerMap || byName.VarType == nil || *byName.VarType != (TypeRef{"demo", "Inner", false}) {
-		t.Fatalf("ByName container/type = %q/%#v", byName.Container, byName.VarType)
+	if byName.Container != ContainerMap || byName.ContainerDepth != 1 || byName.VarType == nil || *byName.VarType != (TypeRef{"demo", "Inner", false}) {
+		t.Fatalf("ByName container/depth/type = %q/%d/%#v", byName.Container, byName.ContainerDepth, byName.VarType)
+	}
+	for _, key := range []string{"demo|Thing|Nested", "demo|Thing|Matrix"} {
+		entry := findEntry(t, entries, key)
+		if entry.ContainerDepth != 2 || entry.VarType == nil || *entry.VarType != (TypeRef{"demo", "Inner", false}) {
+			t.Fatalf("%s container/depth/type = %q/%d/%#v", key, entry.Container, entry.ContainerDepth, entry.VarType)
+		}
 	}
 
 	for _, e := range entries {

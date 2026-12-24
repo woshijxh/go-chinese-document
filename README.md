@@ -9,11 +9,13 @@
 - 支持包级符号、方法、接口方法与内嵌接口、类型断言、泛型类型。
 - 悬停包名（如 `http.Get` 的 `http`）或 import 路径字符串显示包级中文概览。
 - 悬停结构体字段（如 `resp.StatusCode`、`http.DefaultClient.Timeout`）显示字段中文说明。
-- 支持链式字段方法（`resp.Body.Close`、`req.URL.Path`）、复合字面量字段名（`http.Response{StatusCode: ...}`）、内嵌 struct 字段/方法提升、单类型 type switch，以及索引/切片/map 字段（`rows[0].Field`、`m[k].Field`）。
+- 支持链式字段方法（`resp.Body.Close`、`req.URL.Path`）、函数/方法调用结果链（`http.Get(...).Body.Close()`、`http.DefaultClient.Do(req).Body.Close()`）、复合字面量字段名（`http.Response{StatusCode: ...}`）、内嵌 struct 字段/方法提升、type switch（单类型精确绑定；`default`/`case nil`/多类型 case 使用 switch 表达式的已知接口类型），以及索引/切片/map 和嵌套容器字段（`rows[0].Field`、`m[k].Field`、`cs.VerifiedChains[0][0].Subject`、`[][]T`、`map[K][]T`）。
+- 悬停 `go.mod` / `go.work` 指令显示中文说明与示例：`module`、`go`、`toolchain`、`godebug`、`require`、`exclude`、`replace`、`retract`、`tool`、`ignore`、`use`。
+- 中文关键字搜索：Search Everywhere 的“Go 文档”分类与命令面板“Go 文档：中文关键字搜索”；可按空白分隔多个关键词，匹配符号名、包名、签名、中文文档及 `go.mod`/`go.work` 指令，选中后通过宿主打开 pkg.go.dev 页面。
 - 可选择隐藏 gopls 悬浮，只显示已收录的中文文档；未收录/项目内/第三方符号不显示悬浮。
 - 支持 21 个热门 Go 框架/库的全量导出 API（Gin v1.12.0、GORM v1.31.2、Laravel Go v0.3.0、Goravel v1.18.1，以及 17 个基础库/Web/数据层库；机器翻译）。
 - 默认 import 别名按 Go 包声明名解析（如 `github.com/redis/go-redis/v9` → `redis`、`go.laravel.com` → `laravel`）；卡片页脚按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT）。
-- 卡片包含签名、中文正文、示例、pkg.go.dev 原文链接、源码许可与社区译本署名。
+- 卡片包含签名、中文正文、示例（含包级示例、标题/说明与输出；长卡片优先保留示例再截断正文）、pkg.go.dev 原文链接、源码许可与社区译本署名。
 - 字符串、注释、raw string 内不触发；超过 2 MiB 的文档不处理。
 
 ## 框架文档
@@ -33,10 +35,17 @@
 - Goravel 使用官方 `zh_CN` 文档校对术语和包级说明；Laravel Go 的术语按 `GLOSSARY.md` 统一。
 - 固定快照版本；用户项目的框架版本可能不同，未收录或新版本符号在关闭“只显示中文文档”时回退 gopls。
 
+## 新功能（0.3.1）
+
+- 示例：提取函数、类型与包级示例的标题、说明与输出，卡片独立保留示例；长正文时优先示例预算
+- 中文关键字搜索：新增 Search Everywhere“Go 文档”分类和命令面板入口，覆盖全部 69,201 条符号及 `go.mod`/`go.work` 指令，并打开 pkg.go.dev 原文
+- 悬停增强：嵌套容器字段、函数调用结果链、`new(T)` 表达式，以及 type switch 的 `default`/`case nil`/多类型 case 回退到已知接口类型
+- `go.mod` / `go.work` 指令中文悬停
+
 ## 新功能（0.3.0）
 
 - 新增 17 个热门 Go 库（常用基础库、Web、数据层/缓存）全量导出 API 中文卡片：新增 26,927 条，21 个框架/库合计 41,715 条原始导出 API
-- 生成 `src/data/docs.rs` 69,201 条（约 45 MB），wasm 约 24 MB，签名安装包约 5 MB；全量保留，未删减数据
+- 生成 `src/data/docs.rs` 69,201 条（约 47 MB），wasm 约 23 MB，签名安装包约 5 MB；全量保留，未删减数据
 - 修复普通 import 的默认别名：`import "github.com/redis/go-redis/v9"` 后可直接写 `redis.NewClient`，`import "go.laravel.com"` 后可直接写 `laravel.New`（按 Go 包声明名解析）
 - 卡片页脚按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT），不再固定为 MIT；内嵌提升条目沿用所在库许可
 - 内嵌 struct 提升支持未导出内嵌类型的导出方法与字段（如 go-redis `Client.Ping`、`Client.Get`）
@@ -78,7 +87,7 @@
 ## 安装
 
 从 `.oiplugin` 安装：**设置 › 插件 › 从插件包文件安装…**，选择
-`woshijxh.go-chinese-document-0.3.0.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
+`woshijxh.go-chinese-document-0.3.1.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
 
 ## 开发
 
@@ -163,7 +172,8 @@ openidea-plugin link
 ## 已知限制
 
 - 不提供快照之外的第三方库、项目自有代码和 `go` 命令文档的中文翻译；隐藏 gopls 悬浮时这些符号不显示悬浮。
-- 嵌套容器（`[][]T`、`map[K][]T`）、函数调用结果上的字段、多类型 `case` 和 `default` 的 type switch 不保证。
+- type switch 的 `default`/`case nil`/多类型 `case` 只回退到 switch 表达式的已知静态接口类型；`any` 等未知类型仍不保证。
+- 中文搜索按空白分词并做子串匹配，不做中文分词；连写后无法匹配的关键词可用空格分隔（如“读取 文件”）。
 - 开启“只显示中文文档”后，未收录/项目内/第三方符号不显示悬浮；这是宿主移除 gopls hover 后的限制。
 - 框架文档是固定版本快照的机器翻译；常用 API 已校对，其余条目可能有术语或语义偏差，以 pkg.go.dev 原文为准。
 - 快照之后新增的 API 没有中文；gopls 英文仍正常显示。

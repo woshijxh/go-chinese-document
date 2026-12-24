@@ -47,8 +47,17 @@ func TestParseFunctionH2(t *testing.T) {
 	if !strings.Contains(e.Doc, "写入标准输出") {
 		t.Fatalf("doc missing Chinese prose: %q", e.Doc)
 	}
-	if !strings.Contains(e.Doc, `fmt.Println("hello")`) {
-		t.Fatalf("doc missing example code: %q", e.Doc)
+	if len(e.Examples) != 1 {
+		t.Fatalf("examples = %#v, want 1 example", e.Examples)
+	}
+	example := e.Examples[0]
+	for _, want := range []string{"示例 (Println)", "这是一个示例说明", `fmt.Println("hello")`, "hello"} {
+		if !strings.Contains(example, want) {
+			t.Fatalf("example missing %q: %q", want, example)
+		}
+	}
+	if strings.Contains(e.Doc, `fmt.Println("hello")`) {
+		t.Fatalf("example code must not remain in prose doc: %q", e.Doc)
 	}
 	want := []TypeRef{{"builtin", "int", false}, {"builtin", "error", false}}
 	if len(e.Results) != len(want) || e.Results[0] != want[0] || e.Results[1] != want[1] {

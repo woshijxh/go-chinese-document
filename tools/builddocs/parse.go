@@ -45,19 +45,21 @@ type TypeRef struct {
 }
 
 type Entry struct {
-	Key       string
-	Kind      Kind
-	Sig       string
-	Doc       string
-	Pkg       string
-	Recv      string
-	Name      string
-	URL       string
-	Results   []TypeRef
-	VarType   *TypeRef
-	Container Container
-	Embedded  bool
-	License   string
+	Key            string
+	Kind           Kind
+	Sig            string
+	Doc            string
+	Examples       []string
+	Pkg            string
+	Recv           string
+	Name           string
+	URL            string
+	Results        []TypeRef
+	VarType        *TypeRef
+	Container      Container
+	ContainerDepth int
+	Embedded       bool
+	License        string
 }
 
 var builtinAllow = map[string]bool{
@@ -166,11 +168,12 @@ func parsePackageOverview(pkg string, root *xhtml.Node) (Entry, bool) {
 		return Entry{}, false
 	}
 	return Entry{
-		Key:  entryKey(pkg, "", ""),
-		Kind: KindPackage,
-		Doc:  serializeNodes(nodes, nil),
-		Pkg:  pkg,
-		URL:  entryURL(pkg, "", ""),
+		Key:      entryKey(pkg, "", ""),
+		Kind:     KindPackage,
+		Doc:      serializeNodes(nodes, nil),
+		Examples: examplesIn(nodes),
+		Pkg:      pkg,
+		URL:      entryURL(pkg, "", ""),
 	}, true
 }
 
@@ -215,21 +218,23 @@ func parseFunc(pkg string, h heading, headings []heading, i int) (Entry, bool) {
 		recv, name = h.id[:dot], h.id[dot+1:]
 		kind = KindMethod
 	}
+	region := docRegion(pre, nextHeadingNode(headings, i))
 	doc := docBetween(pre, nextHeadingNode(headings, i))
-	doc += examplesIn(docRegion(pre, nextHeadingNode(headings, i)))
+	examples := examplesIn(region)
 	if pkg == "builtin" {
 		kind = KindBuiltin
 	}
 	return Entry{
-		Key:     entryKey(pkg, recv, name),
-		Kind:    kind,
-		Sig:     sig,
-		Doc:     doc,
-		Pkg:     pkg,
-		Recv:    recv,
-		Name:    name,
-		URL:     entryURL(pkg, recv, name),
-		Results: typeRefsFromResults(pkg, pre),
+		Key:      entryKey(pkg, recv, name),
+		Kind:     kind,
+		Sig:      sig,
+		Doc:      doc,
+		Examples: examples,
+		Pkg:      pkg,
+		Recv:     recv,
+		Name:     name,
+		URL:      entryURL(pkg, recv, name),
+		Results:  typeRefsFromResults(pkg, pre),
 	}, true
 }
 
@@ -266,19 +271,21 @@ func parseType(pkg string, h heading, headings []heading, i int, st *parseState)
 		previous = node
 	}
 
-	doc := serializeNodesSkipping(region, skip) + examplesIn(region)
+	doc := serializeNodesSkipping(region, skip)
+	examples := examplesIn(region)
 	kind := KindType
 	if pkg == "builtin" {
 		kind = KindBuiltin
 	}
 	out := []Entry{{
-		Key:  entryKey(pkg, "", name),
-		Kind: kind,
-		Sig:  sig,
-		Doc:  doc,
-		Pkg:  pkg,
-		Name: name,
-		URL:  entryURL(pkg, "", name),
+		Key:      entryKey(pkg, "", name),
+		Kind:     kind,
+		Sig:      sig,
+		Doc:      doc,
+		Examples: examples,
+		Pkg:      pkg,
+		Name:     name,
+		URL:      entryURL(pkg, "", name),
 	}}
 	out = append(out, nested...)
 	out = append(out, extractStructFields(pkg, name, sig, qualifiersFromNode(pre))...)
@@ -329,7 +336,7 @@ func extractStructFields(pkg, typeName, sig string, quals map[string]string) []E
 			if name == "" || !ast.IsExported(name) {
 				continue
 			}
-			entry := fieldEntry(pkg, typeName, name, typeText, doc, typeRefFromExpr(pkg, field.Type, quals), ContainerNone)
+			entry := fieldEntry(pkg, typeName, name, typeText, doc, typeRefFromExpr(pkg, field.Type, quals), ContainerNone, 0)
 			entry.Embedded = true
 			out = append(out, entry)
 			continue
@@ -344,51 +351,54 @@ func extractStructFields(pkg, typeName, sig string, quals map[string]string) []E
 			continue
 		}
 		fieldSig := strings.Join(names, ", ") + " " + typeText
-		varType, container := fieldType(pkg, field.Type, quals)
+		varType, container, depth := fieldType(pkg, field.Type, quals)
 		for _, name := range names {
-			out = append(out, fieldEntry(pkg, typeName, name, fieldSig, doc, varType, container))
+			out = append(out, fieldEntry(pkg, typeName, name, fieldSig, doc, varType, container, depth))
 		}
 	}
 	return out
 }
 
-func fieldEntry(pkg, recv, name, sig, doc string, varType *TypeRef, container Container) Entry {
+func fieldEntry(pkg, recv, name, sig, doc string, varType *TypeRef, container Container, depth int) Entry {
 	return Entry{
-		Key:       entryKey(pkg, recv, name),
-		Kind:      KindField,
-		Sig:       sig,
-		Doc:       doc,
-		Pkg:       pkg,
-		Recv:      recv,
-		Name:      name,
-		URL:       entryURL(pkg, recv, name),
-		VarType:   varType,
-		Container: container,
+		Key:            entryKey(pkg, recv, name),
+		Kind:           KindField,
+		Sig:            sig,
+		Doc:            doc,
+		Pkg:            pkg,
+		Recv:           recv,
+		Name:           name,
+		URL:            entryURL(pkg, recv, name),
+		VarType:        varType,
+		Container:      container,
+		ContainerDepth: depth,
 	}
 }
 
-// fieldType separates a field's element/value type from its container. Nested
-// containers keep only one level; the element type of a nested container is nil.
-func fieldType(pkg string, expr ast.Expr, quals map[string]string) (*TypeRef, Container) {
+// fieldType separates a field's element/value type from its container layers.
+// ContainerDepth counts slice, array and map layers around the element/value
+// type, including nested containers such as [][]T and map[K][]T.
+func fieldType(pkg string, expr ast.Expr, quals map[string]string) (*TypeRef, Container, int) {
 	switch e := expr.(type) {
 	case *ast.ParenExpr:
 		return fieldType(pkg, e.X, quals)
 	case *ast.StarExpr:
-		ref, container := fieldType(pkg, e.X, quals)
-		if container == ContainerNone && ref != nil {
+		ref, container, depth := fieldType(pkg, e.X, quals)
+		if depth == 0 && ref != nil {
 			ref.Ptr = true
 		}
-		return ref, container
+		return ref, container, depth
 	case *ast.ArrayType:
-		ref := typeRefFromExpr(pkg, e.Elt, quals)
+		ref, _, depth := fieldType(pkg, e.Elt, quals)
 		if e.Len == nil {
-			return ref, ContainerSlice
+			return ref, ContainerSlice, depth + 1
 		}
-		return ref, ContainerArray
+		return ref, ContainerArray, depth + 1
 	case *ast.MapType:
-		return typeRefFromExpr(pkg, e.Value, quals), ContainerMap
+		ref, _, depth := fieldType(pkg, e.Value, quals)
+		return ref, ContainerMap, depth + 1
 	default:
-		return typeRefFromExpr(pkg, expr, quals), ContainerNone
+		return typeRefFromExpr(pkg, expr, quals), ContainerNone, 0
 	}
 }
 
@@ -847,16 +857,38 @@ func isExampleToggle(n *xhtml.Node) bool {
 	return n.Type == xhtml.ElementNode && n.Data == "div" && strings.HasPrefix(attr(n, "id"), "example_")
 }
 
-func examplesIn(nodes []*xhtml.Node) string {
-	var buf strings.Builder
-	count := 0
+func examplesIn(nodes []*xhtml.Node) []string {
+	var examples []string
 	for _, n := range nodes {
 		walk(n, func(c *xhtml.Node) {
-			if count >= 2 || !isExampleToggle(c) {
+			if len(examples) >= 2 || !isExampleToggle(c) {
 				return
 			}
+			expanded := findElementByClass(c, "expanded")
+			if expanded == nil {
+				expanded = c
+			}
+			var title string
+			var descNodes []*xhtml.Node
+			for child := expanded.FirstChild; child != nil; child = child.NextSibling {
+				if child.Type == xhtml.ElementNode && hasClass(child, "exampleHeading") {
+					walk(child, func(x *xhtml.Node) {
+						if title == "" && x.Type == xhtml.ElementNode && hasClass(x, "text") {
+							title = strings.TrimSpace(nodeText(x))
+						}
+					})
+					continue
+				}
+				if child.Type == xhtml.ElementNode && hasClass(child, "play") {
+					continue
+				}
+				if child.Type == xhtml.TextNode && strings.TrimSpace(child.Data) == "" {
+					continue
+				}
+				descNodes = append(descNodes, child)
+			}
 			var code, output string
-			walk(c, func(x *xhtml.Node) {
+			walk(expanded, func(x *xhtml.Node) {
 				if x.Type != xhtml.ElementNode {
 					return
 				}
@@ -871,21 +903,28 @@ func examplesIn(nodes []*xhtml.Node) string {
 			if code == "" {
 				return
 			}
-			count++
-			buf.WriteString(`<pre><code class="language-go">`)
-			buf.WriteString(escapeCode(code))
-			buf.WriteString("</code></pre>")
-			if output = strings.TrimRight(output, "\n"); output != "" {
-				buf.WriteString("<p>输出：</p><pre><code>")
-				buf.WriteString(escapeCode(output))
-				buf.WriteString("</code></pre>")
+			var example strings.Builder
+			if title != "" {
+				example.WriteString("<h4>")
+				example.WriteString(stdhtml.EscapeString(title))
+				example.WriteString("</h4>")
 			}
+			example.WriteString(serializeNodes(descNodes, nil))
+			example.WriteString(`<pre><code class="language-go">`)
+			example.WriteString(escapeCode(code))
+			example.WriteString("</code></pre>")
+			if output = strings.TrimRight(output, "\n"); output != "" {
+				example.WriteString("<p>输出：</p><pre><code>")
+				example.WriteString(escapeCode(output))
+				example.WriteString("</code></pre>")
+			}
+			examples = append(examples, example.String())
 		})
-		if count >= 2 {
+		if len(examples) >= 2 {
 			break
 		}
 	}
-	return buf.String()
+	return examples
 }
 
 func spanIDs(n *xhtml.Node) map[string]*xhtml.Node {

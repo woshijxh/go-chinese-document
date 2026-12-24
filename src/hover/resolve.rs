@@ -1,19 +1,35 @@
-use crate::data::{self, Container, Entry, Kind};
+use crate::data::{self, Entry, Kind};
 use crate::hover::imports::{self, Import};
 use crate::hover::lexer::{Lexed, Token, TokenKind};
+
+const MAX_INFER_DEPTH: usize = 8;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct TypeRefOwned {
     pkg: String,
     name: String,
     ptr: bool,
-    container: Container,
+    containers: u8,
 }
 
 impl TypeRefOwned {
     fn named(pkg: &str, name: &str, ptr: bool) -> Self {
-        Self { pkg: pkg.to_string(), name: name.to_string(), ptr, container: Container::None }
+        Self { pkg: pkg.to_string(), name: name.to_string(), ptr, containers: 0 }
     }
+}
+
+fn entry_depth(entry: &Entry) -> u8 {
+    data::container_depth(entry)
+}
+
+fn field_reference(entry: &Entry) -> Option<TypeRefOwned> {
+    let target = entry.var_type?;
+    Some(TypeRefOwned {
+        pkg: target.pkg.to_string(),
+        name: target.name.to_string(),
+        ptr: target.ptr,
+        containers: entry_depth(entry),
+    })
 }
 
 enum Receiver {
@@ -23,7 +39,7 @@ enum Receiver {
 
 fn named_receiver(receiver: Receiver) -> Option<Receiver> {
     match receiver {
-        Receiver::Type(reference) if reference.container != Container::None => None,
+        Receiver::Type(reference) if reference.containers != 0 => None,
         other => Some(other),
     }
 }
@@ -85,7 +101,7 @@ fn parse_receiver(
     dot: usize,
     depth: usize,
 ) -> Option<Receiver> {
-    if depth > 4 || dot == 0 {
+    if depth > MAX_INFER_DEPTH || dot == 0 {
         return None;
     }
     let tokens = &lexed.tokens;
@@ -112,6 +128,12 @@ fn parse_receiver(
                     }
                 }
                 if let Some(reference) = infer_field_chain(lexed, import_list, dot - 1, depth) {
+                    return named_receiver(Receiver::Type(reference));
+                }
+                return None;
+            }
+            if dot >= 2 && tokens[dot - 2].kind == TokenKind::Dot {
+                if let Some(reference) = infer_expr_type(lexed, import_list, dot - 1, depth + 1) {
                     return named_receiver(Receiver::Type(reference));
                 }
                 return None;
@@ -184,21 +206,8 @@ fn parse_receiver(
             None
         }
         TokenKind::RBracket => {
-            let close = dot - 1;
-            let open = matching_open(tokens, close, TokenKind::LBracket, TokenKind::RBracket)?;
-            if open == 0 {
-                return None;
-            }
-            let reference = infer_field_chain(lexed, import_list, open - 1, depth)?;
-            if reference.container == Container::None {
-                return None;
-            }
-            return Some(Receiver::Type(TypeRefOwned {
-                pkg: reference.pkg,
-                name: reference.name,
-                ptr: reference.ptr,
-                container: Container::None,
-            }));
+            let reference = infer_expr_type(lexed, import_list, dot - 1, depth + 1)?;
+            return named_receiver(Receiver::Type(reference));
         }
         _ => None,
     }
@@ -235,23 +244,17 @@ fn infer_field_chain(
     };
     let last_name = *names.last()?;
     for &index in &names[1..] {
-        if reference.container != Container::None {
+        if reference.containers != 0 {
             return None;
         }
         let entry = data::find(&reference.pkg, &reference.name, tokens[index].text)?;
         if entry.kind != Kind::Field {
             return None;
         }
-        let target = entry.var_type?;
-        if entry.container != Container::None && index != last_name {
+        if entry_depth(entry) > 0 && index != last_name {
             return None;
         }
-        reference = TypeRefOwned {
-            pkg: target.pkg.to_string(),
-            name: target.name.to_string(),
-            ptr: target.ptr,
-            container: entry.container,
-        };
+        reference = field_reference(entry)?;
     }
     Some(reference)
 }
@@ -263,7 +266,7 @@ fn infer_call_result(
     open: usize,
     depth: usize,
 ) -> Option<TypeRefOwned> {
-    if open == 0 || depth > 4 {
+    if open == 0 || depth > MAX_INFER_DEPTH {
         return None;
     }
     let tokens = &lexed.tokens;
@@ -287,8 +290,8 @@ fn infer_call_result(
             };
         }
     }
-    let receiver = infer_receiver_at(lexed, import_list, receiver_end, depth + 1)?;
-    if receiver.container != Container::None {
+    let receiver = infer_expr_type(lexed, import_list, receiver_end, depth + 1)?;
+    if receiver.containers != 0 {
         return None;
     }
     let entry = data::find(&receiver.pkg, &receiver.name, name)?;
@@ -298,39 +301,107 @@ fn infer_call_result(
     entry.results.first().and_then(result_type)
 }
 
-/// The type of a selector receiver ending at `end`: a variable/field chain, a
-/// call result, or an indexed container element.
-fn infer_receiver_at(
+/// Infers the static type of a value expression ending at `end`: identifiers,
+/// selectors, package variables, composite literals, call results, and indexed
+/// containers.
+fn infer_expr_type(
     lexed: &Lexed<'_>,
     import_list: &[Import],
     end: usize,
     depth: usize,
 ) -> Option<TypeRefOwned> {
-    if depth > 4 {
+    if depth > MAX_INFER_DEPTH {
         return None;
     }
     let tokens = &lexed.tokens;
     match tokens[end].kind {
-        TokenKind::Ident => infer_field_chain(lexed, import_list, end, depth),
-        TokenKind::RParen => {
-            let open = matching_open(tokens, end, TokenKind::LParen, TokenKind::RParen)?;
-            infer_call_result(lexed, import_list, open, depth + 1)
-        }
         TokenKind::RBracket => {
             let open = matching_open(tokens, end, TokenKind::LBracket, TokenKind::RBracket)?;
             if open == 0 {
                 return None;
             }
-            let reference = infer_field_chain(lexed, import_list, open - 1, depth + 1)?;
-            if reference.container == Container::None {
+            let mut reference = infer_expr_type(lexed, import_list, open - 1, depth + 1)?;
+            if reference.containers == 0 {
                 return None;
             }
-            Some(TypeRefOwned {
-                pkg: reference.pkg,
-                name: reference.name,
-                ptr: reference.ptr,
-                container: Container::None,
-            })
+            reference.containers -= 1;
+            Some(reference)
+        }
+        TokenKind::RParen => {
+            let open = matching_open(tokens, end, TokenKind::LParen, TokenKind::RParen)?;
+            if open == 0 {
+                return None;
+            }
+            if tokens[open - 1].kind == TokenKind::Ident {
+                if let Some(reference) = infer_call_result(lexed, import_list, open, depth + 1) {
+                    return Some(reference);
+                }
+                if tokens[open - 1].text == "new" {
+                    let (mut reference, _) = infer_type_expr(tokens, import_list, open + 1, end)?;
+                    reference.ptr = true;
+                    return Some(reference);
+                }
+            }
+            None
+        }
+        TokenKind::RBrace => {
+            let open = matching_open(tokens, end, TokenKind::LBrace, TokenKind::RBrace)?;
+            let mut start = open;
+            if start > 0 && tokens[start - 1].kind == TokenKind::RBracket {
+                let bracket = matching_open(tokens, start - 1, TokenKind::LBracket, TokenKind::RBracket)?;
+                start = bracket;
+            }
+            if start > 0 && tokens[start - 1].kind == TokenKind::Ident {
+                start -= 1;
+                if start >= 2
+                    && tokens[start - 1].kind == TokenKind::Dot
+                    && tokens[start - 2].kind == TokenKind::Ident
+                {
+                    start -= 2;
+                }
+                if start > 0 && matches!(tokens[start - 1].kind, TokenKind::Amp | TokenKind::Star) {
+                    start -= 1;
+                }
+                let (reference, _) = infer_type_expr(tokens, import_list, start, open)?;
+                return Some(reference);
+            }
+            None
+        }
+        TokenKind::Ident => {
+            if end >= 2 && tokens[end - 1].kind == TokenKind::Dot {
+                let recv_end = end - 2;
+                let member = tokens[end].text;
+                if tokens[recv_end].kind == TokenKind::Ident {
+                    let name = tokens[recv_end].text;
+                    if let Some(path) = imports::package_path(import_list, name) {
+                        if !is_locally_declared(tokens, name, recv_end) {
+                            let entry = data::find(path, "", member)?;
+                            return match entry.kind {
+                                Kind::Var => entry.var_type.map(|reference| {
+                                    TypeRefOwned::named(reference.pkg, reference.name, reference.ptr)
+                                }),
+                                Kind::Type | Kind::Builtin => {
+                                    Some(TypeRefOwned::named(path, member, false))
+                                }
+                                _ => None,
+                            };
+                        }
+                    }
+                }
+                let receiver = infer_expr_type(lexed, import_list, recv_end, depth + 1)?;
+                if receiver.containers != 0 {
+                    return None;
+                }
+                let entry = data::find(&receiver.pkg, &receiver.name, member)?;
+                if entry.kind != Kind::Field {
+                    return None;
+                }
+                return field_reference(entry);
+            }
+            match parse_ident_receiver(lexed, import_list, end, depth)? {
+                Receiver::Type(reference) => Some(reference),
+                Receiver::Package(_) => None,
+            }
         }
         _ => None,
     }
@@ -385,7 +456,7 @@ fn infer_var_type(
     before: usize,
     depth: usize,
 ) -> Option<TypeRefOwned> {
-    if depth > 4 {
+    if depth > MAX_INFER_DEPTH {
         return None;
     }
     let func_index = enclosing_function(tokens, before);
@@ -460,7 +531,7 @@ fn declaration_at(
         }
         if tokens[op].kind == TokenKind::Define {
             if is_type_switch_guard(tokens, op + 1) {
-                if let Some(reference) = type_switch_case_type(tokens, import_list, index, before) {
+                if let Some(reference) = type_switch_case_type(tokens, import_list, index, before, op + 1, depth) {
                     return Decl::Type(reference);
                 }
             }
@@ -507,13 +578,15 @@ fn is_type_switch_guard(tokens: &[Token<'_>], start: usize) -> bool {
 }
 
 /// The type of the type-switch variable in the case clause containing `before`.
-/// Only a single-type `case T:` gives a precise type; `default`, `case nil` and
-/// multi-type cases fall back to `None`.
+/// A single-type `case T:` binds the variable to T. `default`, `case nil` and
+/// multi-type cases keep the switch expression's static interface type.
 fn type_switch_case_type(
     tokens: &[Token<'_>],
     import_list: &[Import],
     declare_index: usize,
     before: usize,
+    expr_start: usize,
+    depth: usize,
 ) -> Option<TypeRefOwned> {
     let (body, close) = (0..declare_index).rev().find_map(|i| {
         if tokens[i].kind != TokenKind::Ident || tokens[i].text != "switch" {
@@ -527,6 +600,10 @@ fn type_switch_case_type(
         (before > body && before < close).then_some((body, close))
     })?;
 
+    let switch_type = (tokens[expr_start].kind == TokenKind::Ident)
+        .then(|| infer_var_type(tokens, import_list, tokens[expr_start].text, expr_start, depth + 1))
+        .flatten();
+
     let mut clause = None;
     let mut nesting = 0i32;
     for i in body + 1..close {
@@ -538,7 +615,7 @@ fn type_switch_case_type(
         if nesting == 0 && tokens[i].kind == TokenKind::Ident && matches!(tokens[i].text, "case" | "default") {
             if let Some(start) = clause {
                 if before > start && before < i {
-                    return case_type(tokens, import_list, start, i, before);
+                    return case_type(tokens, import_list, start, i, before, switch_type.as_ref());
                 }
             }
             clause = Some(i);
@@ -546,7 +623,7 @@ fn type_switch_case_type(
     }
     if let Some(start) = clause {
         if before > start && before < close {
-            return case_type(tokens, import_list, start, close, before);
+            return case_type(tokens, import_list, start, close, before, switch_type.as_ref());
         }
     }
     None
@@ -558,9 +635,10 @@ fn case_type(
     start: usize,
     end: usize,
     before: usize,
+    switch_type: Option<&TypeRefOwned>,
 ) -> Option<TypeRefOwned> {
     if tokens[start].text == "default" {
-        return None;
+        return switch_type.cloned();
     }
     let mut nesting = 0i32;
     let mut colon = None;
@@ -584,9 +662,12 @@ fn case_type(
         match tokens[i].kind {
             TokenKind::LParen | TokenKind::LBrace | TokenKind::LBracket => nesting += 1,
             TokenKind::RParen | TokenKind::RBrace | TokenKind::RBracket => nesting -= 1,
-            TokenKind::Comma if nesting == 0 => return None,
+            TokenKind::Comma if nesting == 0 => return switch_type.cloned(),
             _ => {}
         }
+    }
+    if colon == start + 2 && tokens[start + 1].kind == TokenKind::Ident && tokens[start + 1].text == "nil" {
+        return switch_type.cloned();
     }
     infer_type_expr(tokens, import_list, start + 1, colon).map(|(reference, _)| reference)
 }
@@ -1034,37 +1115,17 @@ fn infer_type_expr(
     }
     if i < limit && tokens[i].kind == TokenKind::LBracket {
         if i + 1 < limit && tokens[i + 1].kind == TokenKind::RBracket {
-            let (element, end) = infer_type_expr(tokens, import_list, i + 2, limit)?;
-            if element.container != Container::None {
-                return None;
-            }
-            return Some((
-                TypeRefOwned {
-                    pkg: element.pkg,
-                    name: element.name,
-                    ptr: element.ptr,
-                    container: Container::Slice,
-                },
-                end,
-            ));
+            let (mut element, end) = infer_type_expr(tokens, import_list, i + 2, limit)?;
+            element.containers = element.containers.saturating_add(1);
+            return Some((element, end));
         }
         let close = matching_close(tokens, i, TokenKind::LBracket, TokenKind::RBracket)?;
         if close >= limit {
             return None;
         }
-        let (element, end) = infer_type_expr(tokens, import_list, close + 1, limit)?;
-        if element.container != Container::None {
-            return None;
-        }
-        return Some((
-            TypeRefOwned {
-                pkg: element.pkg,
-                name: element.name,
-                ptr: element.ptr,
-                container: Container::Array,
-            },
-            end,
-        ));
+        let (mut element, end) = infer_type_expr(tokens, import_list, close + 1, limit)?;
+        element.containers = element.containers.saturating_add(1);
+        return Some((element, end));
     }
     if i + 1 < limit
         && tokens[i].kind == TokenKind::Ident
@@ -1075,19 +1136,9 @@ fn infer_type_expr(
         if key_close >= limit {
             return None;
         }
-        let (value, end) = infer_type_expr(tokens, import_list, key_close + 1, limit)?;
-        if value.container != Container::None {
-            return None;
-        }
-        return Some((
-            TypeRefOwned {
-                pkg: value.pkg,
-                name: value.name,
-                ptr: value.ptr,
-                container: Container::Map,
-            },
-            end,
-        ));
+        let (mut value, end) = infer_type_expr(tokens, import_list, key_close + 1, limit)?;
+        value.containers = value.containers.saturating_add(1);
+        return Some((value, end));
     }
     if i >= limit || tokens[i].kind != TokenKind::Ident {
         return None;
@@ -1670,10 +1721,38 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_chains_and_type_switches_return_none() {
+    fn resolves_call_result_chains_and_interface_type_switches() {
         assert_eq!(
             key("import \"net/http\"\nfunc f() { http.Get(\"x\").Body.Close() }", "Close"),
-            None
+            Some("io|ReadCloser|Close")
+        );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f() { http.Get(\"x\").Header.Get(\"x\") }",
+                "Get"
+            ),
+            Some("net/http|Header|Get")
+        );
+        assert_eq!(
+            key(
+                "import \"net/http\"\nfunc f(req *http.Request) { http.DefaultClient.Do(req).Body.Close() }",
+                "Close"
+            ),
+            Some("io|ReadCloser|Close")
+        );
+        assert_eq!(
+            key(
+                "import (\"io\"; \"bytes\"; \"strings\")\nfunc f(r io.Reader) { switch v := r.(type) { case *bytes.Buffer: _ = v; case *bytes.Buffer, *strings.Reader: v.Read(nil) } }",
+                "Read"
+            ),
+            Some("io|Reader|Read")
+        );
+        assert_eq!(
+            key(
+                "import \"io\"\nfunc f(r io.Reader) { switch v := r.(type) { case nil: v.Read(nil) } }",
+                "Read"
+            ),
+            Some("io|Reader|Read")
         );
         assert_eq!(
             key(
@@ -1684,11 +1763,17 @@ mod tests {
         );
         assert_eq!(
             key(
-                "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Client: v.Get(\"x\"); default: _ = v } }",
-                "v"
+                "import \"net/http\"\nfunc f(x any) { switch v := x.(type) { case *http.Client: v.Get(\"x\"); default: v.Get(\"x\") } }",
+                "Get"
             ),
             None
         );
+    }
+
+    #[test]
+    fn resolves_default_type_switch_on_a_known_interface() {
+        let source = "import \"io\"\nfunc f(r io.Reader) { switch v := r.(type) { case nil: _ = v; default: v.Read(nil) } }";
+        assert_eq!(key(source, "Read"), Some("io|Reader|Read"));
     }
 
     #[test]
@@ -1736,6 +1821,20 @@ mod tests {
         assert_eq!(
             key("import \"net/http\"\nfunc f() { m := map[string]http.Cookie{}; _ = m[\"x\"].Name }", "Name"),
             Some("net/http|Cookie|Name")
+        );
+    }
+
+    #[test]
+    fn resolves_nested_container_fields_and_new_expressions() {
+        let tls = "import \"crypto/tls\"\nfunc f(cs tls.ConnectionState) { _ = cs.VerifiedChains[0][0].Subject }";
+        assert_eq!(key(tls, "Subject"), Some("crypto/x509|Certificate|Subject"));
+        let slice = "import \"crypto/x509\"\nfunc f(groups [][]*x509.Certificate) { _ = groups[0][0].Subject }";
+        assert_eq!(key(slice, "Subject"), Some("crypto/x509|Certificate|Subject"));
+        let map = "import \"crypto/x509\"\nfunc f(m map[string][]*x509.Certificate) { _ = m[\"x\"][0].Subject }";
+        assert_eq!(key(map, "Subject"), Some("crypto/x509|Certificate|Subject"));
+        assert_eq!(
+            key("import \"net/http\"\nfunc f() { _ = new(http.Response).StatusCode }", "StatusCode"),
+            Some("net/http|Response|StatusCode")
         );
     }
 

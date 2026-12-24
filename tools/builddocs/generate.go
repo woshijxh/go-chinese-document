@@ -25,12 +25,20 @@ func GenerateRust(entries []Entry, goVersion, sourceCommit string) string {
 		fmt.Fprintf(&b, "        kind: %s,\n", rustKind(e.Kind))
 		fmt.Fprintf(&b, "        sig: %s,\n", rustQuote(e.Sig))
 		fmt.Fprintf(&b, "        doc: %s,\n", rustQuote(doc))
+		var examples []string
+		for _, example := range e.Examples {
+			if md := RenderMarkdownForPkg(parseDocNodes(example), e.Pkg); md != "" {
+				examples = append(examples, md)
+			}
+		}
+		fmt.Fprintf(&b, "        examples: &[%s],\n", rustStringSlice(examples))
 		fmt.Fprintf(&b, "        pkg: %s,\n", rustQuote(e.Pkg))
 		fmt.Fprintf(&b, "        recv: %s,\n", rustQuote(e.Recv))
 		fmt.Fprintf(&b, "        name: %s,\n", rustQuote(e.Name))
 		fmt.Fprintf(&b, "        results: &[%s],\n", rustTypeRefs(e.Results))
 		fmt.Fprintf(&b, "        var_type: %s,\n", rustOptionalTypeRef(e.VarType))
 		fmt.Fprintf(&b, "        container: %s,\n", rustContainer(e.Container))
+		fmt.Fprintf(&b, "        container_depth: %d,\n", e.ContainerDepth)
 		fmt.Fprintf(&b, "        url: %s,\n", rustQuote(e.URL))
 		fmt.Fprintf(&b, "        license: %s,\n", rustQuote(e.License))
 		b.WriteString("    },\n")
@@ -77,6 +85,14 @@ func rustTypeRefs(refs []TypeRef) string {
 	parts := make([]string, 0, len(refs))
 	for _, r := range refs {
 		parts = append(parts, rustTypeRef(r))
+	}
+	return strings.Join(parts, ", ")
+}
+
+func rustStringSlice(items []string) string {
+	parts := make([]string, 0, len(items))
+	for _, item := range items {
+		parts = append(parts, rustQuote(item))
 	}
 	return strings.Join(parts, ", ")
 }

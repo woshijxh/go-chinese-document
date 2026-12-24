@@ -1,5 +1,6 @@
 mod data;
 mod hover;
+mod search;
 mod settings_sync;
 
 use openidea_plugin::host::{self, Project};
@@ -34,10 +35,18 @@ impl Plugin for GoChineseDocument {
     fn run_command(
         &mut self,
         id: &str,
-        _ctx: &Invocation,
-        _arg: Option<&str>,
+        ctx: &Invocation,
+        arg: Option<&str>,
     ) -> Result<Option<String>, Error> {
-        Err(format!("unknown command {id}").into())
+        match id {
+            search::COMMAND_OPEN => {
+                let arg = arg.ok_or_else(|| Error::Invalid("缺少文档标识".into()))?;
+                search::open_arg(arg)?;
+                Ok(None)
+            }
+            search::COMMAND_SEARCH => search::run_search_command(ctx),
+            _ => Err(format!("unknown command {id}").into()),
+        }
     }
 }
 
@@ -132,7 +141,7 @@ fn prompt_reload(project: &Project, hide: bool) {
     }
 }
 
-register_plugin!(GoChineseDocument, hover);
+register_plugin!(GoChineseDocument, hover, search);
 
 #[cfg(test)]
 mod tests {

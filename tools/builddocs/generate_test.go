@@ -9,9 +9,10 @@ func TestGenerateRust(t *testing.T) {
 	entries := []Entry{
 		{
 			Key: "fmt||Println", Kind: KindFunc,
-			Sig: `func Println(a ...any) (n int, err error)`,
-			Doc: `<p>写入标准输出。</p>`,
-			Pkg: "fmt", Name: "Println",
+			Sig:      `func Println(a ...any) (n int, err error)`,
+			Doc:      `<p>写入标准输出。</p>`,
+			Examples: []string{`<h4>示例 (Println)</h4><pre><code class="language-go">fmt.Println("hi")</code></pre>`},
+			Pkg:      "fmt", Name: "Println",
 			URL:     "https://pkg.go.dev/fmt#Println",
 			Results: []TypeRef{{"builtin", "int", false}, {"builtin", "error", false}},
 		},
@@ -56,6 +57,9 @@ func TestGenerateRust(t *testing.T) {
 		"// @generated",
 		"use super::{Container, Entry, Kind, TypeRef};",
 		`container: Container::None`,
+		`container_depth: 0`,
+		"examples: &[\"#### 示例 (Println)\\n\\n```go\\nfmt.Println(\\\"hi\\\")\\n```\"]",
+		`examples: &[]`,
 		"pub static ENTRIES: &[Entry]",
 		`pub const GO_VERSION: &str = "go1.27.1";`,
 		`pub const SOURCE_COMMIT: &str = "abc123";`,

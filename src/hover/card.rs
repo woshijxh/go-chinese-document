@@ -44,21 +44,85 @@ pub fn render(entry: &Entry) -> String {
     };
     let suffix = format!("\n\n---\n\n{footer}");
 
-    let mut doc = entry.doc.trim().to_string();
-    let max_doc = MAX_CARD.saturating_sub(prefix.len() + suffix.len() + "…".len() + 8);
-    if doc.len() > max_doc {
-        doc = format!("{}…", truncate_utf8(&doc, max_doc));
+    let doc = entry.doc.trim();
+    let mut examples = String::new();
+    for example in entry.examples {
+        let example = example.trim();
+        if example.is_empty() {
+            continue;
+        }
+        if !examples.is_empty() {
+            examples.push_str("\n\n");
+        }
+        examples.push_str(example);
     }
-    if let Some(fence) = open_fence(&doc) {
-        doc.push('\n');
-        doc.push_str(&fence);
-        doc.push('\n');
-    }
+    let budget = MAX_CARD.saturating_sub(prefix.len() + suffix.len() + 8);
+    let body = if examples.is_empty() {
+        truncate_fragment(doc, budget)
+    } else {
+        let examples = truncate_fragment(&examples, budget);
+        let sep = if doc.is_empty() || examples.is_empty() { "" } else { "\n\n" };
+        let doc_budget = budget.saturating_sub(examples.len() + sep.len());
+        let doc = truncate_fragment(doc, doc_budget);
+        if doc.is_empty() {
+            examples
+        } else if examples.is_empty() {
+            doc
+        } else {
+            format!("{doc}{sep}{examples}")
+        }
+    };
 
-    if doc.is_empty() {
+    if body.is_empty() {
         format!("{prefix}{footer}")
     } else {
-        format!("{prefix}{doc}{suffix}")
+        format!("{prefix}{body}{suffix}")
+    }
+}
+
+fn truncate_fragment(text: &str, max: usize) -> String {
+    let text = text.trim();
+    if max == 0 {
+        return String::new();
+    }
+    if text.len() <= max {
+        if let Some(fence) = open_fence(text) {
+            let needed = fence.len() + 2;
+            if text.len() + needed <= max {
+                return format!("{text}\n{fence}\n");
+            }
+        } else {
+            return text.to_string();
+        }
+    }
+    let ellipsis = '…'.len_utf8();
+    if max < ellipsis {
+        return String::new();
+    }
+    let mut cut = max.saturating_sub(ellipsis).min(text.len());
+    while cut > 0 && !text.is_char_boundary(cut) {
+        cut -= 1;
+    }
+    loop {
+        let mut out = format!("{}…", &text[..cut]);
+        if let Some(fence) = open_fence(&out) {
+            let needed = fence.len() + 2;
+            if out.len() + needed <= max {
+                out.push('\n');
+                out.push_str(&fence);
+                out.push('\n');
+                return out;
+            }
+            if cut == 0 {
+                return String::new();
+            }
+            cut = cut.saturating_sub(needed);
+            while cut > 0 && !text.is_char_boundary(cut) {
+                cut -= 1;
+            }
+            continue;
+        }
+        return out;
     }
 }
 
@@ -148,8 +212,12 @@ mod tests {
         let entry = crate::data::package("fmt").expect("missing fmt package");
         let md = render(entry);
         assert!(md.contains("### 中文文档 · Go 1.27.1 标准库 · fmt · 包"), "card:\n{md}");
-        assert!(!md.contains("```go"), "package card has a code block:\n{md}");
         assert!(md.contains("fmt 包"), "card:\n{md}");
+        assert!(md.contains("#### 示例 (Formats)"), "card:\n{md}");
+        assert!(
+            !md.contains("```go\nfunc Println"),
+            "package card must not start with a signature code block:\n{md}"
+        );
     }
 
     #[test]
@@ -175,12 +243,14 @@ mod tests {
             kind: Kind::Func,
             sig: "func New()",
             doc: "创建应用。",
+            examples: &[],
             pkg: "example.com/fw",
             recv: "",
             name: "New",
             results: &[],
             var_type: None,
             container: crate::data::Container::None,
+            container_depth: 0,
             url: "https://pkg.go.dev/example.com/fw#New",
             license,
         }
@@ -228,12 +298,14 @@ mod tests {
             kind: Kind::Type,
             sig: "type Y string",
             doc: "正文\n\n```go\nfunc x()",
+            examples: &[],
             pkg: "x",
             recv: "",
             name: "Y",
             results: &[],
             var_type: None,
             container: crate::data::Container::None,
+            container_depth: 0,
             url: "https://pkg.go.dev/x#Y",
             license: "",
         };
@@ -258,17 +330,45 @@ mod tests {
             kind: Kind::Type,
             sig: "type Y struct{}",
             doc,
+            examples: &[],
             pkg: "x",
             recv: "",
             name: "Y",
             results: &[],
             var_type: None,
             container: crate::data::Container::None,
+            container_depth: 0,
             url: "https://pkg.go.dev/x#Y",
             license: "",
         };
         let md = render(&entry);
         assert!(md.len() <= 16 * 1024, "card is {} bytes", md.len());
         assert!(md.contains("完整文档"), "card lost its footer:\n{md}");
+    }
+
+    #[test]
+    fn keeps_examples_when_truncating_long_documents() {
+        let doc: &'static str = Box::leak("中".repeat(20000).into_boxed_str());
+        let entry = Entry {
+            key: "x||Y",
+            kind: Kind::Type,
+            sig: "type Y struct{}",
+            doc,
+            examples: &["#### 示例 (Y)\n\n```go\nvar y Y\n```"],
+            pkg: "x",
+            recv: "",
+            name: "Y",
+            results: &[],
+            var_type: None,
+            container: crate::data::Container::None,
+            container_depth: 0,
+            url: "https://pkg.go.dev/x#Y",
+            license: "",
+        };
+        let md = render(&entry);
+        assert!(md.len() <= 16 * 1024, "card is {} bytes", md.len());
+        assert!(md.contains("#### 示例 (Y)"), "examples were truncated away:\n{md}");
+        assert!(md.contains("完整文档"), "card lost its footer:\n{md}");
+        assert_eq!(md.matches("```").count() % 2, 0, "card:\n{md}");
     }
 }

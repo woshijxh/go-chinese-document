@@ -1,4 +1,5 @@
 pub mod card;
+pub mod gomod;
 pub mod imports;
 pub mod lexer;
 pub mod resolve;
@@ -19,6 +20,12 @@ pub fn hover_with(
     hide_empty_docs: bool,
     hide_lsp: bool,
 ) -> Option<Hover> {
+    if doc.language == "go.mod" || doc.language == "go.work" {
+        if doc.text.len() > MAX_DOCUMENT {
+            return None;
+        }
+        return gomod::hover(doc, at);
+    }
     if doc.language != "go" {
         return None;
     }
@@ -215,6 +222,30 @@ mod tests {
         let source = "fmt.Println(\"hi\")";
         assert!(hover(&document(source, "/tmp/a.md", "markdown"), position(source, "Println")).is_none());
         assert!(hover(&document(source, "/tmp/go.mod", "go"), position(source, "Println")).is_none());
+    }
+
+    #[test]
+    fn hovers_go_mod_and_work_directives() {
+        let mod_source = "module example.com/project\n\ngo 1.24\n";
+        let card = hover_with(
+            &document(mod_source, "/tmp/go.mod", "go.mod"),
+            position(mod_source, "module"),
+            false,
+            false,
+        )
+        .expect("no go.mod directive hover");
+        assert!(card.markdown.contains("go.mod 指令 · module"), "{}", card.markdown);
+        assert!(card.markdown.contains("模块路径"), "{}", card.markdown);
+        let work_source = "go 1.24\n\nuse ./app\n";
+        let card = hover_with(
+            &document(work_source, "/tmp/go.work", "go.work"),
+            position(work_source, "use"),
+            false,
+            true,
+        )
+        .expect("no go.work directive hover");
+        assert!(card.markdown.contains("go.work 指令 · use"), "{}", card.markdown);
+        assert!(card.markdown.contains("工作区"), "{}", card.markdown);
     }
 
     #[test]

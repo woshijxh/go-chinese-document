@@ -1,13 +1,15 @@
 id = "woshijxh.go-chinese-document"
 name = "Go 中文文档"
-version = "0.3.0"
+version = "0.3.1"
 description = """
 在 OpenIDEA 里悬停 Go 标准库符号时，于 gopls 英文悬浮下方追加离线中文文档；也可以只显示中文文档（隐藏 gopls 悬浮）。
 
 **支持**
 - Go 1.27.1 快照的 180 个公开标准库包 + builtin
 - 函数、类型、方法、常量、变量、结构体字段、内置符号
-- 包名/import 路径、链式字段方法（`resp.Body.Close`）、复合字面量字段名、内嵌 struct 字段提升、内嵌方法、单类型 type switch、索引/切片/map 字段
+- 包名/import 路径、链式字段方法（`resp.Body.Close`）、函数/方法调用结果链、嵌套容器字段、复合字面量字段名、内嵌 struct 字段提升、内嵌方法、type switch、索引/切片/map 字段
+- `go.mod` / `go.work` 指令中文悬停
+- 中文关键字搜索（Search Everywhere “Go 文档”分类与命令面板“Go 文档：中文关键字搜索”），结果可打开 pkg.go.dev 原文
 - Gin v1.12.0 / GORM v1.31.2 / Laravel Go v0.3.0 / Goravel v1.18.1，以及 Cobra / Viper / zap / logrus / Testify / validator / uuid / Echo / Fiber v3 / chi / Beego / Hertz / sqlx / pgx / go-redis / MongoDB Go 驱动 v2 / Ent 全量导出 API（基于源码注释的机器翻译）
 - 默认 import 别名按 Go 包声明名解析（如 `github.com/redis/go-redis/v9` → `redis`、`go.laravel.com` → `laravel`）；卡片按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT），内嵌提升条目沿用所在库许可
 - 不联网；默认只读，不写项目文件
@@ -21,6 +23,12 @@ description = """
 - 不覆盖快照之外的第三方库、项目自有代码和 `go` 命令文档
 """
 change-notes = """
+0.3.1
+- 函数、类型与包级示例提取标题、说明和输出，卡片独立展示；长正文优先保留示例
+- 新增中文关键字搜索：Search Everywhere“Go 文档”分类与命令面板入口，覆盖 69,201 条符号及 go.mod/go.work 指令，并可打开 pkg.go.dev 原文
+- 悬停支持嵌套容器字段、函数/方法调用结果链、new(T) 表达式，以及 type switch 的 default/case nil/多类型 case 回退到已知静态接口类型
+- 新增 go.mod / go.work 指令中文悬停；生成数据 69,201 条（docs.rs 约 47 MB、wasm 约 23 MB）
+
 0.3.0
 - 新增 17 个热门 Go 库（常用基础库、Web、数据层/缓存）全量导出 API 中文卡片；21 个框架/库原始导出 API 41,715 条，合并标准库后生成 69,201 条（docs.rs 约 45 MB、wasm 约 24 MB、签名安装包约 5 MB）
 - 修复普通 import 的默认别名：优先使用 Go 包声明名（`github.com/redis/go-redis/v9` → `redis`、`go.laravel.com` → `laravel`，无需显式别名）
@@ -48,7 +56,7 @@ categories = ["languages", "tools"]
 icon = "icon.svg"
 engines.openidea = "^1.22"
 wasm = "dist/plugin.wasm"
-activation = ["on-event:settings-changed", "on-language:go"]
+activation = ["on-event:settings-changed", "on-language:go", "on-language:go.mod", "on-language:go.work"]
 
 [capabilities]
 required = ["project.read", "events"]
@@ -59,4 +67,17 @@ schema = "settings.schema.json"
 
 [[contributes.providers]]
 kinds = ["hover"]
-languages = ["go"]
+languages = ["go", "go.mod", "go.work"]
+
+[[contributes.searchCategories]]
+id = "go-docs"
+title = "Go 文档"
+
+[[contributes.commands]]
+id = "search"
+title = "Go 文档：中文关键字搜索"
+
+[[contributes.commands]]
+id = "open"
+title = "打开 Go 文档链接"
+hidden = true
