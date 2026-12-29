@@ -1,8 +1,9 @@
 use crate::data::{self, Entry, Kind, ENTRIES};
+use crate::hover::card;
 use crate::hover::gomod::{self, Directive};
 use openidea_plugin::host;
 use openidea_plugin::search::{SearchItem, SearchPage, SearchProvider, SearchTarget};
-use openidea_plugin::{Error, Invocation, NotificationLevel, PickItem};
+use openidea_plugin::{ContentTab, Error, Invocation, NotificationLevel, PickItem};
 
 pub const CATEGORY_ID: &str = "go-docs";
 pub const COMMAND_OPEN: &str = "open";
@@ -13,6 +14,10 @@ const MAX_RESULTS: usize = 100;
 const MAX_PICK_RESULTS: u32 = 20;
 const MAX_TITLE_BYTES: usize = 1024;
 const MAX_DESCRIPTION_BYTES: usize = 1024;
+const MAX_TAB_KEY_UNITS: usize = 128;
+const MAX_TAB_TITLE_UNITS: usize = 256;
+#[cfg(test)]
+const MAX_TAB_CONTENT_UNITS: usize = 1 << 20;
 
 enum HitRef {
     Entry(&'static Entry),
@@ -296,8 +301,9 @@ fn search_items(query: &str, limit: u32) -> Result<(Vec<SearchItem>, bool), Erro
                 } else {
                     format!("{} · {}", directive.summary, body)
                 };
+                let id = directive_id(directive);
                 SearchItem {
-                    id: format!("directive:{}:{}", directive.file, directive.name),
+                    id: id.clone(),
                     title: truncate_bytes(
                         &format!("{} 指令：{}", directive.file, directive.name),
                         MAX_TITLE_BYTES,
@@ -305,7 +311,7 @@ fn search_items(query: &str, limit: u32) -> Result<(Vec<SearchItem>, bool), Erro
                     description: Some(truncate_bytes(&description, MAX_DESCRIPTION_BYTES)),
                     target: SearchTarget::Command {
                         id: COMMAND_OPEN.to_string(),
-                        arg: Some(format!("url:{}", directive.url)),
+                        arg: Some(id),
                     },
                 }
             }
@@ -323,12 +329,83 @@ fn item_arg(item: &SearchItem) -> Option<&str> {
     }
 }
 
-pub fn open_arg(arg: &str) -> Result<(), Error> {
-    if let Some(url) = arg.strip_prefix("url:") {
-        return host::open_url(url);
+fn directive_id(directive: &Directive) -> String {
+    format!("directive:{}:{}", directive.file, directive.name)
+}
+
+fn truncate_utf16(text: &str, max: usize) -> String {
+    if max == 0 {
+        return String::new();
+    }
+    if text.encode_utf16().count() <= max {
+        return text.to_string();
+    }
+    let mut out = String::new();
+    let mut used = 0;
+    for ch in text.chars() {
+        let width = ch.len_utf16();
+        if used + width > max - 1 {
+            break;
+        }
+        out.push(ch);
+        used += width;
+    }
+    out.push('…');
+    out
+}
+
+fn label(text: &str, max: usize) -> String {
+    let cleaned: String = text.chars().filter(|ch| !ch.is_control()).collect();
+    truncate_utf16(&cleaned, max)
+}
+
+fn content(text: &str) -> String {
+    if text.contains('\0') {
+        text.replace('\0', "")
+    } else {
+        text.to_string()
+    }
+}
+
+fn entry_tab(entry: &Entry) -> ContentTab {
+    ContentTab {
+        key: label(entry.key, MAX_TAB_KEY_UNITS),
+        title: label(&format!("{} · 中文文档", entry_title(entry)), MAX_TAB_TITLE_UNITS),
+        file_name: None,
+        language: Some("markdown".to_string()),
+        content: content(&card::render_page(entry)),
+        read_only: true,
+        actions: Vec::new(),
+    }
+}
+
+fn directive_tab(directive: &Directive) -> ContentTab {
+    ContentTab {
+        key: label(&directive_id(directive), MAX_TAB_KEY_UNITS),
+        title: label(
+            &format!("{} 指令：{} · 中文文档", directive.file, directive.name),
+            MAX_TAB_TITLE_UNITS,
+        ),
+        file_name: None,
+        language: Some("markdown".to_string()),
+        content: content(&gomod::markdown(directive)),
+        read_only: true,
+        actions: Vec::new(),
+    }
+}
+
+fn document_tab(arg: &str) -> Result<ContentTab, Error> {
+    if let Some(rest) = arg.strip_prefix("directive:") {
+        let (file, name) = rest.split_once(':').ok_or_else(|| Error::NotFound(arg.to_string()))?;
+        let directive = gomod::find(file, name).ok_or_else(|| Error::NotFound(arg.to_string()))?;
+        return Ok(directive_tab(directive));
     }
     let entry = data::find_key(arg).ok_or_else(|| Error::NotFound(arg.to_string()))?;
-    host::open_url(entry.url)
+    Ok(entry_tab(entry))
+}
+
+pub fn open_arg(arg: &str) -> Result<(), Error> {
+    host::open_content_tab(&document_tab(arg)?)
 }
 
 pub fn run_search_command(_ctx: &Invocation) -> Result<Option<String>, Error> {
@@ -446,6 +523,13 @@ mod tests {
             .expect("module directive should match");
         assert!(directive.title.contains("go.mod"), "{}", directive.title);
         assert!(directive.description.as_deref().unwrap_or("").contains("模块路径"));
+        assert_eq!(
+            directive.target,
+            SearchTarget::Command {
+                id: COMMAND_OPEN.to_string(),
+                arg: Some("directive:go.mod:module".to_string()),
+            }
+        );
     }
 
     #[test]
@@ -461,15 +545,62 @@ mod tests {
     }
 
     #[test]
-    fn opens_entries_and_urls_through_the_host() {
+    fn opens_entries_and_directives_as_local_markdown_tabs() {
         let mock = MockHost::install();
         open_arg("fmt||Println").expect("open entry");
-        open_arg("url:https://go.dev/ref/mod").expect("open url");
-        assert_eq!(
-            mock.opened_urls(),
-            ["https://pkg.go.dev/fmt#Println", "https://go.dev/ref/mod"]
-        );
+        open_arg("directive:go.mod:module").expect("open directive");
+        assert!(mock.opened_urls().is_empty());
         assert!(open_arg("fmt||NoSuchSymbol").is_err());
+        assert!(open_arg("url:https://go.dev/ref/mod").is_err());
+        assert!(open_arg("directive:go.mod:no_such_directive").is_err());
+    }
+
+    #[test]
+    fn builds_local_markdown_tabs_with_official_links() {
+        let tab = document_tab("fmt||Println").expect("entry tab");
+        assert_eq!(tab.key, "fmt||Println");
+        assert!(tab.title.contains("fmt.Println"), "{}", tab.title);
+        assert_eq!(tab.language.as_deref(), Some("markdown"));
+        assert!(tab.read_only);
+        assert!(tab.file_name.is_none());
+        assert!(tab.actions.is_empty());
+        assert!(tab.content.contains("写入标准输出"));
+        assert!(tab
+            .content
+            .contains("[打开官网（pkg.go.dev）](https://pkg.go.dev/fmt#Println)"));
+
+        let tab = document_tab("directive:go.mod:module").expect("directive tab");
+        assert_eq!(tab.key, "directive:go.mod:module");
+        assert!(tab.title.contains("go.mod"), "{}", tab.title);
+        assert_eq!(tab.language.as_deref(), Some("markdown"));
+        assert!(tab.read_only);
+        assert!(tab.content.contains("模块路径"));
+        assert!(tab
+            .content
+            .contains("[打开官网（Go 模块参考）](https://go.dev/ref/mod)"));
+    }
+
+    #[test]
+    fn document_tabs_fit_host_limits() {
+        let check = |tab: ContentTab| {
+            let key_len = tab.key.encode_utf16().count();
+            assert!((1..=MAX_TAB_KEY_UNITS).contains(&key_len), "{:?}", tab.key);
+            assert!(!tab.key.chars().any(char::is_control), "{:?}", tab.key);
+            let title_len = tab.title.encode_utf16().count();
+            assert!((1..=MAX_TAB_TITLE_UNITS).contains(&title_len), "{:?}", tab.title);
+            assert!(!tab.title.chars().any(char::is_control), "{:?}", tab.title);
+            let language = tab.language.as_deref().unwrap_or("");
+            assert!(language.len() <= 64);
+            assert!(!language.chars().any(char::is_control));
+            assert!(tab.content.encode_utf16().count() <= MAX_TAB_CONTENT_UNITS);
+            assert!(!tab.content.contains('\0'));
+        };
+        for entry in ENTRIES {
+            check(entry_tab(entry));
+        }
+        for directive in gomod::DIRECTIVES {
+            check(directive_tab(directive));
+        }
     }
 
     #[test]

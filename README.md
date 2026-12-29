@@ -11,7 +11,7 @@
 - 悬停结构体字段（如 `resp.StatusCode`、`http.DefaultClient.Timeout`）显示字段中文说明。
 - 支持链式字段方法（`resp.Body.Close`、`req.URL.Path`）、函数/方法调用结果链（`http.Get(...).Body.Close()`、`http.DefaultClient.Do(req).Body.Close()`）、复合字面量字段名（`http.Response{StatusCode: ...}`）、内嵌 struct 字段/方法提升、type switch（单类型精确绑定；`default`/`case nil`/多类型 case 使用 switch 表达式的已知接口类型），以及索引/切片/map 和嵌套容器字段（`rows[0].Field`、`m[k].Field`、`cs.VerifiedChains[0][0].Subject`、`[][]T`、`map[K][]T`）。
 - 悬停 `go.mod` / `go.work` 指令显示中文说明与示例：`module`、`go`、`toolchain`、`godebug`、`require`、`exclude`、`replace`、`retract`、`tool`、`ignore`、`use`。
-- 中文关键字搜索：Search Everywhere 的“Go 文档”分类与命令面板“Go 文档：中文关键字搜索”；可按空白分隔多个关键词，匹配符号名、包名、签名、中文文档及 `go.mod`/`go.work` 指令，选中后通过宿主打开 pkg.go.dev 页面。
+- 中文关键字搜索：Search Everywhere 的“Go 文档”分类与命令面板“Go 文档：中文关键字搜索”；可按空白分隔多个关键词，匹配符号名、包名、签名、中文文档及 `go.mod`/`go.work` 指令，选中后在标签页打开本地中文译文（完整正文与示例），页内可打开 pkg.go.dev 原文。
 - 可选择隐藏 gopls 悬浮，只显示已收录的中文文档；未收录/项目内/第三方符号不显示悬浮。
 - 支持 21 个热门 Go 框架/库的全量导出 API（Gin v1.12.0、GORM v1.31.2、Laravel Go v0.3.0、Goravel v1.18.1，以及 17 个基础库/Web/数据层库；机器翻译）。
 - 默认 import 别名按 Go 包声明名解析（如 `github.com/redis/go-redis/v9` → `redis`、`go.laravel.com` → `laravel`）；卡片页脚按库显示实际源码许可（Apache-2.0 / BSD-2-Clause / BSD-3-Clause / MIT）。
@@ -34,6 +34,12 @@
 - GORM 官方中文文档仓库没有再分发许可，因此未复制其文本；翻译基于 MIT 源码和 API 行为。
 - Goravel 使用官方 `zh_CN` 文档校对术语和包级说明；Laravel Go 的术语按 `GLOSSARY.md` 统一。
 - 固定快照版本；用户项目的框架版本可能不同，未收录或新版本符号在关闭“只显示中文文档”时回退 gopls。
+
+## 新功能（0.3.2）
+
+- 中文关键字搜索结果改为在标签页打开本地中文译文，展示完整正文与示例（不再受悬停卡片 16KB 限制），页内提供“打开官网（pkg.go.dev）”链接
+- `go.mod` / `go.work` 指令搜索结果同样打开本地中文译文标签页
+- 悬停卡片页脚官网链接文案改为“打开官网（pkg.go.dev）”
 
 ## 新功能（0.3.1）
 
@@ -87,7 +93,7 @@
 ## 安装
 
 从 `.oiplugin` 安装：**设置 › 插件 › 从插件包文件安装…**，选择
-`woshijxh.go-chinese-document-0.3.1.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
+`woshijxh.go-chinese-document-0.3.2.oiplugin`。未签名包会给出警告；本地开发也可以直接链接文件夹。
 
 ## 开发
 

@@ -140,6 +140,13 @@ pub fn find(file: &str, name: &str) -> Option<&'static Directive> {
     DIRECTIVES.iter().find(|directive| directive.file == file && directive.name == name)
 }
 
+pub fn markdown(directive: &Directive) -> String {
+    format!(
+        "### 中文文档 · {} 指令 · {}\n\n```\n{}\n```\n\n---\n\n{}\n\n[打开官网（Go 模块参考）]({})",
+        directive.file, directive.name, directive.example, directive.doc, directive.url
+    )
+}
+
 pub fn hover(doc: &Document, at: Position) -> Option<Hover> {
     let file = match doc.language.as_str() {
         "go.mod" => "go.mod",
@@ -165,10 +172,7 @@ pub fn hover(doc: &Document, at: Position) -> Option<Hover> {
         return None;
     }
     let directive = find(file, keyword)?;
-    let markdown = format!(
-        "### 中文文档 · {file} 指令 · {}\n\n```\n{}\n```\n\n---\n\n{}\n\n[模块参考]({})",
-        directive.name, directive.example, directive.doc, directive.url
-    );
+    let markdown = markdown(directive);
     let range = Range {
         start: text::position(&doc.text, keyword_start),
         end: text::position(&doc.text, keyword_end),

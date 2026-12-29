@@ -1,9 +1,18 @@
 use crate::data::{Entry, Kind, GO_VERSION, SOURCE_COMMIT};
 
 const MAX_CARD: usize = 16 * 1024;
+const MAX_PAGE: usize = 1 << 20;
 const MAX_SIG: usize = 4 * 1024;
 
 pub fn render(entry: &Entry) -> String {
+    render_with_limit(entry, MAX_CARD)
+}
+
+pub fn render_page(entry: &Entry) -> String {
+    render_with_limit(entry, MAX_PAGE)
+}
+
+fn render_with_limit(entry: &Entry, max: usize) -> String {
     let version = GO_VERSION.strip_prefix("go").unwrap_or(GO_VERSION);
     let header = if entry.pkg == "builtin" {
         let name = if entry.recv.is_empty() {
@@ -35,10 +44,10 @@ pub fn render(entry: &Entry) -> String {
         } else {
             format!("框架源码 {}", entry.license)
         };
-        format!("[完整文档]({}) · 机器翻译（{license}）", entry.url)
+        format!("[打开官网（pkg.go.dev）]({}) · 机器翻译（{license}）", entry.url)
     } else {
         format!(
-            "[完整文档]({}) · 开源来源：[SMILEWYH/go-docs-zh](https://github.com/SMILEWYH/go-docs-zh)（BSD-3） · [本页译文]({translation})",
+            "[打开官网（pkg.go.dev）]({}) · 开源来源：[SMILEWYH/go-docs-zh](https://github.com/SMILEWYH/go-docs-zh)（BSD-3） · [本页译文]({translation})",
             entry.url
         )
     };
@@ -56,7 +65,7 @@ pub fn render(entry: &Entry) -> String {
         }
         examples.push_str(example);
     }
-    let budget = MAX_CARD.saturating_sub(prefix.len() + suffix.len() + 8);
+    let budget = max.saturating_sub(prefix.len() + suffix.len() + 8);
     let body = if examples.is_empty() {
         truncate_fragment(doc, budget)
     } else {
@@ -343,7 +352,36 @@ mod tests {
         };
         let md = render(&entry);
         assert!(md.len() <= 16 * 1024, "card is {} bytes", md.len());
-        assert!(md.contains("完整文档"), "card lost its footer:\n{md}");
+        assert!(md.contains("打开官网（pkg.go.dev）"), "card lost its footer:\n{md}");
+    }
+
+    #[test]
+    fn renders_full_page_with_official_link() {
+        let doc: &'static str = Box::leak("中".repeat(20000).into_boxed_str());
+        let entry = Entry {
+            key: "x||Y",
+            kind: Kind::Type,
+            sig: "type Y struct{}",
+            doc,
+            examples: &[],
+            pkg: "x",
+            recv: "",
+            name: "Y",
+            results: &[],
+            var_type: None,
+            container: crate::data::Container::None,
+            container_depth: 0,
+            url: "https://pkg.go.dev/x#Y",
+            license: "",
+        };
+        let md = render_page(&entry);
+        assert!(md.len() <= 1 << 20, "page is {} bytes", md.len());
+        assert!(md.contains(doc), "page truncated the local translation");
+        assert!(
+            md.contains("[打开官网（pkg.go.dev）](https://pkg.go.dev/x#Y)"),
+            "page lost the official link:\n{}",
+            &md[..md.len().min(300)]
+        );
     }
 
     #[test]
@@ -368,7 +406,7 @@ mod tests {
         let md = render(&entry);
         assert!(md.len() <= 16 * 1024, "card is {} bytes", md.len());
         assert!(md.contains("#### 示例 (Y)"), "examples were truncated away:\n{md}");
-        assert!(md.contains("完整文档"), "card lost its footer:\n{md}");
+        assert!(md.contains("打开官网（pkg.go.dev）"), "card lost its footer:\n{md}");
         assert_eq!(md.matches("```").count() % 2, 0, "card:\n{md}");
     }
 }
